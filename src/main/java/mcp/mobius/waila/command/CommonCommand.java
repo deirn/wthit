@@ -19,14 +19,7 @@ import net.minecraft.text.Texts;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.util.Identifier;
 
-// TODO(Ravel): ambiguous static import, members with name suggestResource have different new names
-// method suggestResource(Ljava/lang/Iterable;Lcom/mojang/brigadier/suggestion/SuggestionsBuilder;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture; -> suggestIdentifiers
-// method suggestResource(Ljava/util/stream/Stream;Lcom/mojang/brigadier/suggestion/SuggestionsBuilder;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture; -> suggestIdentifiers
-// method suggestResource(Ljava/lang/Iterable;Lcom/mojang/brigadier/suggestion/SuggestionsBuilder;)Ljava/util/concurrent/CompletableFuture; -> suggestIdentifiers
-// method suggestResource(Ljava/lang/Iterable;Lcom/mojang/brigadier/suggestion/SuggestionsBuilder;Ljava/util/function/Function;Ljava/util/function/Function;)Ljava/util/concurrent/CompletableFuture; -> suggestFromIdentifier
-// method suggestResource(Ljava/util/stream/Stream;Lcom/mojang/brigadier/suggestion/SuggestionsBuilder;)Ljava/util/concurrent/CompletableFuture; -> suggestIdentifiers
-// method suggestResource(Ljava/util/stream/Stream;Lcom/mojang/brigadier/suggestion/SuggestionsBuilder;Ljava/util/function/Function;Ljava/util/function/Function;)Ljava/util/concurrent/CompletableFuture; -> suggestFromIdentifier
-import static net.minecraft.command.CommandSource.suggestResource;
+import static net.minecraft.command.CommandSource.suggestIdentifiers;
 
 public abstract class CommonCommand<S, E extends Executor> {
 
