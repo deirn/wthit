@@ -113,14 +113,14 @@ subprojects {
 
 dependencies {
     minecraft("com.mojang:minecraft:${rootProp["minecraft"]}")
-    mappings(loom.officialMojangMappings())
+    mappings("net.fabricmc:yarn:${rootProp["yarn"]}:v2")
 
-    compileOnly("lol.bai:badpackets:mojmap-${rootProp["badpackets"]}")
+    modCompileOnly("lol.bai:badpackets:fabric-${rootProp["badpackets"]}")
     compileOnly("org.spongepowered:mixin:0.8.5")
     compileOnly("lol.bai:fabric-loader-environment:0.0.1")
 
     rootProp["jei"].split("-").also { (mc, jei) ->
-        compileOnly("mezz.jei:jei-${mc}-common-api:${jei}")
+        modCompileOnly("mezz.jei:jei-${mc}-fabric:${jei}") { isTransitive = false }
     }
 }
 

@@ -6,7 +6,7 @@ setupPlatform()
 
 dependencies {
     minecraft("com.mojang:minecraft:${rootProp["minecraft"]}")
-    mappings(loom.officialMojangMappings())
+    mappings("net.fabricmc:yarn:${rootProp["yarn"]}:v2")
     modImplementation("net.fabricmc:fabric-loader:${rootProp["fabricLoader"]}")
 
     modCompileOnly("net.fabricmc.fabric-api:fabric-api:${rootProp["fabricApi"]}")
