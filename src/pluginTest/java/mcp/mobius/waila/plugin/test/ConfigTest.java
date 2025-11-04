@@ -4,26 +4,26 @@ import mcp.mobius.waila.api.IBlockAccessor;
 import mcp.mobius.waila.api.IBlockComponentProvider;
 import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.ITooltip;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
 public enum ConfigTest implements IBlockComponentProvider {
 
     INSTANCE;
 
-    static final ResourceLocation ENABLED = ResourceLocation.parse("test:enabled");
+    static final Identifier ENABLED = Identifier.of("test:enabled");
 
-    static final ResourceLocation BOOL = ResourceLocation.parse("test:bool");
-    static final ResourceLocation INT = ResourceLocation.parse("test:int");
-    static final ResourceLocation DOUBLE = ResourceLocation.parse("test:double");
-    static final ResourceLocation STRING = ResourceLocation.parse("test:string");
-    static final ResourceLocation ENUM = ResourceLocation.parse("test:enum");
+    static final Identifier BOOL = Identifier.of("test:bool");
+    static final Identifier INT = Identifier.of("test:int");
+    static final Identifier DOUBLE = Identifier.of("test:double");
+    static final Identifier STRING = Identifier.of("test:string");
+    static final Identifier ENUM = Identifier.of("test:enum");
 
-    static final ResourceLocation SYNC_BOOL = ResourceLocation.parse("test:sync_bool");
-    static final ResourceLocation SYNC_INT = ResourceLocation.parse("test:sync_int");
-    static final ResourceLocation SYNC_DOUBLE = ResourceLocation.parse("test:sync_double");
-    static final ResourceLocation SYNC_STRING = ResourceLocation.parse("test:sync_string");
-    static final ResourceLocation SYNC_ENUM = ResourceLocation.parse("test:sync_enum");
+    static final Identifier SYNC_BOOL = Identifier.of("test:sync_bool");
+    static final Identifier SYNC_INT = Identifier.of("test:sync_int");
+    static final Identifier SYNC_DOUBLE = Identifier.of("test:sync_double");
+    static final Identifier SYNC_STRING = Identifier.of("test:sync_string");
+    static final Identifier SYNC_ENUM = Identifier.of("test:sync_enum");
 
     @Override
     public void appendHead(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
@@ -31,19 +31,19 @@ public enum ConfigTest implements IBlockComponentProvider {
             return;
         }
 
-        tooltip.addLine(Component.literal(BOOL + "=" + config.getBoolean(BOOL)));
-        tooltip.addLine(Component.literal(INT + "=" + config.getInt(INT)));
-        tooltip.addLine(Component.literal(DOUBLE + "=" + config.getDouble(DOUBLE)));
-        tooltip.addLine(Component.literal(STRING + "=" + config.getString(STRING)));
-        tooltip.addLine(Component.literal(ENUM + "=" + config.getEnum(ENUM).name()));
+        tooltip.addLine(Text.literal(BOOL + "=" + config.getBoolean(BOOL)));
+        tooltip.addLine(Text.literal(INT + "=" + config.getInt(INT)));
+        tooltip.addLine(Text.literal(DOUBLE + "=" + config.getDouble(DOUBLE)));
+        tooltip.addLine(Text.literal(STRING + "=" + config.getString(STRING)));
+        tooltip.addLine(Text.literal(ENUM + "=" + config.getEnum(ENUM).name()));
 
-        tooltip.addLine(Component.empty());
+        tooltip.addLine(Text.empty());
 
-        tooltip.addLine(Component.literal(SYNC_BOOL + "=" + config.getBoolean(SYNC_BOOL)));
-        tooltip.addLine(Component.literal(SYNC_INT + "=" + config.getInt(SYNC_INT)));
-        tooltip.addLine(Component.literal(SYNC_DOUBLE + "=" + config.getDouble(SYNC_DOUBLE)));
-        tooltip.addLine(Component.literal(SYNC_STRING + "=" + config.getString(SYNC_STRING)));
-        tooltip.addLine(Component.literal(SYNC_ENUM + "=" + config.getEnum(SYNC_ENUM).name()));
+        tooltip.addLine(Text.literal(SYNC_BOOL + "=" + config.getBoolean(SYNC_BOOL)));
+        tooltip.addLine(Text.literal(SYNC_INT + "=" + config.getInt(SYNC_INT)));
+        tooltip.addLine(Text.literal(SYNC_DOUBLE + "=" + config.getDouble(SYNC_DOUBLE)));
+        tooltip.addLine(Text.literal(SYNC_STRING + "=" + config.getString(SYNC_STRING)));
+        tooltip.addLine(Text.literal(SYNC_ENUM + "=" + config.getEnum(SYNC_ENUM).name()));
     }
 
 }

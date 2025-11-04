@@ -4,17 +4,17 @@ import lol.bai.badpackets.api.play.PlayPackets;
 import mcp.mobius.waila.Waila;
 import mcp.mobius.waila.access.DataReader;
 import mcp.mobius.waila.network.Packet;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.packet.CustomPayload;
 
 public class RawDataResponsePlayS2CPacket implements Packet {
 
-    public static final CustomPacketPayload.Type<Payload> TYPE = new CustomPacketPayload.Type<>(Waila.id("data"));
-    public static final StreamCodec<FriendlyByteBuf, Payload> CODEC = StreamCodec.composite(
-        ByteBufCodecs.COMPOUND_TAG, Payload::data,
+    public static final CustomPayload.Id<Payload> TYPE = new CustomPayload.Id<>(Waila.id("data"));
+    public static final PacketCodec<PacketByteBuf, Payload> CODEC = PacketCodec.tuple(
+        PacketCodecs.NBT_COMPOUND, Payload::data,
         Payload::new);
 
     @Override
@@ -28,11 +28,11 @@ public class RawDataResponsePlayS2CPacket implements Packet {
     }
 
     public record Payload(
-        CompoundTag data
-    ) implements CustomPacketPayload {
+            NbtCompound data
+    ) implements CustomPayload {
 
         @Override
-        public Type<? extends CustomPacketPayload> type() {
+        public Id<? extends CustomPayload> getId() {
             return TYPE;
         }
 

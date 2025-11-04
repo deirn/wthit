@@ -9,21 +9,21 @@ import mcp.mobius.waila.config.WailaConfig;
 import mcp.mobius.waila.config.input.WrappedKeyBind;
 import mcp.mobius.waila.gui.screen.WailaConfigScreen;
 import mcp.mobius.waila.mixed.IClientMixinService;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.layouts.GridLayout;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.GridWidget;
+import net.minecraft.text.Text;
 
 public class ClientMixinService implements IClientMixinService {
 
     @Override
-    public void optionsScreenRow(GridLayout.RowHelper rowHelper) {
+    public void optionsScreenRow(GridWidget.Adder rowHelper) {
         if (!WailaClient.CONFIG.get().getGeneral().vanillaOptions()) return;
 
-        var client = Minecraft.getInstance();
-        var parent = client.screen;
-        rowHelper.addChild(Button.builder(Component.literal(WailaConstants.MOD_NAME), (b) -> client.setScreen(new WailaConfigScreen(parent))).build());
+        var client = MinecraftClient.getInstance();
+        var parent = client.currentScreen;
+        rowHelper.add(ButtonWidget.builder(Text.literal(WailaConstants.MOD_NAME), (b) -> client.setScreen(new WailaConfigScreen(parent))).build());
     }
 
     WailaConfig.KeyBinds binds() {
@@ -31,7 +31,7 @@ public class ClientMixinService implements IClientMixinService {
     }
 
     @Override
-    public List<KeyMapping> getWrappedBinds() {
+    public List<KeyBinding> getWrappedBinds() {
         var def = new WailaConfig().getKeyBinds();
         return List.of(
             new WrappedKeyBind(Tl.Key.CONFIG, def.getOpenConfig(), val -> binds().setOpenConfig(val), () -> binds().getOpenConfig()),

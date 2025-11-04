@@ -12,7 +12,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationConnectio
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
-import net.minecraft.server.packs.PackType;
+import net.minecraft.resource.ResourceType;
 
 public class FabricWailaClient extends WailaClient implements ClientModInitializer {
 
@@ -29,7 +29,7 @@ public class FabricWailaClient extends WailaClient implements ClientModInitializ
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> new FabricClientCommand().register(dispatcher));
 
-        ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloader(BuiltinThemeLoader.ID, new BuiltinThemeLoader());
+        ResourceLoader.get(ResourceType.CLIENT_RESOURCES).registerReloader(BuiltinThemeLoader.ID, new BuiltinThemeLoader());
     }
 
 }

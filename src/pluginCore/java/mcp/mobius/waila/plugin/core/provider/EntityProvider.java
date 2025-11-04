@@ -12,9 +12,9 @@ import mcp.mobius.waila.api.IWailaConfig;
 import mcp.mobius.waila.api.WailaConstants;
 import mcp.mobius.waila.api.component.ItemComponent;
 import mcp.mobius.waila.mixin.EntityAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.registry.Registries;
+import net.minecraft.text.Text;
+import net.minecraft.entity.mob.MobEntity;
 import org.jetbrains.annotations.Nullable;
 
 public enum EntityProvider implements IEntityComponentProvider {
@@ -32,11 +32,11 @@ public enum EntityProvider implements IEntityComponentProvider {
     @Override
     public ITooltipComponent getIcon(IEntityAccessor accessor, IPluginConfig config) {
         var entity = accessor.getEntity();
-        if (entity instanceof Mob) {
+        if (entity instanceof MobEntity) {
             return null;
         }
 
-        var stack = entity.getPickResult();
+        var stack = entity.getPickBlockStack();
         return stack != null ? new ItemComponent(stack) : null;
     }
 
@@ -45,7 +45,7 @@ public enum EntityProvider implements IEntityComponentProvider {
         var entity = accessor.getEntity();
         var formatter = IWailaConfig.get().getFormatter();
 
-        Component name;
+        Text name;
         var customName = entity.getCustomName();
         if (customName != null) {
             name = customName.copy().append(" (").append(((EntityAccess) entity).wthit_getTypeName()).append(")");
@@ -55,7 +55,7 @@ public enum EntityProvider implements IEntityComponentProvider {
 
         tooltip.setLine(WailaConstants.OBJECT_NAME_TAG, formatter.entityName(name));
         if (config.getBoolean(WailaConstants.CONFIG_SHOW_REGISTRY)) {
-            tooltip.setLine(WailaConstants.REGISTRY_NAME_TAG, formatter.registryName(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType())));
+            tooltip.setLine(WailaConstants.REGISTRY_NAME_TAG, formatter.registryName(Registries.ENTITY_TYPE.getId(entity.getType())));
         }
     }
 

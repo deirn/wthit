@@ -25,10 +25,10 @@ import mcp.mobius.waila.api.IWailaConfig;
 import mcp.mobius.waila.buildconst.Tl;
 import mcp.mobius.waila.config.input.KeyBind;
 import mcp.mobius.waila.gui.hud.theme.ThemeDefinition;
-import net.minecraft.locale.Language;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Language;
+import net.minecraft.text.Text;
+import net.minecraft.text.Style;
+import net.minecraft.util.Identifier;
 
 public class WailaConfig implements IWailaConfig {
 
@@ -72,16 +72,16 @@ public class WailaConfig implements IWailaConfig {
 
             var tlKey = element.getAnnotation(T.class);
             if (tlKey != null) {
-                sb.append(language.getOrDefault(tlKey.value()));
+                sb.append(language.get(tlKey.value()));
 
                 var descKey = tlKey.value() + "_desc";
-                if (language.has(descKey)) sb.append('\n').append(language.getOrDefault(descKey));
+                if (language.hasTranslation(descKey)) sb.append('\n').append(language.get(descKey));
 
                 sb.append('\n');
             }
 
             if (value instanceof Enum<?> e) {
-                sb.append(language.getOrDefault(Tl.Json5.Config.DEFAULT_VALUE).formatted(e.name()));
+                sb.append(language.get(Tl.Json5.Config.DEFAULT_VALUE).formatted(e.name()));
 
                 var valuesSb = new StringBuilder();
                 var enums = e.getDeclaringClass().getEnumConstants();
@@ -90,9 +90,9 @@ public class WailaConfig implements IWailaConfig {
                     var anEnum = enums[i];
                     valuesSb.append(", ").append(anEnum.name());
                 }
-                sb.append("\n").append(language.getOrDefault(Tl.Json5.Config.AVAILABLE_VALUES).formatted(valuesSb));
+                sb.append("\n").append(language.get(Tl.Json5.Config.AVAILABLE_VALUES).formatted(valuesSb));
             } else if (!(value instanceof Map<?, ?> || value instanceof Collection<?>)) {
-                sb.append(language.getOrDefault(Tl.Json5.Config.DEFAULT_VALUE).formatted(value));
+                sb.append(language.get(Tl.Json5.Config.DEFAULT_VALUE).formatted(value));
             }
 
             return sb.toString();
@@ -344,13 +344,13 @@ public class WailaConfig implements IWailaConfig {
 
         public static class Color implements IWailaConfig.Overlay.Color, Nested {
 
-            private static final ResourceLocation DEFAULT = Waila.id("vanilla");
+            private static final Identifier DEFAULT = Waila.id("vanilla");
 
             private @T(Tl.Config.OVERLAY_BACKGROUND_ALPHA) int backgroundAlpha = 204;
-            private @T(Tl.Config.OVERLAY_THEME) ResourceLocation activeTheme = DEFAULT;
+            private @T(Tl.Config.OVERLAY_THEME) Identifier activeTheme = DEFAULT;
 
             @IJsonConfig.Comment("Custom Themes")
-            private final Map<ResourceLocation, ThemeDefinition<?>> themes = new HashMap<>();
+            private final Map<Identifier, ThemeDefinition<?>> themes = new HashMap<>();
 
             private ThemeDefinition<?> getThemeDef() {
                 var allTheme = ThemeDefinition.getAll();
@@ -377,15 +377,15 @@ public class WailaConfig implements IWailaConfig {
                 return getThemeDef().getInitializedInstance();
             }
 
-            public Map<ResourceLocation, ThemeDefinition<?>> getCustomThemes() {
+            public Map<Identifier, ThemeDefinition<?>> getCustomThemes() {
                 return themes;
             }
 
-            public ResourceLocation getActiveTheme() {
+            public Identifier getActiveTheme() {
                 return activeTheme;
             }
 
-            public void applyTheme(ResourceLocation id) {
+            public void applyTheme(Identifier id) {
                 var allTheme = ThemeDefinition.getAll();
                 activeTheme = allTheme.containsKey(id) ? id : activeTheme;
             }
@@ -397,7 +397,7 @@ public class WailaConfig implements IWailaConfig {
                     var json = element.getAsJsonObject();
                     var color = new Color();
                     color.backgroundAlpha = json.has("backgroundAlpha") ? json.getAsJsonPrimitive("backgroundAlpha").getAsInt() : 204;
-                    color.activeTheme = ResourceLocation.parse(json.getAsJsonPrimitive("activeTheme").getAsString());
+                    color.activeTheme = Identifier.of(json.getAsJsonPrimitive("activeTheme").getAsString());
                     json.getAsJsonArray("themes").forEach(e -> {
                         ThemeDefinition<?> themeDef = context.deserialize(e, ThemeDefinition.class);
                         color.themes.put(themeDef.id, themeDef);
@@ -475,12 +475,12 @@ public class WailaConfig implements IWailaConfig {
             this.registryName = registryName;
         }
 
-        private Component formatted(String format, Object object) {
-            if (object instanceof Component component) {
+        private Text formatted(String format, Object object) {
+            if (object instanceof Text component) {
                 var style = styles.computeIfAbsent(format, f -> {
                     var ret = new Style[]{Style.EMPTY};
-                    Component.literal(String.format(f, "B"))
-                        .getVisualOrderText()
+                    Text.literal(String.format(f, "B"))
+                        .asOrderedText()
                         .accept(((i, s, j) -> {
                             ret[0] = s;
                             return true;
@@ -488,34 +488,34 @@ public class WailaConfig implements IWailaConfig {
                     return ret[0];
                 });
 
-                return component.copy().withStyle(style);
+                return component.copy().fillStyle(style);
             }
 
-            return Component.literal(String.format(format, object));
+            return Text.literal(String.format(format, object));
         }
 
         @Override
-        public Component modName(Object modName) {
+        public Text modName(Object modName) {
             return formatted(this.modName, modName);
         }
 
         @Override
-        public Component blockName(Object blockName) {
+        public Text blockName(Object blockName) {
             return formatted(this.blockName, blockName);
         }
 
         @Override
-        public Component fluidName(Object fluidName) {
+        public Text fluidName(Object fluidName) {
             return formatted(this.fluidName, fluidName);
         }
 
         @Override
-        public Component entityName(Object entityName) {
+        public Text entityName(Object entityName) {
             return formatted(this.entityName, entityName);
         }
 
         @Override
-        public Component registryName(Object registryName) {
+        public Text registryName(Object registryName) {
             return formatted(this.registryName, registryName);
         }
 

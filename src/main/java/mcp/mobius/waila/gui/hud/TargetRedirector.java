@@ -1,7 +1,7 @@
 package mcp.mobius.waila.gui.hud;
 
 import mcp.mobius.waila.api.ITargetRedirector;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.util.hit.HitResult;
 import org.jetbrains.annotations.Nullable;
 
 public class TargetRedirector implements ITargetRedirector {

@@ -10,25 +10,25 @@ import mcp.mobius.waila.api.IDataWriter;
 import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.IServerAccessor;
 import mcp.mobius.waila.api.ITooltip;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.text.Text;
+import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.util.Identifier;
+import net.minecraft.block.entity.BarrelBlockEntity;
 
 public enum RequestDataTest implements IBlockComponentProvider, IDataProvider<BarrelBlockEntity> {
 
     INSTANCE;
 
-    public static final ResourceLocation ENABLED = ResourceLocation.parse("test:data.ctx");
-    public static final ResourceLocation RAW = ResourceLocation.parse("test:data.ctx.raw");
-    public static final ResourceLocation TYPED = ResourceLocation.parse("test:data.ctx.typed");
+    public static final Identifier ENABLED = Identifier.of("test:data.ctx");
+    public static final Identifier RAW = Identifier.of("test:data.ctx.raw");
+    public static final Identifier TYPED = Identifier.of("test:data.ctx.typed");
 
-    public static final IData.Type<Ctx> CTX = IData.createType(ResourceLocation.parse("test:data.ctx.ctx"));
-    public static final StreamCodec<ByteBuf, Ctx> CTX_CODEC = ByteBufCodecs.STRING_UTF8.map(Ctx::new, Ctx::msg);
+    public static final IData.Type<Ctx> CTX = IData.createType(Identifier.of("test:data.ctx.ctx"));
+    public static final PacketCodec<ByteBuf, Ctx> CTX_CODEC = PacketCodecs.STRING.xmap(Ctx::new, Ctx::msg);
 
-    public static final IData.Type<Data> DATA = IData.createType(ResourceLocation.parse("test:data.ctx.data"));
-    public static final StreamCodec<ByteBuf, Data> DATA_CODEC = ByteBufCodecs.STRING_UTF8.map(Data::new, Data::msg);
+    public static final IData.Type<Data> DATA = IData.createType(Identifier.of("test:data.ctx.data"));
+    public static final PacketCodec<ByteBuf, Data> DATA_CODEC = PacketCodecs.STRING.xmap(Data::new, Data::msg);
 
     @Override
     public void appendDataContext(IDataWriter ctx, IBlockAccessor accessor, IPluginConfig config) {
@@ -60,12 +60,12 @@ public enum RequestDataTest implements IBlockComponentProvider, IDataProvider<Ba
     public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
         var raw = accessor.getData().raw();
         if (raw.contains("kyk")) {
-            tooltip.addLine(Component.literal(raw.getString("kyk").orElseThrow()));
+            tooltip.addLine(Text.literal(raw.getString("kyk").orElseThrow()));
         }
 
         var data = accessor.getData().get(DATA);
         if (data != null) {
-            tooltip.addLine(Component.literal(data.msg));
+            tooltip.addLine(Text.literal(data.msg));
         }
     }
 

@@ -1,9 +1,9 @@
 package mcp.mobius.waila.api;
 
 import mcp.mobius.waila.api.__internal__.ApiSide;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import net.minecraft.block.entity.BlockEntity;
 import org.jetbrains.annotations.ApiStatus;
 
 /**
@@ -105,7 +105,7 @@ public interface IClientRegistrar {
     }
 
     /**
-     * Registers an {@link IBlockComponentProvider} instance for appending {@link Component} to the tooltip.
+     * Registers an {@link IBlockComponentProvider} instance for appending {@link Text} to the tooltip.
      * A {@link BlockEntity} is also an acceptable class type.
      *
      * @param provider the data provider instance
@@ -117,7 +117,7 @@ public interface IClientRegistrar {
     <T> void head(IBlockComponentProvider provider, Class<T> clazz, int priority);
 
     /**
-     * Registers an {@link IBlockComponentProvider} instance for appending {@link Component} to the tooltip.
+     * Registers an {@link IBlockComponentProvider} instance for appending {@link Text} to the tooltip.
      * A {@link BlockEntity} is also an acceptable class type.
      *
      * @param provider the data provider instance
@@ -130,7 +130,7 @@ public interface IClientRegistrar {
     }
 
     /**
-     * Registers an {@link IBlockComponentProvider} instance for appending {@link Component} to the tooltip.
+     * Registers an {@link IBlockComponentProvider} instance for appending {@link Text} to the tooltip.
      * A {@link BlockEntity} is also an acceptable class type.
      *
      * @param provider the data provider instance
@@ -142,7 +142,7 @@ public interface IClientRegistrar {
     <T> void body(IBlockComponentProvider provider, Class<T> clazz, int priority);
 
     /**
-     * Registers an {@link IBlockComponentProvider} instance for appending {@link Component} to the tooltip.
+     * Registers an {@link IBlockComponentProvider} instance for appending {@link Text} to the tooltip.
      * A {@link BlockEntity} is also an acceptable class type.
      *
      * @param provider the data provider instance
@@ -155,7 +155,7 @@ public interface IClientRegistrar {
     }
 
     /**
-     * Registers an {@link IBlockComponentProvider} instance for appending {@link Component} to the tooltip.
+     * Registers an {@link IBlockComponentProvider} instance for appending {@link Text} to the tooltip.
      * A {@link BlockEntity} is also an acceptable class type.
      *
      * @param provider the data provider instance
@@ -167,7 +167,7 @@ public interface IClientRegistrar {
     <T> void tail(IBlockComponentProvider provider, Class<T> clazz, int priority);
 
     /**
-     * Registers an {@link IBlockComponentProvider} instance for appending {@link Component} to the tooltip.
+     * Registers an {@link IBlockComponentProvider} instance for appending {@link Text} to the tooltip.
      * A {@link BlockEntity} is also an acceptable class type.
      *
      * @param provider the data provider instance
@@ -262,7 +262,7 @@ public interface IClientRegistrar {
     }
 
     /**
-     * Registers an {@link IEntityComponentProvider} instance for appending {@link Component} to the tooltip.
+     * Registers an {@link IEntityComponentProvider} instance for appending {@link Text} to the tooltip.
      *
      * @param provider the data provider instance
      * @param clazz    the highest level class to apply to
@@ -274,7 +274,7 @@ public interface IClientRegistrar {
 
     /**
      * Registers an {@link IEntityComponentProvider} instance with
-     * {@linkplain WailaConstants#DEFAULT_PRIORITY default priority} for appending {@link Component} to the tooltip.
+     * {@linkplain WailaConstants#DEFAULT_PRIORITY default priority} for appending {@link Text} to the tooltip.
      *
      * @param provider the data provider instance
      * @param clazz    the highest level class to apply to
@@ -284,7 +284,7 @@ public interface IClientRegistrar {
     }
 
     /**
-     * Registers an {@link IEntityComponentProvider} instance for appending {@link Component} to the tooltip.
+     * Registers an {@link IEntityComponentProvider} instance for appending {@link Text} to the tooltip.
      *
      * @param provider the data provider instance
      * @param clazz    the highest level class to apply to
@@ -296,7 +296,7 @@ public interface IClientRegistrar {
 
     /**
      * Registers an {@link IEntityComponentProvider} instance with
-     * {@linkplain WailaConstants#DEFAULT_PRIORITY default priority} for appending {@link Component} to the tooltip.
+     * {@linkplain WailaConstants#DEFAULT_PRIORITY default priority} for appending {@link Text} to the tooltip.
      *
      * @param provider the data provider instance
      * @param clazz    the highest level class to apply to
@@ -306,7 +306,7 @@ public interface IClientRegistrar {
     }
 
     /**
-     * Registers an {@link IEntityComponentProvider} instance for appending {@link Component} to the tooltip.
+     * Registers an {@link IEntityComponentProvider} instance for appending {@link Text} to the tooltip.
      *
      * @param provider the data provider instance
      * @param clazz    the highest level class to apply to
@@ -318,7 +318,7 @@ public interface IClientRegistrar {
 
     /**
      * Registers an {@link IEntityComponentProvider} instance with
-     * {@linkplain WailaConstants#DEFAULT_PRIORITY default priority} for appending {@link Component} to the tooltip.
+     * {@linkplain WailaConstants#DEFAULT_PRIORITY default priority} for appending {@link Text} to the tooltip.
      *
      * @param provider the data provider instance
      * @param clazz    the highest level class to apply to
@@ -342,7 +342,7 @@ public interface IClientRegistrar {
      * @param type the theme type
      */
     @ApiStatus.Experimental
-    <T extends ITheme> void themeType(ResourceLocation id, IThemeType<T> type);
+    <T extends ITheme> void themeType(Identifier id, IThemeType<T> type);
 
     /**
      * Registers an {@link IRayCastVectorProvider} instance
@@ -371,6 +371,6 @@ public interface IClientRegistrar {
      * @param toolType the tool type
      */
     @ApiStatus.Experimental
-    void toolType(ResourceLocation id, IToolType toolType);
+    void toolType(Identifier id, IToolType toolType);
 
 }

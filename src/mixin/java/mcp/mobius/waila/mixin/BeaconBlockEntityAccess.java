@@ -1,8 +1,8 @@
 package mcp.mobius.waila.mixin;
 
-import net.minecraft.core.Holder;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.level.block.entity.BeaconBlockEntity;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.block.entity.BeaconBlockEntity;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
@@ -11,14 +11,14 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface BeaconBlockEntityAccess {
 
     @Nullable
-    @Accessor("primaryPower")
-    Holder<MobEffect> wthit_primaryPower();
+    @Accessor("primary")
+    RegistryEntry<StatusEffect> wthit_primaryPower();
 
     @Nullable
-    @Accessor("secondaryPower")
-    Holder<MobEffect> wthit_secondaryPower();
+    @Accessor("secondary")
+    RegistryEntry<StatusEffect> wthit_secondaryPower();
 
-    @Accessor("levels")
+    @Accessor("level")
     int wthit_levels();
 
 }

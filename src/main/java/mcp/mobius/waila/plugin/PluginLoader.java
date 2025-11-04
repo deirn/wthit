@@ -24,7 +24,7 @@ import mcp.mobius.waila.service.ICommonService;
 import mcp.mobius.waila.util.Log;
 import mcp.mobius.waila.util.ModInfo;
 import mcp.mobius.waila.util.ReaderFor;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.server.MinecraftServer;
 
 public abstract class PluginLoader {
@@ -60,11 +60,11 @@ public abstract class PluginLoader {
         PluginInfo.refresh();
         INSTANCE.loadPlugins();
 
-        server.getPlayerList().getPlayers().forEach(player -> {
+        server.getPlayerManager().getPlayerList().forEach(player -> {
             var sender = PacketSender.s2c(player);
             if (!sender.canSend(PluginSyncCommonS2CPacket.TYPE)) return;
 
-            if (!server.isSingleplayerOwner(player.nameAndId())) {
+            if (!server.isHost(player.getPlayerConfigEntry())) {
                 sender.send(new PluginSyncCommonS2CPacket.Payload());
             }
 
@@ -76,7 +76,7 @@ public abstract class PluginLoader {
     public static void reloadClientPlugins() {
         INSTANCE.loadPlugins();
 
-        if (Minecraft.getInstance().getConnection() != null && PacketSender.c2s().canSend(ConfigSyncRequestPlayC2SPacket.TYPE)) {
+        if (MinecraftClient.getInstance().getNetworkHandler() != null && PacketSender.c2s().canSend(ConfigSyncRequestPlayC2SPacket.TYPE)) {
             PacketSender.c2s().send(ConfigSyncRequestPlayC2SPacket.PAYLOAD);
         }
     }

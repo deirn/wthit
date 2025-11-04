@@ -5,19 +5,19 @@ import java.util.ArrayList;
 import mcp.mobius.waila.api.IData;
 import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.data.ItemData;
-import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.component.ComponentChanges;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 
 public class ItemDataImpl extends ItemData {
 
-    private static final StreamCodec<RegistryFriendlyByteBuf, Holder<Item>> ITEM_CODEC = ByteBufCodecs.holderRegistry(Registries.ITEM);
-    public static final StreamCodec<RegistryFriendlyByteBuf, ItemDataImpl> CODEC = StreamCodec.ofMember((d, buf) -> {
+    private static final PacketCodec<RegistryByteBuf, RegistryEntry<Item>> ITEM_CODEC = PacketCodecs.registryEntry(RegistryKeys.ITEM);
+    public static final PacketCodec<RegistryByteBuf, ItemDataImpl> CODEC = PacketCodec.of((d, buf) -> {
         var syncNbt = d.config.getBoolean(CONFIG_SYNC_NBT);
         buf.writeBoolean(syncNbt);
         buf.writeVarInt(d.items.size());
@@ -27,9 +27,9 @@ public class ItemDataImpl extends ItemData {
                 buf.writeBoolean(true);
             } else {
                 buf.writeBoolean(false);
-                ITEM_CODEC.encode(buf, stack.getItemHolder());
+                ITEM_CODEC.encode(buf, stack.getRegistryEntry());
                 buf.writeVarInt(stack.getCount());
-                if (syncNbt) DataComponentPatch.STREAM_CODEC.encode(buf, stack.getComponentsPatch());
+                if (syncNbt) ComponentChanges.PACKET_CODEC.encode(buf, stack.getComponentChanges());
             }
         }
     }, buf -> {
@@ -45,7 +45,7 @@ public class ItemDataImpl extends ItemData {
 
             var item = ITEM_CODEC.decode(buf);
             var count = buf.readVarInt();
-            var data = d.syncNbt ? DataComponentPatch.STREAM_CODEC.decode(buf) : DataComponentPatch.EMPTY;
+            var data = d.syncNbt ? ComponentChanges.PACKET_CODEC.decode(buf) : ComponentChanges.EMPTY;
 
             var stack = new ItemStack(item, count, data);
             d.add(stack);

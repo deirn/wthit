@@ -2,30 +2,30 @@ package mcp.mobius.waila.mixin;
 
 import java.util.function.Predicate;
 
-import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.widget.TextFieldWidget;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-@Mixin(EditBox.class)
+@Mixin(TextFieldWidget.class)
 public interface EditBoxAccess {
 
-    @Accessor("value")
+    @Accessor("text")
     String wthit_value();
 
-    @Accessor("value")
+    @Accessor("text")
     void wthit_value(String value);
 
-    @Accessor("highlightPos")
+    @Accessor("selectionEnd")
     int wthit_highlightPos();
 
     @Accessor("maxLength")
     int wthit_maxLength();
 
-    @Accessor("filter")
+    @Accessor("textPredicate")
     Predicate<String> wthit_filter();
 
-    @Invoker("onValueChange")
+    @Invoker("onChanged")
     void wthit_onValueChange(String $$0);
 
     @Invoker("isEditable")

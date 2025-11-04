@@ -4,8 +4,8 @@ import mcp.mobius.waila.api.IBlockAccessor;
 import mcp.mobius.waila.api.IBlockComponentProvider;
 import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.plugin.vanilla.config.Options;
-import net.minecraft.world.level.block.InfestedBlock;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.block.InfestedBlock;
+import net.minecraft.block.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 public enum InfestedBlockProvider implements IBlockComponentProvider {
@@ -15,7 +15,7 @@ public enum InfestedBlockProvider implements IBlockComponentProvider {
     @Override
     public @Nullable BlockState getOverride(IBlockAccessor accessor, IPluginConfig config) {
         return config.getBoolean(Options.OVERRIDE_INFESTED)
-            ? ((InfestedBlock) accessor.getBlock()).getHostBlock().defaultBlockState()
+            ? ((InfestedBlock) accessor.getBlock()).getRegularBlock().getDefaultState()
             : null;
     }
 

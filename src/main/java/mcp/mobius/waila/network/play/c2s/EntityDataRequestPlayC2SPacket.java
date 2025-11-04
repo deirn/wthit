@@ -10,24 +10,24 @@ import mcp.mobius.waila.api.IServerAccessor;
 import mcp.mobius.waila.config.PluginConfig;
 import mcp.mobius.waila.network.Packet;
 import mcp.mobius.waila.registry.Registrar;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.entity.Entity;
+import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.math.Vec3d;
 
 public class EntityDataRequestPlayC2SPacket implements Packet {
 
-    public static final CustomPacketPayload.Type<Payload> TYPE = new CustomPacketPayload.Type<>(Waila.id("entity"));
-    public static final StreamCodec<FriendlyByteBuf, Payload> CODEC = StreamCodec.composite(
-        ByteBufCodecs.VAR_INT, Payload::entityId,
-        StreamCodec.composite(
-            ByteBufCodecs.DOUBLE, Vec3::x,
-            ByteBufCodecs.DOUBLE, Vec3::y,
-            ByteBufCodecs.DOUBLE, Vec3::z,
-            Vec3::new), Payload::hitPos,
+    public static final CustomPayload.Id<Payload> TYPE = new CustomPayload.Id<>(Waila.id("entity"));
+    public static final PacketCodec<PacketByteBuf, Payload> CODEC = PacketCodec.tuple(
+        PacketCodecs.VAR_INT, Payload::entityId,
+        PacketCodec.tuple(
+            PacketCodecs.DOUBLE, Vec3d::getX,
+            PacketCodecs.DOUBLE, Vec3d::getY,
+            PacketCodecs.DOUBLE, Vec3d::getZ,
+            Vec3d::new), Payload::hitPos,
         Payload::new);
 
     @Override
@@ -39,8 +39,8 @@ public class EntityDataRequestPlayC2SPacket implements Packet {
             var hitPos = payload.hitPos;
 
             var registrar = Registrar.get();
-            var world = player.level();
-            var entity = world.getEntity(entityId);
+            var world = player.getEntityWorld();
+            var entity = world.getEntityById(entityId);
 
             if (entity == null) {
                 return;
@@ -62,12 +62,12 @@ public class EntityDataRequestPlayC2SPacket implements Packet {
     }
 
     public record Payload(
-        int entityId,
-        Vec3 hitPos
-    ) implements CustomPacketPayload {
+            int entityId,
+            Vec3d hitPos
+    ) implements CustomPayload {
 
         @Override
-        public Type<? extends CustomPacketPayload> type() {
+        public Id<? extends CustomPayload> getId() {
             return TYPE;
         }
 

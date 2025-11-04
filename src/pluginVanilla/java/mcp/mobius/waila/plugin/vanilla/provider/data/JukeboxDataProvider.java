@@ -7,27 +7,27 @@ import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.IServerAccessor;
 import mcp.mobius.waila.api.data.ItemData;
 import mcp.mobius.waila.plugin.vanilla.config.Options;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.text.Text;
+import net.minecraft.text.TextCodecs;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.util.Identifier;
+import net.minecraft.block.entity.JukeboxBlockEntity;
 
 public enum JukeboxDataProvider implements IDataProvider<JukeboxBlockEntity> {
 
     INSTANCE;
 
-    public static final IData.Type<Data> DATA = IData.createType(ResourceLocation.withDefaultNamespace("jukebox"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, Data> DATA_CODEC = StreamCodec.composite(
-        ComponentSerialization.STREAM_CODEC, Data::record,
+    public static final IData.Type<Data> DATA = IData.createType(Identifier.ofVanilla("jukebox"));
+    public static final PacketCodec<RegistryByteBuf, Data> DATA_CODEC = PacketCodec.tuple(
+        TextCodecs.REGISTRY_PACKET_CODEC, Data::record,
         Data::new);
 
     @Override
     public void appendData(IDataWriter data, IServerAccessor<JukeboxBlockEntity> accessor, IPluginConfig config) {
         if (!config.getBoolean(Options.JUKEBOX_RECORD)) return;
 
-        var song = accessor.getTarget().getSongPlayer().getSong();
+        var song = accessor.getTarget().getManager().getSong();
         if (song != null) {
             data.addImmediate(new Data(song.description()));
             data.blockAll(ItemData.TYPE);
@@ -35,7 +35,7 @@ public enum JukeboxDataProvider implements IDataProvider<JukeboxBlockEntity> {
     }
 
     public record Data(
-        Component record
+            Text record
     ) implements IData {
 
         @Override

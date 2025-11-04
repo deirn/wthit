@@ -6,11 +6,11 @@ import java.util.List;
 import mcp.mobius.waila.api.ITooltipComponent;
 import mcp.mobius.waila.api.__internal__.ApiSide;
 import mcp.mobius.waila.api.__internal__.IApiService;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.item.ItemStack;
 
 /**
  * Component that renders items with their names.
@@ -40,7 +40,7 @@ public class NamedItemListComponent implements ITooltipComponent {
             maxWidth = Math.max(maxWidth, component.getWidth());
         }
         if (hasOverflow) {
-            maxWidth = Math.max(maxWidth, getFont().width(MORE) + 10);
+            maxWidth = Math.max(maxWidth, getFont().getWidth(MORE) + 10);
         }
         return maxWidth;
     }
@@ -52,13 +52,13 @@ public class NamedItemListComponent implements ITooltipComponent {
             height += component.getHeight();
         }
         if (hasOverflow) {
-            height += getFont().lineHeight;
+            height += getFont().fontHeight;
         }
         return height;
     }
 
     @Override
-    public void render(GuiGraphics ctx, int x, int y, DeltaTracker delta) {
+    public void render(DrawContext ctx, int x, int y, RenderTickCounter delta) {
         var iy = y;
 
         for (var component : components) {
@@ -67,12 +67,12 @@ public class NamedItemListComponent implements ITooltipComponent {
         }
 
         if (hasOverflow) {
-            ctx.drawString(getFont(), MORE, x + 10, iy, IApiService.INSTANCE.getFontColor());
+            ctx.drawTextWithShadow(getFont(), MORE, x + 10, iy, IApiService.INSTANCE.getFontColor());
         }
     }
 
-    private Font getFont() {
-        return Minecraft.getInstance().font;
+    private TextRenderer getFont() {
+        return MinecraftClient.getInstance().textRenderer;
     }
 
 }

@@ -4,10 +4,10 @@ import java.util.List;
 
 import mcp.mobius.waila.api.ITooltipComponent;
 import mcp.mobius.waila.api.__internal__.ApiSide;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.util.Mth;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.item.ItemStack;
 
 /**
  * Component that renders items that dynamically grow based on available space.
@@ -44,19 +44,19 @@ public class ItemListComponent implements ITooltipComponent.HorizontalGrowing {
 
     @Override
     public void setGrownWidth(int grownWidth) {
-        gridWidth = Mth.ceil(grownWidth / (18 * scale));
-        gridHeight = items.isEmpty() ? 0 : Math.min(Mth.positiveCeilDiv(items.size(), gridWidth), maxHeight);
+        gridWidth = MathHelper.ceil(grownWidth / (18 * scale));
+        gridHeight = items.isEmpty() ? 0 : Math.min(MathHelper.ceilDiv(items.size(), gridWidth), maxHeight);
         maxIndex = gridWidth * gridHeight - 1;
     }
 
     @Override
     public int getHeight() {
-        return Mth.ceil(gridHeight * 18 * scale);
+        return MathHelper.ceil(gridHeight * 18 * scale);
     }
 
     @Override
-    public void render(GuiGraphics ctx, int x, int y, DeltaTracker delta) {
-        var pose = ctx.pose();
+    public void render(DrawContext ctx, int x, int y, RenderTickCounter delta) {
+        var pose = ctx.getMatrices();
         pose.pushMatrix();
         pose.translate(x, y);
         pose.scale(scale, scale);
@@ -65,7 +65,7 @@ public class ItemListComponent implements ITooltipComponent.HorizontalGrowing {
             var item = items.get(i);
             var ix = (18 * (i % gridWidth)) + 1;
             var iy = (18 * (i / gridWidth)) + 1;
-            ctx.renderItem(item, ix, iy);
+            ctx.drawItem(item, ix, iy);
             ItemComponent.renderItemDecorations(ctx, item, ix, iy);
 
             if (i == maxIndex) break;

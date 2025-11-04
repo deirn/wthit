@@ -12,15 +12,15 @@ import mcp.mobius.waila.api.ITooltipComponent.HorizontalGrowing;
 import mcp.mobius.waila.api.ITooltipLine;
 import mcp.mobius.waila.api.component.WrappedComponent;
 import mcp.mobius.waila.registry.PluginAware;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 public class Line implements ITooltipLine {
 
-    public final @Nullable ResourceLocation tag;
+    public final @Nullable Identifier tag;
     public final List<ITooltipComponent> components = new ArrayList<>();
     public final Object2IntOpenHashMap<ITooltipComponent> widths = new Object2IntOpenHashMap<>();
     public final Object2IntMap<ITooltipComponent> heights = new Object2IntOpenHashMap<>();
@@ -34,7 +34,7 @@ public class Line implements ITooltipLine {
     private int growingWeight = 0;
     private int growingMinWidth = 0;
 
-    public Line(@Nullable ResourceLocation tag) {
+    public Line(@Nullable Identifier tag) {
         this.tag = tag;
     }
 
@@ -49,7 +49,7 @@ public class Line implements ITooltipLine {
     }
 
     @Override
-    public Line with(Component component) {
+    public Line with(Text component) {
         return with(new WrappedComponent(component));
     }
 
@@ -142,7 +142,7 @@ public class Line implements ITooltipLine {
         return height;
     }
 
-    public void render(ComponentRenderer renderer, GuiGraphics ctx, int x, int y, DeltaTracker delta) {
+    public void render(ComponentRenderer renderer, DrawContext ctx, int x, int y, RenderTickCounter delta) {
         Preconditions.checkState(width != -1 && height != -1);
 
         var cx = x;

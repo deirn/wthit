@@ -1,7 +1,7 @@
 package mcp.mobius.waila.api;
 
 import mcp.mobius.waila.api.__internal__.ApiSide;
-import net.minecraft.network.chat.Component;
+import net.minecraft.text.Text;
 import org.jetbrains.annotations.ApiStatus;
 
 @ApiSide.ClientOnly
@@ -10,6 +10,6 @@ public interface ITooltipLine {
 
     ITooltipLine with(ITooltipComponent component);
 
-    ITooltipLine with(Component component);
+    ITooltipLine with(Text component);
 
 }

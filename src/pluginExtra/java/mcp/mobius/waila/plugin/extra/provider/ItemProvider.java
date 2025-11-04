@@ -18,10 +18,10 @@ import mcp.mobius.waila.api.data.ItemData;
 import mcp.mobius.waila.api.data.ProgressData;
 import mcp.mobius.waila.plugin.extra.data.ItemDataImpl;
 import mcp.mobius.waila.plugin.extra.data.ProgressDataImpl;
-import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.component.ComponentChanges;
+import net.minecraft.util.Identifier;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 public class ItemProvider extends DataProvider<ItemData, ItemDataImpl> {
@@ -45,7 +45,7 @@ public class ItemProvider extends DataProvider<ItemData, ItemDataImpl> {
     }
 
     @Override
-    protected void appendBody(ITooltip tooltip, IDataReader reader, IPluginConfig config, ResourceLocation objectId) {
+    protected void appendBody(ITooltip tooltip, IDataReader reader, IPluginConfig config, Identifier objectId) {
         var progress = (ProgressDataImpl) reader.get(ProgressData.TYPE);
         if (progress == null
             || (!progress.hasTick && progress.ratio == 0f)
@@ -56,7 +56,7 @@ public class ItemProvider extends DataProvider<ItemData, ItemDataImpl> {
     }
 
     @Override
-    protected void appendBody(ITooltip tooltip, ItemDataImpl data, IPluginConfig config, ResourceLocation objectId) {
+    protected void appendBody(ITooltip tooltip, ItemDataImpl data, IPluginConfig config, Identifier objectId) {
         if (data == lastData) {
             if (lastItemsComponent != null) tooltip.setLine(ItemData.ID, lastItemsComponent);
             return;
@@ -66,7 +66,7 @@ public class ItemProvider extends DataProvider<ItemData, ItemDataImpl> {
         lastItemsComponent = null;
 
         Map<Object, ItemStack> merged = new LinkedHashMap<>();
-        Map<Item, Set<DataComponentPatch>> unique = new HashMap<>();
+        Map<Item, Set<ComponentChanges>> unique = new HashMap<>();
 
         for (var stack : data.items()) {
             if (stack.isEmpty()) continue;
@@ -76,17 +76,17 @@ public class ItemProvider extends DataProvider<ItemData, ItemDataImpl> {
 
             if (!data.syncNbt()) {
                 if (unique.put(item, Set.of()) != null) {
-                    merged.get(item).grow(count);
+                    merged.get(item).increment(count);
                 } else {
                     merged.put(item, stack.copy());
                 }
             } else {
-                var nbt = stack.getComponentsPatch();
+                var nbt = stack.getComponentChanges();
 
                 if (unique.computeIfAbsent(item, i -> new HashSet<>()).add(nbt)) {
                     merged.put(new ItemWithNbt(item, nbt), stack.copy());
                 } else {
-                    merged.get(new ItemWithNbt(item, nbt)).grow(count);
+                    merged.get(new ItemWithNbt(item, nbt)).increment(count);
                 }
             }
         }
@@ -113,7 +113,7 @@ public class ItemProvider extends DataProvider<ItemData, ItemDataImpl> {
         tooltip.setLine(ItemData.ID, lastItemsComponent);
     }
 
-    private record ItemWithNbt(Item item, DataComponentPatch tag) {
+    private record ItemWithNbt(Item item, ComponentChanges tag) {
 
     }
 

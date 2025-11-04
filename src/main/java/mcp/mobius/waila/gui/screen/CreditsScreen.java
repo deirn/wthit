@@ -9,24 +9,24 @@ import com.google.common.collect.Lists;
 import com.google.gson.Gson;
 import mcp.mobius.waila.Waila;
 import mcp.mobius.waila.buildconst.Tl;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.ContainerObjectSelectionList;
-import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.narration.NarratableEntry;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.Formatting;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.widget.ElementListWidget;
+import net.minecraft.client.gui.Element;
+import net.minecraft.client.gui.Selectable;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.screen.ScreenTexts;
+import net.minecraft.text.Text;
+import net.minecraft.text.MutableText;
 import org.jetbrains.annotations.NotNull;
 
 import static mcp.mobius.waila.util.DisplayUtil.createButton;
 
 public class CreditsScreen extends YesIAmSureTheClientInstanceIsPresentByTheTimeIUseItScreen implements TabbedScreen {
 
-    public static final Component TITLE = Component.translatable(Tl.Gui.CREDITS);
+    public static final Text TITLE = Text.translatable(Tl.Gui.CREDITS);
     private final Screen parent;
 
     protected CreditsScreen(Screen parent) {
@@ -43,16 +43,16 @@ public class CreditsScreen extends YesIAmSureTheClientInstanceIsPresentByTheTime
     @Override
     protected void init() {
         super.init();
-        initBar(width, this::addRenderableWidget, this::setInitialFocus);
+        initBar(width, this::addDrawableChild, this::setInitialFocus);
 
         try {
-            var credits = new Gson().fromJson(minecraft.getResourceManager().getResource(Waila.id("credits.json")).orElseThrow().openAsReader(), CreditMap.class);
-            var listWidget = new ListWidget(minecraft, width, height - 56, 24, minecraft.font.lineHeight + 6);
+            var credits = new Gson().fromJson(minecraft.getResourceManager().getResource(Waila.id("credits.json")).orElseThrow().getReader(), CreditMap.class);
+            var listWidget = new ListWidget(minecraft, width, height - 56, 24, minecraft.textRenderer.fontHeight + 6);
 
             credits.forEach((key, category) -> {
-                listWidget.addEntry(new CreditLine(1, List.of(Component.translatable(Tl.Gui.CREDITS + "." + key).withStyle(ChatFormatting.GRAY))));
+                listWidget.addEntry(new CreditLine(1, List.of(Text.translatable(Tl.Gui.CREDITS + "." + key).formatted(Formatting.GRAY))));
 
-                for (var chunk : Lists.partition(category.values.stream().map(Component::literal).toList(), category.width)) {
+                for (var chunk : Lists.partition(category.values.stream().map(Text::literal).toList(), category.width)) {
                     listWidget.addEntry(new CreditLine(category.width, chunk));
                 }
 
@@ -60,16 +60,16 @@ public class CreditsScreen extends YesIAmSureTheClientInstanceIsPresentByTheTime
             });
 
             listWidget.init();
-            addRenderableWidget(listWidget);
+            addDrawableChild(listWidget);
         } catch (IOException e) {
             e.printStackTrace();
         }
 
-        addRenderableWidget(createButton(width / 2 - 50, height - 25, 100, 20, CommonComponents.GUI_DONE, w -> onClose()));
+        addDrawableChild(createButton(width / 2 - 50, height - 25, 100, 20, ScreenTexts.DONE, w -> close()));
     }
 
     @Override
-    public void onClose() {
+    public void close() {
         minecraft.setScreen(parent);
     }
 
@@ -84,14 +84,14 @@ public class CreditsScreen extends YesIAmSureTheClientInstanceIsPresentByTheTime
 
     }
 
-    private class ListWidget extends ContainerObjectSelectionList<CreditLine> {
+    private class ListWidget extends ElementListWidget<CreditLine> {
 
-        private ListWidget(Minecraft client, int width, int height, int top, int itemHeight) {
+        private ListWidget(MinecraftClient client, int width, int height, int top, int itemHeight) {
             super(client, width, height, top, itemHeight);
         }
 
         private void init() {
-            var totalHeight = (children().size() - 1) * defaultEntryHeight;
+            var totalHeight = (children().size() - 1) * itemHeight;
             if (totalHeight < height) {
                 addEntryToTop(new CreditLine(1, List.of()), (height - totalHeight) / 2 - getY());
             }
@@ -108,40 +108,40 @@ public class CreditsScreen extends YesIAmSureTheClientInstanceIsPresentByTheTime
         }
 
         @Override
-        protected int scrollBarX() {
-            return minecraft.getWindow().getGuiScaledWidth() - 5;
+        protected int getScrollbarX() {
+            return client.getWindow().getScaledWidth() - 5;
         }
 
         @Override
-        protected void renderListSeparators(GuiGraphics ctx) {
-            var texture = this.minecraft.level == null ? Screen.FOOTER_SEPARATOR : Screen.INWORLD_FOOTER_SEPARATOR;
-            ctx.blit(RenderPipelines.GUI_TEXTURED, texture, this.getX(), this.getBottom(), 0.0F, 0.0F, this.getWidth(), 2, 32, 2);
+        protected void drawHeaderAndFooterSeparators(DrawContext ctx) {
+            var texture = this.client.world == null ? Screen.FOOTER_SEPARATOR_TEXTURE : Screen.INWORLD_FOOTER_SEPARATOR_TEXTURE;
+            ctx.drawTexture(RenderPipelines.GUI_TEXTURED, texture, this.getX(), this.getBottom(), 0.0F, 0.0F, this.getWidth(), 2, 32, 2);
         }
 
     }
 
-    private class CreditLine extends ContainerObjectSelectionList.Entry<CreditLine> {
+    private class CreditLine extends ElementListWidget.Entry<CreditLine> {
 
         private final int column;
-        private final List<MutableComponent> components;
+        private final List<MutableText> components;
 
-        private CreditLine(int column, List<MutableComponent> components) {
+        private CreditLine(int column, List<MutableText> components) {
             this.column = column;
             this.components = components;
         }
 
         @Override
-        public @NotNull List<? extends NarratableEntry> narratables() {
+        public @NotNull List<? extends Selectable> selectableChildren() {
             return Collections.emptyList();
         }
 
         @Override
-        public @NotNull List<? extends GuiEventListener> children() {
+        public @NotNull List<? extends Element> children() {
             return Collections.emptyList();
         }
 
         @Override
-        public void renderContent(GuiGraphics ctx, int mouseX, int mouseY, boolean hovered, float delta) {
+        public void render(DrawContext ctx, int mouseX, int mouseY, boolean hovered, float delta) {
             if (components.isEmpty()) return;
 
             var rowLeft = getX();
@@ -150,7 +150,7 @@ public class CreditsScreen extends YesIAmSureTheClientInstanceIsPresentByTheTime
 
             for (var i = 0; i < components.size(); i++) {
                 var component = components.get(i);
-                ctx.drawCenteredString(minecraft.font, component, rowLeft + (columnWidth * i) + (columnWidth / 2), rowTop + 3, 0xFFFFFFFF);
+                ctx.drawCenteredTextWithShadow(minecraft.textRenderer, component, rowLeft + (columnWidth * i) + (columnWidth / 2), rowTop + 3, 0xFFFFFFFF);
             }
         }
 

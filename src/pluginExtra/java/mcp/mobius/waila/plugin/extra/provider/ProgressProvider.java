@@ -10,14 +10,14 @@ import mcp.mobius.waila.api.component.ProgressBarComponent;
 import mcp.mobius.waila.api.data.ProgressData;
 import mcp.mobius.waila.buildconst.Tl;
 import mcp.mobius.waila.plugin.extra.data.ProgressDataImpl;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
 public class ProgressProvider extends DataProvider<ProgressData, ProgressDataImpl> {
 
     public static final ProgressProvider INSTANCE = new ProgressProvider();
 
-    private static final Component ESTIMATED_TIME = Component.translatable(Tl.Tooltip.Extra.ESTIMATED_TIME);
+    private static final Text ESTIMATED_TIME = Text.translatable(Tl.Tooltip.Extra.ESTIMATED_TIME);
     private static final String TIMER_MS = "%02d:%02d";
     private static final String TIMER_HMS = "%02d:%02d:%02d";
 
@@ -60,7 +60,7 @@ public class ProgressProvider extends DataProvider<ProgressData, ProgressDataImp
     }
 
     @Override
-    protected void appendBody(ITooltip tooltip, ProgressDataImpl progress, IPluginConfig config, ResourceLocation objectId) {
+    protected void appendBody(ITooltip tooltip, ProgressDataImpl progress, IPluginConfig config, Identifier objectId) {
         if (progress.hasTick) {
             var current = progress.currentTick;
             var max = progress.maxTick;
@@ -77,7 +77,7 @@ public class ProgressProvider extends DataProvider<ProgressData, ProgressDataImp
 
                 tooltip.setLine(ProgressData.CONFIG_TIME, new PairComponent(
                     ESTIMATED_TIME,
-                    Component.literal(hours > 0
+                    Text.literal(hours > 0
                         ? TIMER_HMS.formatted(hours, minutes, seconds)
                         : TIMER_MS.formatted(minutes, seconds))));
             }

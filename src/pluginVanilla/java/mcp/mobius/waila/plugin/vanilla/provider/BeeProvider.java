@@ -10,7 +10,7 @@ import mcp.mobius.waila.api.component.WrappedComponent;
 import mcp.mobius.waila.buildconst.Tl;
 import mcp.mobius.waila.plugin.vanilla.config.Options;
 import mcp.mobius.waila.plugin.vanilla.provider.data.BeeDataProvider;
-import net.minecraft.network.chat.Component;
+import net.minecraft.text.Text;
 
 public enum BeeProvider implements IEntityComponentProvider {
 
@@ -21,7 +21,7 @@ public enum BeeProvider implements IEntityComponentProvider {
         var hivePos = accessor.getData().get(BeeDataProvider.HIVE_POS);
         if (hivePos != null && config.getBoolean(Options.BEE_HIVE_POS)) {
             tooltip.setLine(Options.BEE_HIVE_POS, new PairComponent(
-                new WrappedComponent(Component.translatable(Tl.Tooltip.Bee.HIVE)),
+                new WrappedComponent(Text.translatable(Tl.Tooltip.Bee.HIVE)),
                 new PositionComponent(hivePos.pos())));
         }
     }

@@ -7,7 +7,7 @@ import dev.emi.emi.api.stack.EmiStack;
 import mcp.mobius.waila.WailaClient;
 import mcp.mobius.waila.gui.screen.AutoClosableScreen;
 import mcp.mobius.waila.integration.IRecipeAction;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.item.ItemStack;
 
 public class EmiRecipeAction implements EmiPlugin, IRecipeAction {
 

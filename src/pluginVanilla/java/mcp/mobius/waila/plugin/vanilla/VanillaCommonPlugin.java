@@ -21,23 +21,23 @@ import mcp.mobius.waila.plugin.vanilla.provider.data.MobEffectDataProvider;
 import mcp.mobius.waila.plugin.vanilla.provider.data.MobTimerDataProvider;
 import mcp.mobius.waila.plugin.vanilla.provider.data.PetOwnerDataProvider;
 import mcp.mobius.waila.plugin.vanilla.provider.data.RandomizableContainerDataProvider;
-import net.minecraft.world.Container;
-import net.minecraft.world.RandomizableContainer;
-import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.OwnableEntity;
-import net.minecraft.world.entity.animal.Bee;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
-import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
-import net.minecraft.world.level.block.entity.BeaconBlockEntity;
-import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
-import net.minecraft.world.level.block.entity.EnderChestBlockEntity;
-import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.LootableInventory;
+import net.minecraft.entity.passive.PassiveEntity;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.Tameable;
+import net.minecraft.entity.passive.BeeEntity;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.block.entity.LockableContainerBlockEntity;
+import net.minecraft.block.entity.BeaconBlockEntity;
+import net.minecraft.block.entity.BeehiveBlockEntity;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.ChiseledBookshelfBlockEntity;
+import net.minecraft.block.entity.EnderChestBlockEntity;
+import net.minecraft.block.entity.JukeboxBlockEntity;
 
 public class VanillaCommonPlugin implements IWailaCommonPlugin {
 
@@ -60,7 +60,7 @@ public class VanillaCommonPlugin implements IWailaCommonPlugin {
 
         registrar.featureConfig(Options.PET_OWNER, false);
         registrar.localConfig(Options.PET_HIDE_UNKNOWN_OWNER, false);
-        registrar.entityData(PetOwnerDataProvider.INSTANCE, OwnableEntity.class);
+        registrar.entityData(PetOwnerDataProvider.INSTANCE, Tameable.class);
 
         registrar.featureConfig(Options.HORSE_JUMP_HEIGHT, true);
         registrar.featureConfig(Options.HORSE_SPEED, true);
@@ -73,7 +73,7 @@ public class VanillaCommonPlugin implements IWailaCommonPlugin {
         registrar.dataType(BeehiveDataProvider.OCCUPANTS, BeehiveDataProvider.OCCUPANTS_CODEC);
         registrar.dataType(BeeDataProvider.HIVE_POS, BeeDataProvider.HIVE_POS_CODEC);
         registrar.blockData(BeehiveDataProvider.INSTANCE, BeehiveBlockEntity.class);
-        registrar.entityData(BeeDataProvider.INSTANCE, Bee.class);
+        registrar.entityData(BeeDataProvider.INSTANCE, BeeEntity.class);
 
         registrar.featureConfig(Options.EFFECT_BEACON, false);
         registrar.dataType(BeaconDataProvider.DATA, BeaconDataProvider.DATA_CODEC);
@@ -90,7 +90,7 @@ public class VanillaCommonPlugin implements IWailaCommonPlugin {
 
         registrar.featureConfig(Options.TIMER_GROW, false);
         registrar.featureConfig(Options.TIMER_BREED, false);
-        registrar.entityData(MobTimerDataProvider.INSTANCE, AgeableMob.class);
+        registrar.entityData(MobTimerDataProvider.INSTANCE, PassiveEntity.class);
 
         registrar.featureConfig(Options.OVERRIDE_INVISIBLE_ENTITY, true);
         registrar.featureConfig(Options.OVERRIDE_TRAPPED_CHEST, true);
@@ -124,16 +124,16 @@ public class VanillaCommonPlugin implements IWailaCommonPlugin {
         registrar.localConfig(Options.BOOK_ENCHANTMENT_CYCLE_TIMING, 500);
         registrar.localConfig(Options.BOOK_WRITTEN, true);
         registrar.dataType(ChiseledBookShelfDataProvider.DATA, ChiseledBookShelfDataProvider.DATA_CODEC);
-        registrar.blockData(ChiseledBookShelfDataProvider.INSTANCE, ChiseledBookShelfBlockEntity.class);
+        registrar.blockData(ChiseledBookShelfDataProvider.INSTANCE, ChiseledBookshelfBlockEntity.class);
 
         registrar.blockData(FurnaceDataProvider.INSTANCE, AbstractFurnaceBlockEntity.class);
         registrar.blockData(EnderChestDataProvider.INSTANCE, EnderChestBlockEntity.class);
 
-        registrar.blockData(RandomizableContainerDataProvider.INSTANCE, RandomizableContainer.class, 1100);
-        registrar.blockData(BaseContainerDataProvider.INSTANCE, BaseContainerBlockEntity.class, 1200);
+        registrar.blockData(RandomizableContainerDataProvider.INSTANCE, LootableInventory.class, 1100);
+        registrar.blockData(BaseContainerDataProvider.INSTANCE, LockableContainerBlockEntity.class, 1200);
         registrar.blockData(HopperContainerDataProvider.INSTANCE, BlockEntity.class, 1300);
 
-        registrar.entityData(ContainerEntityDataProvider.INSTANCE, Container.class, 1100);
+        registrar.entityData(ContainerEntityDataProvider.INSTANCE, Inventory.class, 1100);
 
         registrar.blacklist(1100,
             Blocks.BARRIER,

@@ -3,12 +3,12 @@ package mcp.mobius.waila.api.component;
 import mcp.mobius.waila.api.ITooltipComponent;
 import mcp.mobius.waila.api.WailaConstants;
 import mcp.mobius.waila.api.__internal__.ApiSide;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.screen.ScreenTexts;
+import net.minecraft.text.Text;
 
 /**
  * Component that renders a colored bar.
@@ -21,7 +21,7 @@ public class BarComponent implements ITooltipComponent {
      * @param color the bar color, <b>0xAARRGGBB</b>
      */
     public BarComponent(float ratio, int color) {
-        this(ratio, color, CommonComponents.EMPTY);
+        this(ratio, color, ScreenTexts.EMPTY);
     }
 
     /**
@@ -30,7 +30,7 @@ public class BarComponent implements ITooltipComponent {
      * @param text  the text that will be shown in the middle of the bar
      */
     public BarComponent(float ratio, int color, String text) {
-        this(ratio, color, Component.literal(text));
+        this(ratio, color, Text.literal(text));
     }
 
     /**
@@ -38,7 +38,7 @@ public class BarComponent implements ITooltipComponent {
      * @param color the bar color, <b>0xAARRGGBB</b>
      * @param text  the text that will be shown in the middle of the bar
      */
-    public BarComponent(float ratio, int color, Component text) {
+    public BarComponent(float ratio, int color, Text text) {
         this.ratio = ratio;
         this.color = color;
         this.text = text;
@@ -52,11 +52,11 @@ public class BarComponent implements ITooltipComponent {
 
     private final float ratio;
     private final int color;
-    private final Component text;
+    private final Text text;
 
     @Override
     public int getWidth() {
-        return Math.max(Minecraft.getInstance().font.width(text), WIDTH);
+        return Math.max(MinecraftClient.getInstance().textRenderer.getWidth(text), WIDTH);
     }
 
     @Override
@@ -65,37 +65,37 @@ public class BarComponent implements ITooltipComponent {
     }
 
     @Override
-    public void render(GuiGraphics ctx, int x, int y, DeltaTracker delta) {
+    public void render(DrawContext ctx, int x, int y, RenderTickCounter delta) {
         renderBar(ctx, x, y, WIDTH, V0_BG, color);
         renderBar(ctx, x, y, (int) (WIDTH * ratio), V0_FG, color);
 
-        ctx.nextStratum();
+        ctx.createNewRootLayer();
         renderText(ctx, text, x, y);
     }
 
     static void renderBar(
-        GuiGraphics ctx,
-        int x, int y, int w,
-        float v0, int tint
+            DrawContext ctx,
+            int x, int y, int w,
+            float v0, int tint
     ) {
-        ctx.blit(RenderPipelines.GUI_TEXTURED, WailaConstants.COMPONENT_TEXTURE, x, y, U0, v0, w, HEIGHT, 256, 256, tint);
+        ctx.drawTexture(RenderPipelines.GUI_TEXTURED, WailaConstants.COMPONENT_TEXTURE, x, y, U0, v0, w, HEIGHT, 256, 256, tint);
     }
 
-    static void renderText(GuiGraphics ctx, Component text, int x, int y) {
-        var font = Minecraft.getInstance().font;
-        var textWidth = font.width(text);
+    static void renderText(DrawContext ctx, Text text, int x, int y) {
+        var font = MinecraftClient.getInstance().textRenderer;
+        var textWidth = font.getWidth(text);
         var textX = x + (int) Math.max((BarComponent.WIDTH - textWidth) / 2F, 0F);
         var textY = y + 2;
 
-        var formatted = text.getVisualOrderText();
+        var formatted = text.asOrderedText();
         for (var i = -1; i <= 1; i++) {
             for (var j = -1; j <= 1; j++) {
                 if (i != 0 || j != 0) {
-                    ctx.drawString(font, formatted, textX + i, textY + j, 0xFF292929, false);
+                    ctx.drawText(font, formatted, textX + i, textY + j, 0xFF292929, false);
                 }
             }
         }
-        ctx.drawString(font, formatted, textX, textY, 0xFFAAAAAA, false);
+        ctx.drawText(font, formatted, textX, textY, 0xFFAAAAAA, false);
     }
 
 }

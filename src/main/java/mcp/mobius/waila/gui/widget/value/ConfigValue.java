@@ -8,15 +8,15 @@ import java.util.function.Consumer;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import mcp.mobius.waila.gui.widget.ConfigListWidget;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Formatting;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.Element;
+import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.Text;
+import net.minecraft.text.MutableText;
+import net.minecraft.text.OrderedText;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -33,9 +33,9 @@ public abstract class ConfigValue<T, C extends ConfigValue<T, C>> extends Config
     protected final T defaultValue;
     protected final T initialValue;
 
-    private final MutableComponent title;
+    private final MutableText title;
     private final String description;
-    private final Button resetButton;
+    private final ButtonWidget resetButton;
 
     @Nullable
     private String disabledReason = null;
@@ -49,26 +49,26 @@ public abstract class ConfigValue<T, C extends ConfigValue<T, C>> extends Config
 
     public ConfigValue(String translationKey, T value, @Nullable T defaultValue, Consumer<T> save) {
         this.translationKey = translationKey;
-        this.title = Component.translatable(translationKey);
+        this.title = Text.translatable(translationKey);
         this.description = translationKey + "_desc";
         this.initialValue = value;
         this.value = value;
         this.save = save;
         this.defaultValue = defaultValue;
         this.resetButton = defaultValue == null ? null
-            : createButton(0, 0, 40, 20, Component.translatable("controls.reset"), button -> resetValue());
+            : createButton(0, 0, 40, 20, Text.translatable("controls.reset"), button -> resetValue());
     }
 
     @Override
-    protected void drawEntry(GuiGraphics ctx, int index, int rowTop, int rowLeft, int width, int height, int mouseX, int mouseY, boolean hovered, float deltaTime) {
+    protected void drawEntry(DrawContext ctx, int index, int rowTop, int rowLeft, int width, int height, int mouseX, int mouseY, boolean hovered, float deltaTime) {
         var title = getTitle();
 
-        if (isDisabled()) title.withStyle(ChatFormatting.STRIKETHROUGH, ChatFormatting.GRAY);
-        else if (!isValueValid()) title.withStyle(ChatFormatting.ITALIC, ChatFormatting.RED);
-        else if (!value.equals(initialValue)) title.withStyle(ChatFormatting.ITALIC, ChatFormatting.YELLOW);
-        else title.withStyle(ChatFormatting.RESET);
+        if (isDisabled()) title.formatted(Formatting.STRIKETHROUGH, Formatting.GRAY);
+        else if (!isValueValid()) title.formatted(Formatting.ITALIC, Formatting.RED);
+        else if (!value.equals(initialValue)) title.formatted(Formatting.ITALIC, Formatting.YELLOW);
+        else title.formatted(Formatting.RESET);
 
-        ctx.drawString(client.font, title.copy(), rowLeft, rowTop + (height - client.font.lineHeight) / 2, 0xFFFFFFFF);
+        ctx.drawTextWithShadow(client.textRenderer, title.copy(), rowLeft, rowTop + (height - client.textRenderer.fontHeight) / 2, 0xFFFFFFFF);
 
         var w = width;
         if (resetButton != null) {
@@ -83,9 +83,9 @@ public abstract class ConfigValue<T, C extends ConfigValue<T, C>> extends Config
         this.x = rowLeft;
     }
 
-    public void renderTooltip(GuiGraphics ctx, int mouseX, int mouseY) {
+    public void renderTooltip(DrawContext ctx, int mouseX, int mouseY) {
         for (var child : children()) {
-            if (child instanceof AbstractWidget widget) {
+            if (child instanceof ClickableWidget widget) {
                 var x1 = widget.getX() - 2;
                 var y1 = widget.getY();
                 var x2 = widget.getX() + widget.getWidth() + 4;
@@ -97,17 +97,17 @@ public abstract class ConfigValue<T, C extends ConfigValue<T, C>> extends Config
         var desc = getDescription();
         if (id != null || desc != null || (isDisabled() && disabledReason != null)) {
             var title = getTitle().getString();
-            List<FormattedCharSequence> tooltip = Lists.newArrayList(Component.literal(title).getVisualOrderText());
+            List<OrderedText> tooltip = Lists.newArrayList(Text.literal(title).asOrderedText());
             if (desc != null) {
-                tooltip.addAll(client.font.split(desc, 250));
+                tooltip.addAll(client.textRenderer.wrapLines(desc, 250));
             }
             if (isDisabled() && disabledReason != null) {
-                tooltip.addAll(client.font.split(Component.translatable(disabledReason).withStyle(ChatFormatting.RED), 250));
+                tooltip.addAll(client.textRenderer.wrapLines(Text.translatable(disabledReason).formatted(Formatting.RED), 250));
             }
             if (id != null) {
-                tooltip.add(Component.literal(id).withStyle(ChatFormatting.DARK_GRAY).getVisualOrderText());
+                tooltip.add(Text.literal(id).formatted(Formatting.DARK_GRAY).asOrderedText());
             }
-            ctx.setTooltipForNextFrame(client.font, tooltip, mouseX, mouseY);
+            ctx.drawOrderedTooltip(client.textRenderer, tooltip, mouseX, mouseY);
         }
     }
 
@@ -128,7 +128,7 @@ public abstract class ConfigValue<T, C extends ConfigValue<T, C>> extends Config
     }
 
     @Override
-    protected void gatherChildren(ImmutableList.Builder<GuiEventListener> children) {
+    protected void gatherChildren(ImmutableList.Builder<Element> children) {
         var element = getListener();
         if (element != null) {
             children.add(element);
@@ -147,22 +147,22 @@ public abstract class ConfigValue<T, C extends ConfigValue<T, C>> extends Config
     }
 
     @Nullable
-    public GuiEventListener getListener() {
+    public Element getListener() {
         return null;
     }
 
     @Nullable
-    public Button getResetButton() {
+    public ButtonWidget getResetButton() {
         return resetButton;
     }
 
-    public MutableComponent getTitle() {
+    public MutableText getTitle() {
         return title;
     }
 
     @Nullable
-    public Component getDescription() {
-        return I18n.exists(description) ? Component.translatable(description).withStyle(ChatFormatting.GRAY) : null;
+    public Text getDescription() {
+        return I18n.hasTranslation(description) ? Text.translatable(description).formatted(Formatting.GRAY) : null;
     }
 
     public int getX() {
@@ -215,6 +215,6 @@ public abstract class ConfigValue<T, C extends ConfigValue<T, C>> extends Config
         this.id = id;
     }
 
-    protected abstract void drawValue(GuiGraphics ctx, int width, int height, int x, int y, int mouseX, int mouseY, boolean selected, float partialTicks);
+    protected abstract void drawValue(DrawContext ctx, int width, int height, int x, int y, int mouseX, int mouseY, boolean selected, float partialTicks);
 
 }

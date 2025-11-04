@@ -4,8 +4,8 @@ import mcp.mobius.waila.api.IDataProvider;
 import mcp.mobius.waila.api.IDataWriter;
 import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.IServerAccessor;
-import net.minecraft.world.Nameable;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.util.Nameable;
+import net.minecraft.block.entity.BlockEntity;
 
 public enum NameableBlockDataProvider implements IDataProvider<BlockEntity> {
 

@@ -5,30 +5,30 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import mcp.mobius.waila.mixin.TabNavigationBarAccess;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.TabButton;
-import net.minecraft.client.gui.components.tabs.TabManager;
-import net.minecraft.client.gui.components.tabs.TabNavigationBar;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.client.gui.widget.TabButtonWidget;
+import net.minecraft.client.gui.tab.TabManager;
+import net.minecraft.client.gui.widget.TabNavigationWidget;
+import net.minecraft.client.gui.ScreenRect;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.text.Text;
 
 public interface TabbedScreen {
 
-    Supplier<TabNavigationBar> TABS = () -> bar(
+    Supplier<TabNavigationWidget> TABS = () -> bar(
         new Tab<>(WailaConfigScreen.TITLE, WailaConfigScreen.class, WailaConfigScreen::new),
         new Tab<>(PluginToggleScreen.TITLE, PluginToggleScreen.class, PluginToggleScreen::new),
         new Tab<>(PluginConfigScreen.TITLE, PluginConfigScreen.class, PluginConfigScreen::new),
         new Tab<>(CreditsScreen.TITLE, CreditsScreen.class, CreditsScreen::new)
     );
 
-    static TabNavigationBar bar(Tab<?>... tabs) {
-        return TabNavigationBar
+    static TabNavigationWidget bar(Tab<?>... tabs) {
+        return TabNavigationWidget
             .builder(new TabManager(t -> {}, t -> {}, t -> {
                 var tab = ((Tab<?>) t);
-                var client = Minecraft.getInstance();
-                var parent = client.screen;
+                var client = MinecraftClient.getInstance();
+                var parent = client.currentScreen;
                 if (parent != null && parent.getClass() == tab.clazz) return;
                 if (parent instanceof TabbedScreen tabbed) {
                     tabbed.changeTab(() -> client.setScreen(tab.ctor.apply(tabbed.getParent())));
@@ -36,7 +36,7 @@ public interface TabbedScreen {
                     client.setScreen(tab.ctor.apply(parent));
                 }
             }, t -> {}), tabs.length)
-            .addTabs(tabs)
+            .tabs(tabs)
             .build();
     }
 
@@ -46,7 +46,7 @@ public interface TabbedScreen {
         change.run();
     }
 
-    default void initBar(int width, Consumer<TabNavigationBar> addRenderableWidget, Consumer<TabButton> setInitialFocus) {
+    default void initBar(int width, Consumer<TabNavigationWidget> addRenderableWidget, Consumer<TabButtonWidget> setInitialFocus) {
         var clazz = this.getClass();
         var tabs = TABS.get();
         var currentTab = tabs.getTabs().stream()
@@ -55,7 +55,7 @@ public interface TabbedScreen {
             .findFirst().orElse(null);
 
         tabs.setWidth(width);
-        tabs.arrangeElements();
+        tabs.init();
         addRenderableWidget.accept(tabs);
 
         if (currentTab != null) {
@@ -65,27 +65,27 @@ public interface TabbedScreen {
     }
 
     record Tab<T extends Screen & TabbedScreen>(
-        Component title,
-        Class<T> clazz,
-        Function<Screen, T> ctor
-    ) implements net.minecraft.client.gui.components.tabs.Tab {
+            Text title,
+            Class<T> clazz,
+            Function<Screen, T> ctor
+    ) implements net.minecraft.client.gui.tab.Tab {
 
         @Override
-        public Component getTabTitle() {
+        public Text getTitle() {
             return title;
         }
 
         @Override
-        public Component getTabExtraNarration() {
-            return Component.empty();
+        public Text getNarratedHint() {
+            return Text.empty();
         }
 
         @Override
-        public void visitChildren(Consumer<AbstractWidget> consumer) {
+        public void forEachChild(Consumer<ClickableWidget> consumer) {
         }
 
         @Override
-        public void doLayout(ScreenRectangle screenRectangle) {
+        public void refreshGrid(ScreenRect screenRectangle) {
         }
 
     }

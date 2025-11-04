@@ -13,11 +13,11 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import mcp.mobius.waila.api.IJsonConfig;
 import mcp.mobius.waila.api.IRegistryFilter;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.util.Identifier;
+import net.minecraft.entity.EntityType;
+import net.minecraft.block.Block;
+import net.minecraft.block.entity.BlockEntityType;
 import org.jetbrains.annotations.Nullable;
 
 public class ExtraBlacklistConfig {
@@ -34,7 +34,7 @@ public class ExtraBlacklistConfig {
         return view;
     }
 
-    public static IJsonConfig.Commenter commenter(ResourceLocation tag) {
+    public static IJsonConfig.Commenter commenter(Identifier tag) {
         return p -> !p.isEmpty() ? null : """
             Run `/waila reload` to apply changes server-wide.
             Run `/wailac reload` to apply changes to only your client.
@@ -52,9 +52,9 @@ public class ExtraBlacklistConfig {
         public final IRegistryFilter<EntityType<?>> entityFilter;
 
         public View() {
-            blockFilter = IRegistryFilter.of(Registries.BLOCK).parse(blocks).build();
-            blockEntityFilter = IRegistryFilter.of(Registries.BLOCK_ENTITY_TYPE).parse(blockEntityTypes).build();
-            entityFilter = IRegistryFilter.of(Registries.ENTITY_TYPE).parse(entityTypes).build();
+            blockFilter = IRegistryFilter.of(RegistryKeys.BLOCK).parse(blocks).build();
+            blockEntityFilter = IRegistryFilter.of(RegistryKeys.BLOCK_ENTITY_TYPE).parse(blockEntityTypes).build();
+            entityFilter = IRegistryFilter.of(RegistryKeys.ENTITY_TYPE).parse(entityTypes).build();
         }
 
     }
@@ -63,7 +63,7 @@ public class ExtraBlacklistConfig {
 
         private final String tagRule;
 
-        public Adapter(ResourceLocation tagId) {
+        public Adapter(Identifier tagId) {
             this.tagRule = "#" + tagId.toString();
         }
 

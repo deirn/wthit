@@ -13,15 +13,15 @@ import mcp.mobius.waila.api.component.WrappedComponent;
 import mcp.mobius.waila.api.data.EnergyData;
 import mcp.mobius.waila.api.util.WNumbers;
 import mcp.mobius.waila.plugin.extra.data.EnergyDataImpl;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.util.Identifier;
+import net.minecraft.registry.tag.TagKey;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.block.Block;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityType;
 
 public class EnergyProvider extends DataProvider<EnergyData, EnergyDataImpl> {
 
@@ -29,10 +29,10 @@ public class EnergyProvider extends DataProvider<EnergyData, EnergyDataImpl> {
 
     private static final String INFINITE = "∞";
 
-    private static final ResourceLocation INFINITE_TAG_ID = ResourceLocation.fromNamespaceAndPath(WailaConstants.NAMESPACE, "extra/infinite_energy");
-    private static final TagKey<Block> INFINITE_BLOCK_TAG = TagKey.create(Registries.BLOCK, INFINITE_TAG_ID);
-    private static final TagKey<BlockEntityType<?>> INFINITE_BLOCK_ENTITY_TAG = TagKey.create(Registries.BLOCK_ENTITY_TYPE, INFINITE_TAG_ID);
-    private static final TagKey<EntityType<?>> INFINITE_ENTITY_TAG = TagKey.create(Registries.ENTITY_TYPE, INFINITE_TAG_ID);
+    private static final Identifier INFINITE_TAG_ID = Identifier.of(WailaConstants.NAMESPACE, "extra/infinite_energy");
+    private static final TagKey<Block> INFINITE_BLOCK_TAG = TagKey.of(RegistryKeys.BLOCK, INFINITE_TAG_ID);
+    private static final TagKey<BlockEntityType<?>> INFINITE_BLOCK_ENTITY_TAG = TagKey.of(RegistryKeys.BLOCK_ENTITY_TYPE, INFINITE_TAG_ID);
+    private static final TagKey<EntityType<?>> INFINITE_ENTITY_TAG = TagKey.of(RegistryKeys.ENTITY_TYPE, INFINITE_TAG_ID);
 
     private EnergyProvider() {
         super(EnergyData.TYPE, EnergyDataImpl.CODEC);
@@ -45,7 +45,7 @@ public class EnergyProvider extends DataProvider<EnergyData, EnergyDataImpl> {
     }
 
     @Override
-    protected void appendBody(ITooltip tooltip, EnergyDataImpl energy, IPluginConfig config, ResourceLocation objectId) {
+    protected void appendBody(ITooltip tooltip, EnergyDataImpl energy, IPluginConfig config, Identifier objectId) {
         var desc = EnergyDataImpl.Description.get(objectId.getNamespace());
 
         var stored = energy.stored();
@@ -77,8 +77,8 @@ public class EnergyProvider extends DataProvider<EnergyData, EnergyDataImpl> {
             data.add(EnergyData.TYPE, res -> {
                 var target = accessor.getTarget();
 
-                if (target.getBlockState().is(INFINITE_BLOCK_TAG)
-                    || BuiltInRegistries.BLOCK_ENTITY_TYPE.wrapAsHolder(target.getType()).is(INFINITE_BLOCK_ENTITY_TAG)) {
+                if (target.getCachedState().isIn(INFINITE_BLOCK_TAG)
+                    || Registries.BLOCK_ENTITY_TYPE.getEntry(target.getType()).isIn(INFINITE_BLOCK_ENTITY_TAG)) {
                     res.add(EnergyData.INFINITE);
                 }
             });
@@ -91,7 +91,7 @@ public class EnergyProvider extends DataProvider<EnergyData, EnergyDataImpl> {
         @Override
         public void appendData(IDataWriter data, IServerAccessor<Entity> accessor, IPluginConfig config) {
             data.add(EnergyData.TYPE, res -> {
-                if (accessor.getTarget().getType().is(INFINITE_ENTITY_TAG)) {
+                if (accessor.getTarget().getType().isIn(INFINITE_ENTITY_TAG)) {
                     res.add(EnergyData.INFINITE);
                 }
             });

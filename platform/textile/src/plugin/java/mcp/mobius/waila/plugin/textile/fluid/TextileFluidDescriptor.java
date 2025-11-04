@@ -10,10 +10,10 @@ import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
 import net.fabricmc.fabric.api.transfer.v1.fluid.CauldronFluidContent;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
-import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
+import net.minecraft.component.ComponentChanges;
+import net.minecraft.block.BlockState;
+import net.minecraft.fluid.Fluid;
+import net.minecraft.fluid.Fluids;
 import org.jetbrains.annotations.Nullable;
 
 public enum TextileFluidDescriptor implements FluidDescriptor<Fluid>, CauldronDescriptor {
@@ -41,7 +41,7 @@ public enum TextileFluidDescriptor implements FluidDescriptor<Fluid>, CauldronDe
         double capacity = content.maxLevel * content.amountPerLevel;
 
         return FabricFluidData.of(1)
-            .add(content.fluid, DataComponentPatch.EMPTY, stored, capacity);
+            .add(content.fluid, ComponentChanges.EMPTY, stored, capacity);
     }
 
 }

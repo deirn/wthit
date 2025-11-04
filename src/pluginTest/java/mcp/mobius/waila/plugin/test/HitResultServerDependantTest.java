@@ -8,21 +8,21 @@ import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.IServerAccessor;
 import mcp.mobius.waila.api.ITooltip;
 import mcp.mobius.waila.api.component.PairComponent;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.util.hit.BlockHitResult;
 
 public enum HitResultServerDependantTest implements IBlockComponentProvider, IDataProvider<BlockEntity> {
 
     INSTANCE;
 
-    static final ResourceLocation ENABLED = ResourceLocation.parse("test:hit_result.enabled");
+    static final Identifier ENABLED = Identifier.of("test:hit_result.enabled");
 
     @Override
     public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
         if (config.getBoolean(ENABLED)) {
-            tooltip.addLine(new PairComponent(Component.literal("hitX"), Component.literal("" + accessor.getData().raw().getDouble("hitX"))));
+            tooltip.addLine(new PairComponent(Text.literal("hitX"), Text.literal("" + accessor.getData().raw().getDouble("hitX"))));
         }
     }
 
@@ -30,7 +30,7 @@ public enum HitResultServerDependantTest implements IBlockComponentProvider, IDa
     public void appendData(IDataWriter data, IServerAccessor<BlockEntity> accessor, IPluginConfig config) {
         if (config.getBoolean(ENABLED)) {
             BlockHitResult hitResult = accessor.getHitResult();
-            data.raw().putDouble("hitX", hitResult.getLocation().x);
+            data.raw().putDouble("hitX", hitResult.getPos().x);
         }
     }
 

@@ -11,25 +11,25 @@ import mcp.mobius.waila.api.IServerAccessor;
 import mcp.mobius.waila.api.util.WCodecs;
 import mcp.mobius.waila.mixin.BeehiveBlockEntityAccess;
 import mcp.mobius.waila.plugin.vanilla.config.Options;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.util.Identifier;
+import net.minecraft.entity.EntityType;
+import net.minecraft.block.entity.BeehiveBlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 public enum BeehiveDataProvider implements IDataProvider<BeehiveBlockEntity> {
 
     INSTANCE;
 
-    public static final IData.Type<OccupantsData> OCCUPANTS = IData.createType(ResourceLocation.withDefaultNamespace("bee.occupants"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, OccupantsData> OCCUPANTS_CODEC = StreamCodec.composite(
-        StreamCodec.composite(
-            ByteBufCodecs.registry(Registries.ENTITY_TYPE), OccupantsData.Occupant::entityType,
-                WCodecs.nullable(ByteBufCodecs.STRING_UTF8), OccupantsData.Occupant::customName,
-            OccupantsData.Occupant::new).apply(ByteBufCodecs.list()), OccupantsData::occupants,
+    public static final IData.Type<OccupantsData> OCCUPANTS = IData.createType(Identifier.ofVanilla("bee.occupants"));
+    public static final PacketCodec<RegistryByteBuf, OccupantsData> OCCUPANTS_CODEC = PacketCodec.tuple(
+        PacketCodec.tuple(
+            PacketCodecs.registryValue(RegistryKeys.ENTITY_TYPE), OccupantsData.Occupant::entityType,
+                WCodecs.nullable(PacketCodecs.STRING), OccupantsData.Occupant::customName,
+            OccupantsData.Occupant::new).collect(PacketCodecs.toList()), OccupantsData::occupants,
         OccupantsData::new);
 
     @Override
@@ -40,8 +40,8 @@ public enum BeehiveDataProvider implements IDataProvider<BeehiveBlockEntity> {
                 var occupants = new ArrayList<OccupantsData.Occupant>(stored.size());
 
                 for (var beeData : stored) {
-                    var entityType = beeData.wthit_occupant().entityData().type();
-                    var beeNbt = beeData.wthit_occupant().entityData().copyTagWithoutId();
+                    var entityType = beeData.wthit_occupant().entityData().getType();
+                    var beeNbt = beeData.wthit_occupant().entityData().copyNbtWithoutId();
                     var customName = beeNbt.getString("CustomName").orElse(null);
                     occupants.add(new OccupantsData.Occupant(entityType, customName));
                 }

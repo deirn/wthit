@@ -2,21 +2,21 @@ package mcp.mobius.waila.api.component;
 
 import mcp.mobius.waila.api.ITooltipComponent;
 import mcp.mobius.waila.api.__internal__.ApiSide;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.util.Identifier;
 
 @ApiSide.ClientOnly
 public class SpriteComponent implements ITooltipComponent {
 
-    public SpriteComponent(ResourceLocation id, int width, int height) {
+    public SpriteComponent(Identifier id, int width, int height) {
         this.id = id;
         this.width = width;
         this.height = height;
     }
 
-    private final ResourceLocation id;
+    private final Identifier id;
     private final int width, height;
 
     @Override
@@ -30,8 +30,8 @@ public class SpriteComponent implements ITooltipComponent {
     }
 
     @Override
-    public void render(GuiGraphics ctx, int x, int y, DeltaTracker delta) {
-        ctx.blitSprite(RenderPipelines.GUI_TEXTURED, id, x, y, width, height);
+    public void render(DrawContext ctx, int x, int y, RenderTickCounter delta) {
+        ctx.drawGuiTexture(RenderPipelines.GUI_TEXTURED, id, x, y, width, height);
     }
 
 }

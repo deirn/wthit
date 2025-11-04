@@ -5,7 +5,7 @@ import mcp.mobius.waila.api.IWailaCommonPlugin;
 import mcp.mobius.waila.api.IWailaConfig.Overlay.Position.Align;
 import mcp.mobius.waila.api.WailaConstants;
 import mcp.mobius.waila.plugin.core.provider.data.NameableBlockDataProvider;
-import net.minecraft.world.Nameable;
+import net.minecraft.util.Nameable;
 
 public class CoreCommonPlugin implements IWailaCommonPlugin {
 

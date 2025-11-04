@@ -4,10 +4,10 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 import mcp.mobius.waila.mixin.EditBoxAccess;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.MathHelper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -63,11 +63,11 @@ public class InputValue<T> extends ConfigValue<@Nullable T, InputValue<T>> {
         this.validator = validator;
         this.serializer = serializer;
         this.textField = new WatchedTextfield();
-        textField.setValue(serializer.serialize(value));
+        textField.setText(serializer.serialize(value));
     }
 
     @Override
-    protected void drawValue(GuiGraphics ctx, int width, int height, int x, int y, int mouseX, int mouseY, boolean selected, float partialTicks) {
+    protected void drawValue(DrawContext ctx, int width, int height, int x, int y, int mouseX, int mouseY, boolean selected, float partialTicks) {
         textField.setEditable(!isDisabled());
         textField.setX(x + width - textField.getWidth());
         textField.setY(y + (height - textField.getHeight()) / 2);
@@ -81,7 +81,7 @@ public class InputValue<T> extends ConfigValue<@Nullable T, InputValue<T>> {
 
     @Override
     protected void resetValue() {
-        textField.setValue(serializer.serialize(defaultValue));
+        textField.setText(serializer.serialize(defaultValue));
     }
 
     @Override
@@ -92,7 +92,7 @@ public class InputValue<T> extends ConfigValue<@Nullable T, InputValue<T>> {
     @Override
     protected void buildSearchKey(StringBuilder sb) {
         super.buildSearchKey(sb);
-        sb.append(" ").append(textField.getValue());
+        sb.append(" ").append(textField.getText());
     }
 
     private void setValue(String text) {
@@ -118,8 +118,8 @@ public class InputValue<T> extends ConfigValue<@Nullable T, InputValue<T>> {
         if (!valueFromTextField) {
             var access = (EditBoxAccess) textField;
             access.wthit_value(serializer.serialize(value));
-            textField.setCursorPosition(access.wthit_value().length());
-            textField.setHighlightPos(textField.getCursorPosition());
+            textField.setSelectionStart(access.wthit_value().length());
+            textField.setSelectionEnd(textField.getCursor());
             callWatchers();
         }
 
@@ -127,24 +127,24 @@ public class InputValue<T> extends ConfigValue<@Nullable T, InputValue<T>> {
         valueValid = true;
     }
 
-    public class WatchedTextfield extends EditBox {
+    public class WatchedTextfield extends TextFieldWidget {
 
         public boolean grow = true;
 
         public WatchedTextfield() {
-            super(client.font, 0, 0, 100, 18, Component.empty());
-            this.setResponder(InputValue.this::setValue);
+            super(client.textRenderer, 0, 0, 100, 18, Text.empty());
+            this.setChangedListener(InputValue.this::setValue);
             this.setMaxLength(Integer.MAX_VALUE);
         }
 
         private void recalculateWidth(boolean reset) {
             if (!grow) return;
             if (reset) setWidth(100);
-            else setWidth(Mth.clamp(client.font.width(getValue()) + 8, 100, 300));
+            else setWidth(MathHelper.clamp(client.textRenderer.getWidth(getText()) + 8, 100, 300));
 
-            var cursor = getCursorPosition();
-            moveCursorTo(0, false);
-            moveCursorTo(cursor, false);
+            var cursor = getCursor();
+            setCursor(0, false);
+            setCursor(cursor, false);
         }
 
         @Override
@@ -154,11 +154,11 @@ public class InputValue<T> extends ConfigValue<@Nullable T, InputValue<T>> {
         }
 
         @Override
-        public void insertText(@NotNull String string) {
+        public void write(@NotNull String string) {
             var access = (EditBoxAccess) this;
-            var i = Math.min(getCursorPosition(), access.wthit_highlightPos());
-            var j = Math.max(getCursorPosition(), access.wthit_highlightPos());
-            var k = access.wthit_maxLength() - getValue().length() - (i - j);
+            var i = Math.min(getCursor(), access.wthit_highlightPos());
+            var j = Math.max(getCursor(), access.wthit_highlightPos());
+            var k = access.wthit_maxLength() - getText().length() - (i - j);
             var string2 = string;
             var l = string2.length();
             if (k < l) {
@@ -166,11 +166,11 @@ public class InputValue<T> extends ConfigValue<@Nullable T, InputValue<T>> {
                 l = k;
             }
 
-            var string3 = (new StringBuilder(getValue())).replace(i, j, string2).toString();
+            var string3 = (new StringBuilder(getText())).replace(i, j, string2).toString();
             if (access.wthit_filter().test(string3)) {
                 access.wthit_value(string3);
-                this.setCursorPosition(i + l);
-                this.setHighlightPos(getCursorPosition());
+                this.setSelectionStart(i + l);
+                this.setSelectionEnd(getCursor());
                 access.wthit_onValueChange(string3);
                 recalculateWidth(false);
             }

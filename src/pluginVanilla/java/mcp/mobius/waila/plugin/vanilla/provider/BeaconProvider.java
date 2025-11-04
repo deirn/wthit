@@ -6,17 +6,17 @@ import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.ITooltip;
 import mcp.mobius.waila.plugin.vanilla.config.Options;
 import mcp.mobius.waila.plugin.vanilla.provider.data.BeaconDataProvider;
-import net.minecraft.core.Holder;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.world.effect.MobEffect;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.screen.ScreenTexts;
+import net.minecraft.text.MutableText;
+import net.minecraft.entity.effect.StatusEffect;
 
 public enum BeaconProvider implements IBlockComponentProvider {
 
     INSTANCE;
 
-    private MutableComponent getText(Holder<MobEffect> effect) {
-        return effect.value().getDisplayName().copy();
+    private MutableText getText(RegistryEntry<StatusEffect> effect) {
+        return effect.value().getName().copy();
     }
 
     @Override
@@ -30,7 +30,7 @@ public enum BeaconProvider implements IBlockComponentProvider {
         if (data.primary() == data.secondary()) text.append(" II");
 
         if (data.secondary() != null && data.primary() != data.secondary()) {
-            text.append(CommonComponents.NEW_LINE).append(getText(data.secondary()));
+            text.append(ScreenTexts.LINE_BREAK).append(getText(data.secondary()));
         }
 
         tooltip.setLine(Options.EFFECT_BEACON, text);

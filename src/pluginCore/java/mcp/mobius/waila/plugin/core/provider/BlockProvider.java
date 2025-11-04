@@ -11,9 +11,9 @@ import mcp.mobius.waila.api.ITooltipComponent;
 import mcp.mobius.waila.api.IWailaConfig;
 import mcp.mobius.waila.api.WailaConstants;
 import mcp.mobius.waila.api.component.ItemComponent;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.registry.Registries;
+import net.minecraft.text.Text;
+import net.minecraft.block.FluidBlock;
 import org.jetbrains.annotations.Nullable;
 
 public enum BlockProvider implements IBlockComponentProvider {
@@ -33,12 +33,12 @@ public enum BlockProvider implements IBlockComponentProvider {
 
     @Override
     public ITooltipComponent getIcon(IBlockAccessor accessor, IPluginConfig config) {
-        return new ItemComponent(accessor.getBlockState().getCloneItemStack(accessor.getWorld(), accessor.getPosition(), true));
+        return new ItemComponent(accessor.getBlockState().getPickStack(accessor.getWorld(), accessor.getPosition(), true));
     }
 
     @Override
     public void appendHead(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
-        if (accessor.getBlock() instanceof LiquidBlock) {
+        if (accessor.getBlock() instanceof FluidBlock) {
             return;
         }
 
@@ -47,13 +47,13 @@ public enum BlockProvider implements IBlockComponentProvider {
         var name = block.getName();
 
         if (data.contains("customName")) {
-            name = Component.literal(data.getString("customName").orElseThrow()).append(" (").append(name).append(")");
+            name = Text.literal(data.getString("customName").orElseThrow()).append(" (").append(name).append(")");
         }
 
         var formatter = IWailaConfig.get().getFormatter();
         tooltip.setLine(WailaConstants.OBJECT_NAME_TAG, formatter.blockName(name));
         if (config.getBoolean(WailaConstants.CONFIG_SHOW_REGISTRY)) {
-            tooltip.setLine(WailaConstants.REGISTRY_NAME_TAG, formatter.registryName(BuiltInRegistries.BLOCK.getKey(block)));
+            tooltip.setLine(WailaConstants.REGISTRY_NAME_TAG, formatter.registryName(Registries.BLOCK.getId(block)));
         }
     }
 

@@ -1,19 +1,19 @@
 package mcp.mobius.waila.api.component;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.render.VertexConsumer;
 import mcp.mobius.waila.api.ITooltipComponent;
 import mcp.mobius.waila.api.util.WRenders;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.gui.render.state.GuiElementRenderState;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.ScreenRect;
+import net.minecraft.client.texture.TextureSetup;
+import net.minecraft.client.gui.render.state.SimpleGuiElementRenderState;
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.texture.Sprite;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3x2f;
 
@@ -22,7 +22,7 @@ import org.joml.Matrix3x2f;
  */
 public class SpriteBarComponent implements ITooltipComponent {
 
-    public SpriteBarComponent(float ratio, ResourceLocation texture, float u0, float u1, float v0, float v1, int regionWidth, int regionHeight, int tint, Component text) {
+    public SpriteBarComponent(float ratio, Identifier texture, float u0, float u1, float v0, float v1, int regionWidth, int regionHeight, int tint, Text text) {
         this.ratio = ratio;
         this.texture = texture;
         this.u0 = u0;
@@ -35,21 +35,21 @@ public class SpriteBarComponent implements ITooltipComponent {
         this.text = text;
     }
 
-    public SpriteBarComponent(float ratio, TextureAtlasSprite sprite, int regionWidth, int regionHeight, int tint, Component text) {
-        this(ratio, sprite.atlasLocation(), sprite.getU0(), sprite.getU1(), sprite.getV0(), sprite.getV1(), regionWidth, regionHeight, tint, text);
+    public SpriteBarComponent(float ratio, Sprite sprite, int regionWidth, int regionHeight, int tint, Text text) {
+        this(ratio, sprite.getAtlasId(), sprite.getMinU(), sprite.getMaxU(), sprite.getMinV(), sprite.getMaxV(), regionWidth, regionHeight, tint, text);
     }
 
     private final float ratio;
-    private final ResourceLocation texture;
+    private final Identifier texture;
     private final float u0, u1, v0, v1;
     private final int spriteTint;
     private final int regionWidth;
     private final int regionHeight;
-    private final Component text;
+    private final Text text;
 
     @Override
     public int getWidth() {
-        return Math.max(Minecraft.getInstance().font.width(text), BarComponent.WIDTH);
+        return Math.max(MinecraftClient.getInstance().textRenderer.getWidth(text), BarComponent.WIDTH);
     }
 
     @Override
@@ -58,8 +58,8 @@ public class SpriteBarComponent implements ITooltipComponent {
     }
 
     @Override
-    public void render(GuiGraphics ctx, int x, int y, DeltaTracker delta) {
-        var ps = ctx.pose();
+    public void render(DrawContext ctx, int x, int y, RenderTickCounter delta) {
+        var ps = ctx.getMatrices();
 
         BarComponent.renderBar(ctx, x, y, BarComponent.WIDTH, BarComponent.V0_BG, 0xFFAAAAAA);
 
@@ -69,45 +69,45 @@ public class SpriteBarComponent implements ITooltipComponent {
             var my = y + BarComponent.HEIGHT;
             ctx.enableScissor(x + 1, y + 1, mx - 1, my - 1);
             ps.pushMatrix();
-            WRenders.state(ctx).submitGuiElement(new ForegroundRenderState(new Matrix3x2f(ps), WRenders.scissor(ctx), new ScreenRectangle(x, y, mw, BarComponent.HEIGHT), mx, my));
+            WRenders.state(ctx).addSimpleElement(new ForegroundRenderState(new Matrix3x2f(ps), WRenders.scissor(ctx), new ScreenRect(x, y, mw, BarComponent.HEIGHT), mx, my));
             ps.popMatrix();
             ctx.disableScissor();
         }
 
-        ctx.nextStratum();
+        ctx.createNewRootLayer();
         BarComponent.renderText(ctx, text, x, y);
     }
 
-    private class ForegroundRenderState implements GuiElementRenderState {
+    private class ForegroundRenderState implements SimpleGuiElementRenderState {
 
         final Matrix3x2f pose;
-        final ScreenRectangle scissorArea;
-        final ScreenRectangle bounds;
+        final ScreenRect scissorArea;
+        final ScreenRect bounds;
         final TextureSetup textureSetup;
         final int mx, my;
 
-        private ForegroundRenderState(Matrix3x2f pose, ScreenRectangle scissorArea, ScreenRectangle bounds, int mx, int my) {
+        private ForegroundRenderState(Matrix3x2f pose, ScreenRect scissorArea, ScreenRect bounds, int mx, int my) {
             this.pose = pose;
             this.scissorArea = scissorArea;
             this.bounds = bounds;
             this.mx = mx;
             this.my = my;
 
-            textureSetup = TextureSetup.singleTexture(Minecraft.getInstance().getTextureManager().getTexture(texture).getTextureView());
+            textureSetup = TextureSetup.withoutGlTexture(MinecraftClient.getInstance().getTextureManager().getTexture(texture).getGlTextureView());
         }
 
         @Override
-        public void buildVertices(VertexConsumer buffer) {
-            for (var px1 = bounds.left(); px1 < mx; px1 += regionWidth) {
+        public void setupVertices(VertexConsumer buffer) {
+            for (var px1 = bounds.getLeft(); px1 < mx; px1 += regionWidth) {
                 var px2 = px1 + regionWidth;
 
-                for (var py1 = bounds.top(); py1 < my; py1 += regionHeight) {
+                for (var py1 = bounds.getTop(); py1 < my; py1 += regionHeight) {
                     var py2 = py1 + regionHeight;
 
-                    buffer.addVertexWith2DPose(pose, px1, py2).setUv(u0, v1).setColor(spriteTint);
-                    buffer.addVertexWith2DPose(pose, px2, py2).setUv(u1, v1).setColor(spriteTint);
-                    buffer.addVertexWith2DPose(pose, px2, py1).setUv(u1, v0).setColor(spriteTint);
-                    buffer.addVertexWith2DPose(pose, px1, py1).setUv(u0, v0).setColor(spriteTint);
+                    buffer.vertex(pose, px1, py2).texture(u0, v1).color(spriteTint);
+                    buffer.vertex(pose, px2, py2).texture(u1, v1).color(spriteTint);
+                    buffer.vertex(pose, px2, py1).texture(u1, v0).color(spriteTint);
+                    buffer.vertex(pose, px1, py1).texture(u0, v0).color(spriteTint);
                 }
             }
         }
@@ -123,12 +123,12 @@ public class SpriteBarComponent implements ITooltipComponent {
         }
 
         @Override
-        public @Nullable ScreenRectangle scissorArea() {
+        public @Nullable ScreenRect scissorArea() {
             return scissorArea;
         }
 
         @Override
-        public @Nullable ScreenRectangle bounds() {
+        public @Nullable ScreenRect bounds() {
             return bounds;
         }
 

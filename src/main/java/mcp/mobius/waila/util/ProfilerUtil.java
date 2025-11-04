@@ -1,7 +1,7 @@
 package mcp.mobius.waila.util;
 
-import net.minecraft.util.profiling.Profiler;
-import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.util.profiler.Profilers;
+import net.minecraft.util.profiler.Profiler;
 
 public class ProfilerUtil {
 
@@ -12,10 +12,10 @@ public class ProfilerUtil {
     public enum Impl implements AutoCloseable {
         INSTANCE;
 
-        ProfilerFiller profiler;
+        Profiler profiler;
 
         private Impl start(String name) {
-            profiler = Profiler.get();
+            profiler = Profilers.get();
             profiler.push(name);
             return this;
         }

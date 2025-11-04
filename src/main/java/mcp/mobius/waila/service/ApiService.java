@@ -25,20 +25,20 @@ import mcp.mobius.waila.registry.InstanceRegistry;
 import mcp.mobius.waila.registry.RegistryFilter;
 import mcp.mobius.waila.util.Log;
 import mcp.mobius.waila.util.ModInfo;
-import net.minecraft.core.HolderSet;
-import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.PotionItem;
-import net.minecraft.world.item.SpawnEggItem;
-import net.minecraft.world.item.TippedArrowItem;
-import net.minecraft.world.item.ToolMaterial;
-import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.registry.entry.RegistryEntryList;
+import net.minecraft.registry.Registry;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.util.Identifier;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.PotionItem;
+import net.minecraft.item.SpawnEggItem;
+import net.minecraft.item.TippedArrowItem;
+import net.minecraft.item.ToolMaterial;
+import net.minecraft.component.type.PotionContentsComponent;
+import net.minecraft.component.type.ItemEnchantmentsComponent;
+import net.minecraft.block.Block;
 
 public abstract class ApiService implements IApiService {
 
@@ -48,25 +48,25 @@ public abstract class ApiService implements IApiService {
     public IModInfo getModInfo(ItemStack stack) {
         var item = stack.getItem();
 
-        if (ResourceLocation.DEFAULT_NAMESPACE.equals(BuiltInRegistries.ITEM.getKey(item).getNamespace())) {
-            var enchantments = stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
+        if (Identifier.DEFAULT_NAMESPACE.equals(Registries.ITEM.getId(item).getNamespace())) {
+            var enchantments = stack.getOrDefault(DataComponentTypes.STORED_ENCHANTMENTS, ItemEnchantmentsComponent.DEFAULT);
 
-            if (enchantments.size() == 1) {
-                for (var entry : enchantments.entrySet()) {
-                    var key = entry.getKey().unwrapKey().orElse(null);
-                    if (key != null) return IModInfo.get(key.location());
+            if (enchantments.getSize() == 1) {
+                for (var entry : enchantments.getEnchantmentEntries()) {
+                    var key = entry.getKey().getKey().orElse(null);
+                    if (key != null) return IModInfo.get(key.getValue());
                     break;
                 }
             } else if (item instanceof PotionItem || item instanceof TippedArrowItem) {
-                var potion = stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion().orElse(null);
+                var potion = stack.getOrDefault(DataComponentTypes.POTION_CONTENTS, PotionContentsComponent.DEFAULT).potion().orElse(null);
                 if (potion != null) {
-                    var id = BuiltInRegistries.POTION.getKey(potion.value());
+                    var id = Registries.POTION.getId(potion.value());
                     if (id != null) return IModInfo.get(id);
                 }
             } else if (item instanceof SpawnEggItem) {
-                var customData = stack.get(DataComponents.ENTITY_DATA);
+                var customData = stack.get(DataComponentTypes.ENTITY_DATA);
                 if (customData != null) {
-                    return IModInfo.get(customData.type());
+                    return IModInfo.get(customData.getType());
                 }
             }
         }
@@ -90,7 +90,7 @@ public abstract class ApiService implements IApiService {
     }
 
     @Override
-    public IPluginInfo getPluginInfo(ResourceLocation pluginId) {
+    public IPluginInfo getPluginInfo(Identifier pluginId) {
         return PluginInfo.get(pluginId);
     }
 
@@ -137,7 +137,7 @@ public abstract class ApiService implements IApiService {
     }
 
     @Override
-    public <T> IRegistryFilter.Builder<T> createRegistryFilterBuilder(ResourceKey<? extends Registry<T>> registryKey) {
+    public <T> IRegistryFilter.Builder<T> createRegistryFilterBuilder(RegistryKey<? extends Registry<T>> registryKey) {
         return new RegistryFilter.Builder<>(registryKey);
     }
 
@@ -162,11 +162,11 @@ public abstract class ApiService implements IApiService {
                 var tag1 = tier1.incorrectBlocksForDrops();
                 var tag2 = tier2.incorrectBlocksForDrops();
 
-                var opt1 = BuiltInRegistries.BLOCK.get(tag1);
-                var opt2 = BuiltInRegistries.BLOCK.get(tag2);
+                var opt1 = Registries.BLOCK.getOptional(tag1);
+                var opt2 = Registries.BLOCK.getOptional(tag2);
 
-                var blocks1 = opt1.isPresent() ? opt1.get() : HolderSet.<Block>empty();
-                var blocks2 = opt2.isPresent() ? opt2.get() : HolderSet.<Block>empty();
+                var blocks1 = opt1.isPresent() ? opt1.get() : RegistryEntryList.<Block>empty();
+                var blocks2 = opt2.isPresent() ? opt2.get() : RegistryEntryList.<Block>empty();
 
                 var size1 = blocks1.size();
                 var size2 = blocks2.size();
@@ -194,24 +194,24 @@ public abstract class ApiService implements IApiService {
                         Tag [{}] contains:
                         \t[{}]
                         """,
-                    tag1.location(), tag2.location(), Waila.ISSUE_URL, tag1.location(), blocks1str, tag2.location(), blocks2str);
+                    tag1.id(), tag2.id(), Waila.ISSUE_URL, tag1.id(), blocks1str, tag2.id(), blocks2str);
                 return 0;
             }).toList();
     }
 
-    public static String concatBlocks(HolderSet<Block> set) {
+    public static String concatBlocks(RegistryEntryList<Block> set) {
        return String.join("\n\t", set.stream()
            .map(it -> it
-               .unwrapKey()
+               .getKey()
                .orElseThrow()
-               .location()
+               .getValue()
                .toString())
            .sorted()
            .toList());
     }
 
     @Override
-    public <D extends IData> IData.Type<D> createDataType(ResourceLocation id) {
+    public <D extends IData> IData.Type<D> createDataType(Identifier id) {
         return new DataType<>(id);
     }
 

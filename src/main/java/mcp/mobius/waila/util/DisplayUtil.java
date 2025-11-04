@@ -2,9 +2,9 @@ package mcp.mobius.waila.util;
 
 import java.util.IllegalFormatException;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.text.Text;
 import org.joml.Matrix3x2f;
 
 public final class DisplayUtil {
@@ -23,10 +23,10 @@ public final class DisplayUtil {
     }
 
     public static void fillGradient(Matrix3x2f matrix, VertexConsumer buf, int x, int y, int w, int h, int start, int end) {
-        buf.addVertexWith2DPose(matrix, x, y).setColor(start);
-        buf.addVertexWith2DPose(matrix, x, y + h).setColor(end);
-        buf.addVertexWith2DPose(matrix, x + w, y + h).setColor(end);
-        buf.addVertexWith2DPose(matrix, x + w, y).setColor(start);
+        buf.vertex(matrix, x, y).color(start);
+        buf.vertex(matrix, x, y + h).color(end);
+        buf.vertex(matrix, x + w, y + h).color(end);
+        buf.vertex(matrix, x + w, y).color(start);
     }
 
     public static int getAlphaFromPercentage(int percentage) {
@@ -41,8 +41,8 @@ public final class DisplayUtil {
         }
     }
 
-    public static Button createButton(int x, int y, int width, int height, Component label, Button.OnPress pressAction) {
-        return Button.builder(label, pressAction).bounds(x, y, width, height).build();
+    public static ButtonWidget createButton(int x, int y, int width, int height, Text label, ButtonWidget.PressAction pressAction) {
+        return ButtonWidget.builder(label, pressAction).dimensions(x, y, width, height).build();
     }
 
 }

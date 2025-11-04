@@ -1,13 +1,13 @@
 package mcp.mobius.waila.api;
 
 import mcp.mobius.waila.api.__internal__.IApiService;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.registry.Registries;
+import net.minecraft.util.Identifier;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.block.Block;
 import org.jetbrains.annotations.ApiStatus;
 
 /**
@@ -20,12 +20,12 @@ public interface IModInfo {
         return IApiService.INSTANCE.getModInfo(namespace);
     }
 
-    static IModInfo get(ResourceLocation id) {
+    static IModInfo get(Identifier id) {
         return get(id.getNamespace());
     }
 
     static IModInfo get(Block block) {
-        return get(BuiltInRegistries.BLOCK.getKey(block));
+        return get(Registries.BLOCK.getId(block));
     }
 
     static IModInfo get(ItemStack stack) {
@@ -33,15 +33,15 @@ public interface IModInfo {
     }
 
     static IModInfo get(Item item) {
-        return get(BuiltInRegistries.ITEM.getKey(item));
+        return get(Registries.ITEM.getId(item));
     }
 
     static IModInfo get(Entity entity) {
-        return get(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
+        return get(Registries.ENTITY_TYPE.getId(entity.getType()));
     }
 
     static IModInfo get(EntityType<?> entityType) {
-        return get(BuiltInRegistries.ENTITY_TYPE.getKey(entityType));
+        return get(Registries.ENTITY_TYPE.getId(entityType));
     }
 
     /**

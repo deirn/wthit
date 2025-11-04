@@ -1,6 +1,6 @@
 package mcp.mobius.waila.api;
 
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtCompound;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
@@ -13,7 +13,7 @@ public interface IDataReader {
     /**
      * Returns raw NBT data synced.
      */
-    CompoundTag raw();
+    NbtCompound raw();
 
     /**
      * Returns typed data synced.

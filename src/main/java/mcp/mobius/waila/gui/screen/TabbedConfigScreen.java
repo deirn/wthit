@@ -1,19 +1,19 @@
 package mcp.mobius.waila.gui.screen;
 
 import mcp.mobius.waila.buildconst.Tl;
-import net.minecraft.client.gui.screens.ConfirmScreen;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.gui.screen.ConfirmScreen;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.screen.ScreenTexts;
+import net.minecraft.text.Text;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class TabbedConfigScreen extends ConfigScreen implements TabbedScreen {
 
-    public TabbedConfigScreen(Screen parent, Component title, @Nullable Runnable saver, @Nullable Runnable canceller) {
+    public TabbedConfigScreen(Screen parent, Text title, @Nullable Runnable saver, @Nullable Runnable canceller) {
         super(parent, title, saver, canceller);
     }
 
-    public TabbedConfigScreen(Screen parent, Component title) {
+    public TabbedConfigScreen(Screen parent, Text title) {
         super(parent, title);
     }
 
@@ -24,7 +24,7 @@ public abstract class TabbedConfigScreen extends ConfigScreen implements TabbedS
 
     @Override
     public void init() {
-        initBar(width, this::addRenderableWidget, this::setInitialFocus);
+        initBar(width, this::addDrawableChild, this::setInitialFocus);
         super.init();
     }
 
@@ -46,7 +46,7 @@ public abstract class TabbedConfigScreen extends ConfigScreen implements TabbedS
             } else {
                 change.run();
             }
-        }, Component.translatable(Tl.Config.SAVE_PROMPT), CommonComponents.EMPTY));
+        }, Text.translatable(Tl.Config.SAVE_PROMPT), ScreenTexts.EMPTY));
     }
 
 }

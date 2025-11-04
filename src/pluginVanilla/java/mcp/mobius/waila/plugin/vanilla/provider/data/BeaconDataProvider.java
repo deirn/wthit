@@ -8,24 +8,24 @@ import mcp.mobius.waila.api.IServerAccessor;
 import mcp.mobius.waila.api.util.WCodecs;
 import mcp.mobius.waila.mixin.BeaconBlockEntityAccess;
 import mcp.mobius.waila.plugin.vanilla.config.Options;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.level.block.entity.BeaconBlockEntity;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.util.Identifier;
+import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.block.entity.BeaconBlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 public enum BeaconDataProvider implements IDataProvider<BeaconBlockEntity> {
 
     INSTANCE;
 
-    public static final IData.Type<Data> DATA = IData.createType(ResourceLocation.withDefaultNamespace("beacon"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, Data> DATA_CODEC = StreamCodec.composite(
-        WCodecs.nullable(ByteBufCodecs.holderRegistry(Registries.MOB_EFFECT)), Data::primary,
-        WCodecs.nullable(ByteBufCodecs.holderRegistry(Registries.MOB_EFFECT)), Data::secondary,
+    public static final IData.Type<Data> DATA = IData.createType(Identifier.ofVanilla("beacon"));
+    public static final PacketCodec<RegistryByteBuf, Data> DATA_CODEC = PacketCodec.tuple(
+        WCodecs.nullable(PacketCodecs.registryEntry(RegistryKeys.STATUS_EFFECT)), Data::primary,
+        WCodecs.nullable(PacketCodecs.registryEntry(RegistryKeys.STATUS_EFFECT)), Data::secondary,
         Data::new);
 
     @Override
@@ -37,8 +37,8 @@ public enum BeaconDataProvider implements IDataProvider<BeaconBlockEntity> {
     }
 
     public record Data(
-        @Nullable Holder<MobEffect> primary,
-        @Nullable Holder<MobEffect> secondary
+        @Nullable RegistryEntry<StatusEffect> primary,
+        @Nullable RegistryEntry<StatusEffect> secondary
     ) implements IData {
 
         @Override

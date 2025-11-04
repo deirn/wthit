@@ -2,7 +2,7 @@ package mcp.mobius.waila.api;
 
 import mcp.mobius.waila.api.__internal__.ApiSide;
 import mcp.mobius.waila.api.__internal__.IClientApiService;
-import net.minecraft.network.chat.Component;
+import net.minecraft.text.Text;
 import org.jetbrains.annotations.ApiStatus;
 
 @ApiSide.ClientOnly
@@ -111,15 +111,15 @@ public interface IWailaConfig {
 
     interface Formatter {
 
-        Component modName(Object modName);
+        Text modName(Object modName);
 
-        Component blockName(Object blockName);
+        Text blockName(Object blockName);
 
-        Component fluidName(Object fluidName);
+        Text fluidName(Object fluidName);
 
-        Component entityName(Object entityName);
+        Text entityName(Object entityName);
 
-        Component registryName(Object registryName);
+        Text registryName(Object registryName);
 
     }
 

@@ -3,10 +3,10 @@ package mcp.mobius.waila.plugin.harvest.component;
 import mcp.mobius.waila.api.ITooltipComponent;
 import mcp.mobius.waila.api.WailaConstants;
 import mcp.mobius.waila.api.__internal__.ApiSide;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 @ApiSide.ClientOnly
@@ -46,24 +46,24 @@ public class ToolComponent implements ITooltipComponent {
     }
 
     @Override
-    public void render(GuiGraphics ctx, int x, int y, DeltaTracker delta) {
+    public void render(DrawContext ctx, int x, int y, RenderTickCounter delta) {
         this.x = x;
     }
 
-    public void actuallyRender(GuiGraphics ctx, int y) {
+    public void actuallyRender(DrawContext ctx, int y) {
         if (icon != null) {
-            ctx.pose().pushMatrix();
-            ctx.pose().translate(-2, -2);
-            ctx.pose().scale(0.85f, 0.85f);
-            ctx.pose().translate(x / 0.85f, y / 0.85f);
-            ctx.renderItem(icon, 0, 0);
-            ctx.pose().popMatrix();
+            ctx.getMatrices().pushMatrix();
+            ctx.getMatrices().translate(-2, -2);
+            ctx.getMatrices().scale(0.85f, 0.85f);
+            ctx.getMatrices().translate(x / 0.85f, y / 0.85f);
+            ctx.drawItem(icon, 0, 0);
+            ctx.getMatrices().popMatrix();
         }
 
         if (v0 == -1) return;
-        ctx.pose().pushMatrix();
-        ctx.blit(RenderPipelines.GUI_TEXTURED, WailaConstants.COMPONENT_TEXTURE, x + xo, y + 3, 122, v0, 7, 7, 255, 255);
-        ctx.pose().popMatrix();
+        ctx.getMatrices().pushMatrix();
+        ctx.drawTexture(RenderPipelines.GUI_TEXTURED, WailaConstants.COMPONENT_TEXTURE, x + xo, y + 3, 122, v0, 7, 7, 255, 255);
+        ctx.getMatrices().popMatrix();
     }
 
 }

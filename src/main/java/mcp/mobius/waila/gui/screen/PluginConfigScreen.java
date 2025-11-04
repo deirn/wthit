@@ -19,16 +19,16 @@ import mcp.mobius.waila.gui.widget.value.InputValue;
 import mcp.mobius.waila.gui.widget.value.IntInputValue;
 import mcp.mobius.waila.network.common.VersionCommonPacket;
 import mcp.mobius.waila.registry.Registrar;
-import net.minecraft.Util;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Util;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.resource.language.I18n;
+import net.minecraft.screen.ScreenTexts;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
 public class PluginConfigScreen extends TabbedConfigScreen {
 
-    public static final Component TITLE = Component.translatable(Tl.Gui.Plugin.SETTINGS);
+    public static final Text TITLE = Text.translatable(Tl.Gui.Plugin.SETTINGS);
 
     private static final String NO_CATEGORY = "no_category";
     private static final Map<ConfigEntry.Type<Object>, ConfigValueFunction<Object>> ENTRY_TO_VALUE = new HashMap<>();
@@ -44,7 +44,7 @@ public class PluginConfigScreen extends TabbedConfigScreen {
     }
 
     public PluginConfigScreen(Screen parent) {
-        super(parent, CommonComponents.EMPTY, PluginConfig::write, PluginConfig::reload);
+        super(parent, ScreenTexts.EMPTY, PluginConfig::write, PluginConfig::reload);
     }
 
     @SuppressWarnings("unchecked")
@@ -79,7 +79,7 @@ public class PluginConfigScreen extends TabbedConfigScreen {
                     var c = path.split("[.]", 2)[0];
                     var categoryTlKey = namespaceTlKey + "." + c;
 
-                    if (I18n.exists(categoryTlKey)) {
+                    if (I18n.hasTranslation(categoryTlKey)) {
                         categoryKey = c;
 
                         if (!categories.containsKey(categoryKey)) {
@@ -95,7 +95,7 @@ public class PluginConfigScreen extends TabbedConfigScreen {
 
                 if (entry.getType().equals(ConfigEntry.PATH)) {
                     var button = new ButtonEntry(entryTlKey, Tl.Config.OPEN_FILE, 100, 20, b ->
-                        Util.getPlatform().openFile(((Path) entry.getDefaultValue()).toFile()));
+                        Util.getOperatingSystem().open(((Path) entry.getDefaultValue()).toFile()));
 
                     category.with(button);
                     continue;
@@ -104,7 +104,7 @@ public class PluginConfigScreen extends TabbedConfigScreen {
                 var value = ENTRY_TO_VALUE.get(entry.getType()).create(key, entryTlKey, entry.getLocalValue(), entry.getDefaultValue(), entry::setLocalValue);
                 value.setId(key.toString());
 
-                if (entry.blocksClientEdit() && minecraft.getCurrentServer() != null) {
+                if (entry.blocksClientEdit() && minecraft.getCurrentServerEntry() != null) {
                     if (entry.getServerValue() == null) {
                         value.disable(PacketSender.c2s().canSend(VersionCommonPacket.TYPE)
                             ? Tl.Config.SERVER_MISSING_OPTION
@@ -127,7 +127,7 @@ public class PluginConfigScreen extends TabbedConfigScreen {
     @FunctionalInterface
     private interface ConfigValueFunction<T> {
 
-        ConfigValue<T, ?> create(ResourceLocation key, String name, T value, T defaultValue, Consumer<T> save);
+        ConfigValue<T, ?> create(Identifier key, String name, T value, T defaultValue, Consumer<T> save);
 
     }
 

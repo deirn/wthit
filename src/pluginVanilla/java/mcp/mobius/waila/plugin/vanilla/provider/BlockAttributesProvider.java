@@ -7,9 +7,9 @@ import mcp.mobius.waila.api.ITooltip;
 import mcp.mobius.waila.api.component.PairComponent;
 import mcp.mobius.waila.api.component.PositionComponent;
 import mcp.mobius.waila.plugin.vanilla.config.Options;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.util.Formatting;
+import net.minecraft.text.Text;
+import net.minecraft.state.property.BooleanProperty;
 
 public enum BlockAttributesProvider implements IBlockComponentProvider {
 
@@ -24,13 +24,13 @@ public enum BlockAttributesProvider implements IBlockComponentProvider {
         if (config.getBoolean(Options.BLOCK_STATE)) {
             var state = accessor.getBlockState();
             for (var property : state.getProperties()) {
-                var value = state.getValue(property);
-                var valueText = Component.literal(value.toString());
+                var value = state.get(property);
+                var valueText = Text.literal(value.toString());
                 if (property instanceof BooleanProperty) {
-                    valueText.withStyle(value == Boolean.TRUE ? ChatFormatting.GREEN : ChatFormatting.RED);
+                    valueText.formatted(value == Boolean.TRUE ? Formatting.GREEN : Formatting.RED);
                 }
                 var name = property.getName();
-                tooltip.setLine(Options.BLOCK_STATE.withSuffix("." + name), new PairComponent(Component.literal(name), valueText));
+                tooltip.setLine(Options.BLOCK_STATE.withSuffixedPath("." + name), new PairComponent(Text.literal(name), valueText));
             }
         }
     }

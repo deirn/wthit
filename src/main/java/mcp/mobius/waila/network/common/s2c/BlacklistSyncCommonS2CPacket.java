@@ -7,18 +7,18 @@ import lol.bai.badpackets.api.config.ConfigPackets;
 import lol.bai.badpackets.api.play.PlayPackets;
 import mcp.mobius.waila.Waila;
 import mcp.mobius.waila.network.Packet;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.packet.CustomPayload;
 
 public class BlacklistSyncCommonS2CPacket implements Packet {
 
-    public static final CustomPacketPayload.Type<Payload> TYPE = new CustomPacketPayload.Type<>(Waila.id("blacklist"));
-    public static final StreamCodec<FriendlyByteBuf, Payload> CODEC = StreamCodec.composite(
-        ByteBufCodecs.collection(HashSet::new, ByteBufCodecs.STRING_UTF8), Payload::blockRules,
-        ByteBufCodecs.collection(HashSet::new, ByteBufCodecs.STRING_UTF8), Payload::blockEntityRules,
-        ByteBufCodecs.collection(HashSet::new, ByteBufCodecs.STRING_UTF8), Payload::entityRules,
+    public static final CustomPayload.Id<Payload> TYPE = new CustomPayload.Id<>(Waila.id("blacklist"));
+    public static final PacketCodec<PacketByteBuf, Payload> CODEC = PacketCodec.tuple(
+        PacketCodecs.collection(HashSet::new, PacketCodecs.STRING), Payload::blockRules,
+        PacketCodecs.collection(HashSet::new, PacketCodecs.STRING), Payload::blockEntityRules,
+        PacketCodecs.collection(HashSet::new, PacketCodecs.STRING), Payload::entityRules,
         Payload::new);
 
     @Override
@@ -41,14 +41,14 @@ public class BlacklistSyncCommonS2CPacket implements Packet {
         Set<String> blockRules,
         Set<String> blockEntityRules,
         Set<String> entityRules
-    ) implements CustomPacketPayload {
+    ) implements CustomPayload {
 
         public Payload() {
             this(Waila.BLACKLIST_CONFIG.get().blocks, Waila.BLACKLIST_CONFIG.get().blockEntityTypes, Waila.BLACKLIST_CONFIG.get().entityTypes);
         }
 
         @Override
-        public Type<? extends CustomPacketPayload> type() {
+        public Id<? extends CustomPayload> getId() {
             return TYPE;
         }
 

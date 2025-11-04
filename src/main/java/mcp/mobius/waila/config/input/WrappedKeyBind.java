@@ -6,28 +6,28 @@ import java.util.function.Supplier;
 import mcp.mobius.waila.Waila;
 import mcp.mobius.waila.mixed.MWrappedKeyBind;
 import mcp.mobius.waila.mixin.KeyMappingAccess;
-import net.minecraft.client.KeyMapping;
+import net.minecraft.client.option.KeyBinding;
 
-public class WrappedKeyBind extends KeyMapping implements MWrappedKeyBind {
+public class WrappedKeyBind extends KeyBinding implements MWrappedKeyBind {
 
-    public static final Category CATEGORY = Category.register(Waila.id("key"));
+    public static final Category CATEGORY = Category.create(Waila.id("key"));
     private final Consumer<KeyBind> setter;
 
     public WrappedKeyBind(String desc, KeyBind defaultKey, Consumer<KeyBind> setter, Supplier<KeyBind> getter) {
-        super(desc, defaultKey.key().getValue(), CATEGORY);
+        super(desc, defaultKey.key().getCode(), CATEGORY);
         this.setter = setter;
-        setKey(getter.get().key());
+        setBoundKey(getter.get().key());
         KeyMappingAccess.wthit_all().remove(desc);
     }
 
     @Override
-    public boolean same(KeyMapping keyMapping) {
+    public boolean equals(KeyBinding keyMapping) {
         return false;
     }
 
     @Override
     public void update() {
-        setter.accept(KeyBind.of(key));
+        setter.accept(KeyBind.of(boundKey));
     }
 
 }

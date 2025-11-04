@@ -6,10 +6,10 @@ import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.ITooltip;
 import mcp.mobius.waila.plugin.vanilla.config.Options;
 import mcp.mobius.waila.plugin.vanilla.provider.data.MobEffectDataProvider;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.util.Formatting;
+import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.Text;
+import net.minecraft.entity.effect.StatusEffectCategory;
 
 public enum MobEffectProvider implements IEntityComponentProvider {
 
@@ -23,18 +23,18 @@ public enum MobEffectProvider implements IEntityComponentProvider {
         if (data == null) return;
 
         data.list().forEach(it -> {
-            var text = Component.translatable(it.getDescriptionId());
+            var text = Text.translatable(it.getTranslationKey());
             var amplifier = it.getAmplifier();
 
             if (amplifier > 0) {
-                if (I18n.exists("potion.potency." + amplifier)) {
-                    text = Component.translatable("potion.withAmplifier", text, Component.translatable("potion.potency." + amplifier));
+                if (I18n.hasTranslation("potion.potency." + amplifier)) {
+                    text = Text.translatable("potion.withAmplifier", text, Text.translatable("potion.potency." + amplifier));
                 } else {
                     text.append(" " + (amplifier + 1));
                 }
             }
 
-            if (it.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) text.withStyle(ChatFormatting.RED);
+            if (it.getEffectType().value().getCategory() == StatusEffectCategory.HARMFUL) text.formatted(Formatting.RED);
 
             tooltip.setLine(Options.EFFECT_MOB, text);
         });

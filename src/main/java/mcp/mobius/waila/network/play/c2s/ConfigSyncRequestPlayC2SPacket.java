@@ -5,15 +5,15 @@ import mcp.mobius.waila.Waila;
 import mcp.mobius.waila.network.Packet;
 import mcp.mobius.waila.network.common.s2c.BlacklistSyncCommonS2CPacket;
 import mcp.mobius.waila.network.common.s2c.ConfigSyncCommonS2CPacket;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.packet.CustomPayload;
 
 public class ConfigSyncRequestPlayC2SPacket implements Packet {
 
-    public static final CustomPacketPayload.Type<Payload> TYPE = new CustomPacketPayload.Type<>(Waila.id("config_sync_req"));
+    public static final CustomPayload.Id<Payload> TYPE = new CustomPayload.Id<>(Waila.id("config_sync_req"));
     public static final Payload PAYLOAD = new Payload();
-    public static final StreamCodec<FriendlyByteBuf, Payload> CODEC = StreamCodec.unit(PAYLOAD);
+    public static final PacketCodec<PacketByteBuf, Payload> CODEC = PacketCodec.unit(PAYLOAD);
 
     @Override
     public void common() {
@@ -24,13 +24,13 @@ public class ConfigSyncRequestPlayC2SPacket implements Packet {
         });
     }
 
-    public static class Payload implements CustomPacketPayload {
+    public static class Payload implements CustomPayload {
 
         private Payload() {
         }
 
         @Override
-        public Type<? extends CustomPacketPayload> type() {
+        public Id<? extends CustomPayload> getId() {
             return TYPE;
         }
 

@@ -21,25 +21,25 @@ import mcp.mobius.waila.plugin.harvest.config.HarvestDisplayMode;
 import mcp.mobius.waila.plugin.harvest.config.Options;
 import mcp.mobius.waila.plugin.harvest.tool.ToolTier;
 import mcp.mobius.waila.plugin.harvest.tool.ToolType;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.util.Formatting;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.Text;
+import net.minecraft.text.MutableText;
+import net.minecraft.util.Identifier;
+import net.minecraft.item.ItemStack;
+import net.minecraft.block.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 public enum HarvestProvider implements IBlockComponentProvider, IEventListener {
 
     INSTANCE;
 
-    private static final ResourceLocation CLASSIC_HARVESTABLE = Options.rl("classic.harvestable");
-    private static final ResourceLocation CLASSIC_EFFECTIVE_TOOL = Options.rl("classic.effective_tool");
-    private static final ResourceLocation CLASSIC_LEVEL = Options.rl("classic.level");
+    private static final Identifier CLASSIC_HARVESTABLE = Options.rl("classic.harvestable");
+    private static final Identifier CLASSIC_EFFECTIVE_TOOL = Options.rl("classic.effective_tool");
+    private static final Identifier CLASSIC_LEVEL = Options.rl("classic.level");
 
-    private static final ResourceLocation CLASSIC_MINIMAL = Options.rl("classic.minimal");
+    private static final Identifier CLASSIC_MINIMAL = Options.rl("classic.minimal");
 
     private static final ToolType UNBREAKABLE = new ToolType();
 
@@ -65,7 +65,7 @@ public enum HarvestProvider implements IBlockComponentProvider, IEventListener {
         updateId = accessor.getUpdateId();
         state = accessor.getBlockState();
 
-        var unbreakable = state.getDestroySpeed(accessor.getWorld(), accessor.getPosition()) < 0;
+        var unbreakable = state.getHardness(accessor.getWorld(), accessor.getPosition()) < 0;
 
         var tools = toolsCache.get(state);
         if (tools == null) {
@@ -88,7 +88,7 @@ public enum HarvestProvider implements IBlockComponentProvider, IEventListener {
         if (highestTier == null) {
             highestTier = ToolTier.NONE;
             for (var tier : ToolTier.all()) {
-                if (state.is(tier.incorrect)) continue;
+                if (state.isIn(tier.incorrect)) continue;
                 highestTier = tier;
                 break;
             }
@@ -98,23 +98,23 @@ public enum HarvestProvider implements IBlockComponentProvider, IEventListener {
         HarvestDisplayMode displayMode = config.getEnum(Options.DISPLAY_MODE);
         if (displayMode == HarvestDisplayMode.MODERN) return;
 
-        var heldStack = accessor.getPlayer().getInventory().getSelectedItem();
+        var heldStack = accessor.getPlayer().getInventory().getSelectedStack();
 
         if (displayMode == HarvestDisplayMode.CLASSIC) {
-            tooltip.setLine(CLASSIC_HARVESTABLE, Component.empty()
+            tooltip.setLine(CLASSIC_HARVESTABLE, Text.empty()
                 .append(getHarvestableSymbol(accessor, unbreakable))
                 .append(" ")
-                .append(Component.translatable(Tl.Tooltip.Harvest.HARVESTABLE)));
+                .append(Text.translatable(Tl.Tooltip.Harvest.HARVESTABLE)));
 
             if (!tools.isEmpty() && !unbreakable) tooltip.setLine(CLASSIC_EFFECTIVE_TOOL, new PairComponent(
-                Component.translatable(Tl.Tooltip.Harvest.EFFECTIVE_TOOL),
+                Text.translatable(Tl.Tooltip.Harvest.EFFECTIVE_TOOL),
                 getToolText(tools, heldStack)));
 
             if (highestTier != ToolTier.NONE) tooltip.setLine(CLASSIC_LEVEL, new PairComponent(
-                Component.translatable(Tl.Tooltip.Harvest.LEVEL),
+                Text.translatable(Tl.Tooltip.Harvest.LEVEL),
                 getTierText(highestTier, heldStack)));
         } else if (displayMode == HarvestDisplayMode.CLASSIC_MINIMAL) {
-            var text = Component.empty();
+            var text = Text.empty();
             text.append(getHarvestableSymbol(accessor, unbreakable));
 
             if (!tools.isEmpty() && !unbreakable) {
@@ -147,7 +147,7 @@ public enum HarvestProvider implements IBlockComponentProvider, IEventListener {
         var highestTier = tierCache.get(state);
         if (tools == null || highestTier == null || tools.isEmpty()) return;
 
-        var heldStack = accessor.getPlayer().getInventory().getSelectedItem();
+        var heldStack = accessor.getPlayer().getInventory().getSelectedStack();
 
         var line = tooltip.getLine(tooltip.getLineCount() - 1);
         line.with(GrowingComponent.INSTANCE);
@@ -160,7 +160,7 @@ public enum HarvestProvider implements IBlockComponentProvider, IEventListener {
             } else {
                 var icon = tool.getIcon(highestTier);
                 Boolean matches = null;
-                if (state.requiresCorrectToolForDrops()) {
+                if (state.isToolRequired()) {
                     matches = tool.itemPredicate.test(heldStack);
                     if (highestTier != ToolTier.NONE) {
                         var heldTier = ToolTier.get(heldStack);
@@ -177,7 +177,7 @@ public enum HarvestProvider implements IBlockComponentProvider, IEventListener {
     }
 
     @Override
-    public void onAfterTooltipRender(GuiGraphics ctx, Rectangle rect, ICommonAccessor accessor, IPluginConfig config) {
+    public void onAfterTooltipRender(DrawContext ctx, Rectangle rect, ICommonAccessor accessor, IPluginConfig config) {
         if (!renderComponents) return;
 
         for (var component : toolComponents) {
@@ -187,34 +187,34 @@ public enum HarvestProvider implements IBlockComponentProvider, IEventListener {
 
     @NotNull
     @SuppressWarnings("UnnecessaryUnicodeEscape")
-    private MutableComponent getHarvestableSymbol(IBlockAccessor accessor, boolean unbreakable) {
-        return unbreakable || !accessor.getPlayer().hasCorrectToolForDrops(state)
-            ? Component.literal("\u2718").withStyle(ChatFormatting.RED)
-            : Component.literal("\u2714").withStyle(ChatFormatting.GREEN);
+    private MutableText getHarvestableSymbol(IBlockAccessor accessor, boolean unbreakable) {
+        return unbreakable || !accessor.getPlayer().canHarvest(state)
+            ? Text.literal("\u2718").formatted(Formatting.RED)
+            : Text.literal("\u2714").formatted(Formatting.GREEN);
     }
 
     @NotNull
-    private static MutableComponent getToolText(List<ToolType> tools, ItemStack heldStack) {
-        var toolText = Component.empty();
+    private static MutableText getToolText(List<ToolType> tools, ItemStack heldStack) {
+        var toolText = Text.empty();
         var toolIter = tools.iterator();
         while (toolIter.hasNext()) {
             var tool = toolIter.next();
             if (tool == UNBREAKABLE) continue;
 
-            toolText.append(tool.text.copy().withStyle(tool.itemPredicate.test(heldStack) ? ChatFormatting.GREEN : ChatFormatting.RED));
+            toolText.append(tool.text.copy().formatted(tool.itemPredicate.test(heldStack) ? Formatting.GREEN : Formatting.RED));
             if (toolIter.hasNext()) toolText.append(", ");
         }
         return toolText;
     }
 
     @NotNull
-    private static MutableComponent getTierText(ToolTier highestTier, ItemStack heldStack) {
-        var tierText = I18n.exists(highestTier.tlKey())
-            ? Component.translatable(highestTier.tlKey())
-            : Component.literal(String.valueOf(highestTier.index));
+    private static MutableText getTierText(ToolTier highestTier, ItemStack heldStack) {
+        var tierText = I18n.hasTranslation(highestTier.tlKey())
+            ? Text.translatable(highestTier.tlKey())
+            : Text.literal(String.valueOf(highestTier.index));
 
         var heldTier = ToolTier.get(heldStack);
-        tierText.withStyle(heldTier != null && heldTier.isBetterThanOrEqualTo(highestTier) ? ChatFormatting.GREEN : ChatFormatting.RED);
+        tierText.formatted(heldTier != null && heldTier.isBetterThanOrEqualTo(highestTier) ? Formatting.GREEN : Formatting.RED);
 
         return tierText;
     }

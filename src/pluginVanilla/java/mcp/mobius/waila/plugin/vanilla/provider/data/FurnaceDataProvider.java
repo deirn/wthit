@@ -6,8 +6,8 @@ import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.IServerAccessor;
 import mcp.mobius.waila.api.data.ProgressData;
 import mcp.mobius.waila.mixin.AbstractFurnaceBlockEntityAccess;
-import net.minecraft.world.level.block.AbstractFurnaceBlock;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.block.AbstractFurnaceBlock;
+import net.minecraft.block.entity.AbstractFurnaceBlockEntity;
 
 public enum FurnaceDataProvider implements IDataProvider<AbstractFurnaceBlockEntity> {
 
@@ -19,9 +19,9 @@ public enum FurnaceDataProvider implements IDataProvider<AbstractFurnaceBlockEnt
             var furnace = accessor.getTarget();
             var access = (AbstractFurnaceBlockEntityAccess) furnace;
 
-            if (furnace.getBlockState().getValue(AbstractFurnaceBlock.LIT)) res.add(ProgressData
+            if (furnace.getCachedState().get(AbstractFurnaceBlock.LIT)) res.add(ProgressData
                 .tick(access.wthit_cookingTimer(), access.wthit_cookingTotalTime())
-                .itemGetter(furnace::getItem)
+                .itemGetter(furnace::getStack)
                 .input(0, 1)
                 .output(2));
         });

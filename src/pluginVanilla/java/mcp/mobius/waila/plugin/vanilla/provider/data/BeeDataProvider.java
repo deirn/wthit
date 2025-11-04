@@ -6,23 +6,23 @@ import mcp.mobius.waila.api.IDataWriter;
 import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.IServerAccessor;
 import mcp.mobius.waila.plugin.vanilla.config.Options;
-import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.animal.Bee;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.util.Identifier;
+import net.minecraft.entity.passive.BeeEntity;
 
-public enum BeeDataProvider implements IDataProvider<Bee> {
+public enum BeeDataProvider implements IDataProvider<BeeEntity> {
 
     INSTANCE;
 
-    public static final IData.Type<HivePosData> HIVE_POS = IData.createType(ResourceLocation.withDefaultNamespace("bee.hive_pos"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, HivePosData> HIVE_POS_CODEC = StreamCodec.composite(
-        BlockPos.STREAM_CODEC, HivePosData::pos,
+    public static final IData.Type<HivePosData> HIVE_POS = IData.createType(Identifier.ofVanilla("bee.hive_pos"));
+    public static final PacketCodec<RegistryByteBuf, HivePosData> HIVE_POS_CODEC = PacketCodec.tuple(
+        BlockPos.PACKET_CODEC, HivePosData::pos,
         HivePosData::new);
 
     @Override
-    public void appendData(IDataWriter data, IServerAccessor<Bee> accessor, IPluginConfig config) {
+    public void appendData(IDataWriter data, IServerAccessor<BeeEntity> accessor, IPluginConfig config) {
         if (config.getBoolean(Options.BEE_HIVE_POS)) {
             var hivePos = accessor.getTarget().getHivePos();
             if (hivePos != null) {

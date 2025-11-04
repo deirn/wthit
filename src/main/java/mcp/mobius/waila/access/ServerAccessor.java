@@ -2,21 +2,21 @@ package mcp.mobius.waila.access;
 
 import mcp.mobius.waila.api.IDataReader;
 import mcp.mobius.waila.api.IServerAccessor;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.world.World;
+import net.minecraft.util.hit.HitResult;
 
 public enum ServerAccessor implements IServerAccessor<Object> {
 
     INSTANCE;
 
-    private Level world;
-    private ServerPlayer player;
+    private World world;
+    private ServerPlayerEntity player;
     private HitResult hitResult;
     private Object target;
 
     @SuppressWarnings("unchecked")
-    public <T> IServerAccessor<T> set(Level world, ServerPlayer player, HitResult hitResult, Object target) {
+    public <T> IServerAccessor<T> set(World world, ServerPlayerEntity player, HitResult hitResult, Object target) {
         this.world = world;
         this.player = player;
         this.hitResult = hitResult;
@@ -26,12 +26,12 @@ public enum ServerAccessor implements IServerAccessor<Object> {
     }
 
     @Override
-    public Level getWorld() {
+    public World getWorld() {
         return world;
     }
 
     @Override
-    public ServerPlayer getPlayer() {
+    public ServerPlayerEntity getPlayer() {
         return player;
     }
 

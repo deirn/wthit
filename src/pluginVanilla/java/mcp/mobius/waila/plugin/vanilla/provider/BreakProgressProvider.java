@@ -8,9 +8,9 @@ import mcp.mobius.waila.api.IEventListener;
 import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.mixed.MMultiPlayerGameMode;
 import mcp.mobius.waila.plugin.vanilla.config.Options;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.util.Mth;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.util.math.MathHelper;
 
 public enum BreakProgressProvider implements IEventListener {
 
@@ -36,7 +36,7 @@ public enum BreakProgressProvider implements IEventListener {
         }
 
         if (!config.getBoolean(Options.BREAKING_PROGRESS)) return;
-        var gameMode = (MMultiPlayerGameMode) Objects.requireNonNull(Minecraft.getInstance().gameMode);
+        var gameMode = (MMultiPlayerGameMode) Objects.requireNonNull(MinecraftClient.getInstance().interactionManager);
         targetProgress = gameMode.wthit_destroyProgress();
 
         var isBreaking = targetProgress > 0;
@@ -54,13 +54,13 @@ public enum BreakProgressProvider implements IEventListener {
     }
 
     @Override
-    public void onAfterTooltipRender(GuiGraphics ctx, Rectangle rect, ICommonAccessor accessor, IPluginConfig config) {
-        var dt = Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks();
+    public void onAfterTooltipRender(DrawContext ctx, Rectangle rect, ICommonAccessor accessor, IPluginConfig config) {
+        var dt = MinecraftClient.getInstance().getRenderTickCounter().getFixedDeltaTicks();
 
         var progress = lastProgress;
         if (targetProgress > lastProgress) {
             var progressChange = (targetProgress - lastProgress) * dt;
-            progress = Mth.clamp(lastProgress + progressChange, 0f, 1f);
+            progress = MathHelper.clamp(lastProgress + progressChange, 0f, 1f);
         }
 
         lastProgress = progress;
@@ -83,25 +83,25 @@ public enum BreakProgressProvider implements IEventListener {
             var a = (int) (alpha * ((color >> 24) & 0xFF));
             color = (color & 0x00FFFFFF) | (a << 24);
 
-            ctx.hLine(x, x + Math.round(Math.min(lineLength, hLength)) - 1, y, color);
+            ctx.drawHorizontalLine(x, x + Math.round(Math.min(lineLength, hLength)) - 1, y, color);
             lineLength -= hLength;
 
             if (lineLength > 0) {
                 x = rect.x + rect.width - 2;
                 y = rect.y + rect.height - 2;
-                ctx.vLine(x, y, y - Math.round(Math.min(lineLength, vLength)) - 1, color);
+                ctx.drawVerticalLine(x, y, y - Math.round(Math.min(lineLength, vLength)) - 1, color);
                 lineLength -= vLength;
 
                 if (lineLength > 0) {
                     x = rect.x + rect.width - 2;
                     y = rect.y + 1;
-                    ctx.hLine(x, x - Math.round(Math.min(lineLength, hLength)) + 1, y, color);
+                    ctx.drawHorizontalLine(x, x - Math.round(Math.min(lineLength, hLength)) + 1, y, color);
                     lineLength -= hLength;
 
                     if (lineLength > 0) {
                         x = rect.x + 1;
                         y = rect.y + 1;
-                        ctx.vLine(x, y, y + Math.round(Math.min(lineLength, vLength)) + 1, color);
+                        ctx.drawVerticalLine(x, y, y + Math.round(Math.min(lineLength, vLength)) + 1, color);
                     }
                 }
             }

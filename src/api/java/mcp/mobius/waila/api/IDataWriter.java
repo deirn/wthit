@@ -2,7 +2,7 @@ package mcp.mobius.waila.api;
 
 import java.util.function.Consumer;
 
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtCompound;
 import org.jetbrains.annotations.ApiStatus;
 
 /**
@@ -18,7 +18,7 @@ public interface IDataWriter {
      * <p>
      * For more complex data, use {@linkplain #add typed data} instead.
      */
-    CompoundTag raw();
+    NbtCompound raw();
 
     /**
      * Adds a typed data.

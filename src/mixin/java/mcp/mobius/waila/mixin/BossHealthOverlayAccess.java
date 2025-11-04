@@ -3,15 +3,15 @@ package mcp.mobius.waila.mixin;
 import java.util.Map;
 import java.util.UUID;
 
-import net.minecraft.client.gui.components.BossHealthOverlay;
-import net.minecraft.client.gui.components.LerpingBossEvent;
+import net.minecraft.client.gui.hud.BossBarHud;
+import net.minecraft.client.gui.hud.ClientBossBar;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-@Mixin(BossHealthOverlay.class)
+@Mixin(BossBarHud.class)
 public interface BossHealthOverlayAccess {
 
-    @Accessor("events")
-    Map<UUID, LerpingBossEvent> wthit_events();
+    @Accessor("bossBars")
+    Map<UUID, ClientBossBar> wthit_events();
 
 }

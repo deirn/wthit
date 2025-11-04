@@ -3,31 +3,31 @@ package mcp.mobius.waila.mixin;
 import java.util.List;
 
 import mcp.mobius.waila.mixed.IMixinService;
-import net.minecraft.commands.Commands;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.LayeredRegistryAccess;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.server.RegistryLayer;
-import net.minecraft.server.ReloadableServerResources;
-import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.server.command.CommandManager;
+import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.CombinedDynamicRegistries;
+import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.registry.ServerDynamicRegistryType;
+import net.minecraft.server.DataPackContents;
+import net.minecraft.resource.featuretoggle.FeatureSet;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(ReloadableServerResources.class)
+@Mixin(DataPackContents.class)
 public class ReloadableServerResourcesMixin {
 
     @Unique
-    private RegistryAccess wthit_registryAccess;
+    private DynamicRegistryManager wthit_registryAccess;
 
     @Inject(method = "<init>", at = @At("TAIL"))
-    private void wthit_init(LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess, HolderLookup.Provider provider, FeatureFlagSet featureFlagSet, Commands.CommandSelection commandSelection, List<?> list, int i, CallbackInfo ci) {
-        wthit_registryAccess = layeredRegistryAccess.compositeAccess();
+    private void wthit_init(CombinedDynamicRegistries<ServerDynamicRegistryType> layeredRegistryAccess, RegistryWrapper.WrapperLookup provider, FeatureSet featureFlagSet, CommandManager.RegistrationEnvironment commandSelection, List<?> list, int i, CallbackInfo ci) {
+        wthit_registryAccess = layeredRegistryAccess.getCombinedRegistryManager();
     }
 
-    @Inject(method = "updateStaticRegistryTags()V", at = @At("TAIL"))
+    @Inject(method = "applyPendingTagLoads()V", at = @At("TAIL"))
     private void wthit_onUpdateRegistryTags(CallbackInfo ci) {
         IMixinService.INSTANCE.attachRegistryFilter(wthit_registryAccess);
     }

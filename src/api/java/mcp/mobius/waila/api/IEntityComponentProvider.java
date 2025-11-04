@@ -2,8 +2,8 @@ package mcp.mobius.waila.api;
 
 import mcp.mobius.waila.api.__internal__.ApiSide;
 import mcp.mobius.waila.api.__internal__.Internals;
-import net.minecraft.world.entity.AreaEffectCloud;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.entity.AreaEffectCloudEntity;
+import net.minecraft.entity.Entity;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,7 +25,7 @@ public interface IEntityComponentProvider {
      * <p>
      * <b>Note:</b> Waila will use {@code ==} instead of {@link Object#equals} to check for this.
      */
-    Entity EMPTY_ENTITY = Internals.unsafeAlloc(AreaEffectCloud.class);
+    Entity EMPTY_ENTITY = Internals.unsafeAlloc(AreaEffectCloudEntity.class);
 
     /**
      * Redirect the ray cast hit result to target other object.

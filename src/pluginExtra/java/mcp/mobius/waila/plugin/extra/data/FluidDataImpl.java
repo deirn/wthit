@@ -8,26 +8,26 @@ import java.util.Map;
 import mcp.mobius.waila.api.IData;
 import mcp.mobius.waila.api.data.FluidData;
 import mcp.mobius.waila.buildconst.Tl;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.texture.Sprite;
+import net.minecraft.component.ComponentChanges;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.text.Text;
+import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.BlockState;
+import net.minecraft.fluid.Fluid;
+import net.minecraft.fluid.Fluids;
 import org.jetbrains.annotations.Nullable;
 
 public class FluidDataImpl extends FluidData.PlatformDependant<Object> {
 
-    private static final StreamCodec<RegistryFriendlyByteBuf, Fluid> FLUID_CODEC = ByteBufCodecs.registry(Registries.FLUID);
-    public static final StreamCodec<RegistryFriendlyByteBuf, FluidDataImpl> CODEC = StreamCodec.ofMember((d, buf) -> {
-        buf.writeEnum(d.unit);
+    private static final PacketCodec<RegistryByteBuf, Fluid> FLUID_CODEC = PacketCodecs.registryValue(RegistryKeys.FLUID);
+    public static final PacketCodec<RegistryByteBuf, FluidDataImpl> CODEC = PacketCodec.of((d, buf) -> {
+        buf.writeEnumConstant(d.unit);
         buf.writeVarInt(d.entries.size());
 
         for (var entry : d.entries) {
@@ -36,13 +36,13 @@ public class FluidDataImpl extends FluidData.PlatformDependant<Object> {
             } else {
                 buf.writeBoolean(false);
                 FLUID_CODEC.encode(buf, entry.fluid);
-                DataComponentPatch.STREAM_CODEC.encode(buf, entry.data);
+                ComponentChanges.PACKET_CODEC.encode(buf, entry.data);
                 buf.writeDouble(entry.stored);
                 buf.writeDouble(entry.capacity);
             }
         }
     }, buf -> {
-        var unit = buf.readEnum(Unit.class);
+        var unit = buf.readEnumConstant(Unit.class);
         var size = buf.readVarInt();
 
         var d = new FluidDataImpl(null, unit, size);
@@ -50,7 +50,7 @@ public class FluidDataImpl extends FluidData.PlatformDependant<Object> {
             if (buf.readBoolean()) continue;
 
             var fluid = FLUID_CODEC.decode(buf);
-            var data = DataComponentPatch.STREAM_CODEC.decode(buf);
+            var data = ComponentChanges.PACKET_CODEC.decode(buf);
             var stored = buf.readDouble();
             var capacity = buf.readDouble();
             d.add(fluid, data, stored, capacity);
@@ -70,7 +70,7 @@ public class FluidDataImpl extends FluidData.PlatformDependant<Object> {
     }
 
     @Override
-    protected void implAdd(Fluid fluid, DataComponentPatch data, double stored, double capacity) {
+    protected void implAdd(Fluid fluid, ComponentChanges data, double stored, double capacity) {
         entries.add(new Entry<>(fluid, data, stored, capacity));
     }
 
@@ -96,11 +96,11 @@ public class FluidDataImpl extends FluidData.PlatformDependant<Object> {
     public static class Entry<T extends Fluid> implements FluidDescriptionContext<T> {
 
         private final T fluid;
-        private final DataComponentPatch data;
+        private final ComponentChanges data;
         private final double stored;
         private final double capacity;
 
-        private Entry(T fluid, DataComponentPatch data, double stored, double capacity) {
+        private Entry(T fluid, ComponentChanges data, double stored, double capacity) {
             this.fluid = fluid;
             this.data = data;
             this.stored = stored;
@@ -117,7 +117,7 @@ public class FluidDataImpl extends FluidData.PlatformDependant<Object> {
         }
 
         @Override
-        public DataComponentPatch data() {
+        public ComponentChanges data() {
             return data;
         }
 
@@ -140,15 +140,15 @@ public class FluidDataImpl extends FluidData.PlatformDependant<Object> {
 
         private static final FluidDescription INSTANCE = new FluidDescription();
 
-        private static final Component UNKNOWN_FLUID_NAME = Component.translatable(Tl.Tooltip.Extra.UNKNOWN_FLUID);
+        private static final Text UNKNOWN_FLUID_NAME = Text.translatable(Tl.Tooltip.Extra.UNKNOWN_FLUID);
 
         private static final FluidDescriptor<Fluid> UNKNOWN_FLUID_DESC = (ctx, desc) -> {
         };
         private static final CauldronDescriptor NULL_CAULDRON_DESC = state -> null;
 
-        private TextureAtlasSprite sprite;
+        private Sprite sprite;
         private int tint;
-        private Component name;
+        private Text name;
 
         @SuppressWarnings("unchecked")
         public static FluidDescription getFluidDesc(Entry<?> entry) {
@@ -175,7 +175,7 @@ public class FluidDataImpl extends FluidData.PlatformDependant<Object> {
                 FLUID_STATIC.put(fluid, UNKNOWN_FLUID_DESC);
             }
 
-            INSTANCE.sprite(Minecraft.getInstance().getModelManager().getBlockModelShaper().getBlockModel(Blocks.WATER.defaultBlockState()).particleIcon())
+            INSTANCE.sprite(MinecraftClient.getInstance().getBakedModelManager().getBlockModels().getModel(Blocks.WATER.getDefaultState()).particleSprite())
                 .tint(0xFFFFFFFF)
                 .name(UNKNOWN_FLUID_NAME);
 
@@ -211,11 +211,11 @@ public class FluidDataImpl extends FluidData.PlatformDependant<Object> {
             return getter.getCauldronFluidData(state);
         }
 
-        public Component name() {
+        public Text name() {
             return name;
         }
 
-        public TextureAtlasSprite sprite() {
+        public Sprite sprite() {
             return sprite;
         }
 
@@ -224,13 +224,13 @@ public class FluidDataImpl extends FluidData.PlatformDependant<Object> {
         }
 
         @Override
-        public FluidDescription name(Component name) {
+        public FluidDescription name(Text name) {
             this.name = name;
             return this;
         }
 
         @Override
-        public FluidDescription sprite(TextureAtlasSprite sprite) {
+        public FluidDescription sprite(Sprite sprite) {
             this.sprite = sprite;
             return this;
         }

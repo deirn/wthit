@@ -8,22 +8,22 @@ import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.IServerAccessor;
 import mcp.mobius.waila.api.ITooltip;
 import mcp.mobius.waila.api.component.PairComponent;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import net.minecraft.block.entity.FurnaceBlockEntity;
 
 public enum NbtDataTest implements IBlockComponentProvider, IDataProvider<FurnaceBlockEntity> {
 
     INSTANCE;
 
-    public static final ResourceLocation ENABLED = ResourceLocation.parse("test:data.nbt");
+    public static final Identifier ENABLED = Identifier.of("test:data.nbt");
 
     @Override
     public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
         var data = accessor.getData().raw();
         if (data.contains("testnbt")) {
             var value = data.getInt("testnbt");
-            tooltip.addLine(new PairComponent(Component.literal("testnbt"), Component.literal(String.valueOf(value))));
+            tooltip.addLine(new PairComponent(Text.literal("testnbt"), Text.literal(String.valueOf(value))));
         }
     }
 

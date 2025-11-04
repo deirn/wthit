@@ -6,19 +6,19 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
-import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
+import net.minecraft.util.Util;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.Element;
+import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.Text;
 import org.jetbrains.annotations.Nullable;
 
 import static mcp.mobius.waila.util.DisplayUtil.createButton;
 
 public class CycleValue extends ConfigValue<String, CycleValue> {
 
-    private final Button button;
+    private final ButtonWidget button;
     private final boolean createLocale;
     private final List<String> values;
 
@@ -33,8 +33,8 @@ public class CycleValue extends ConfigValue<String, CycleValue> {
         this.values = Util.make(new ArrayList<>(), list -> list.addAll(Arrays.asList(values)));
         this.button = createButton(0, 0, 100, 20,
             createLocale
-                ? Component.translatable(optionName + "_" + selected.replace(" ", "_").toLowerCase(Locale.ROOT))
-                : Component.literal(selected),
+                ? Text.translatable(optionName + "_" + selected.replace(" ", "_").toLowerCase(Locale.ROOT))
+                : Text.literal(selected),
             w -> setValue(this.values.get((this.values.indexOf(getValue()) + 1) % this.values.size())));
     }
 
@@ -53,18 +53,18 @@ public class CycleValue extends ConfigValue<String, CycleValue> {
     }
 
     @Override
-    protected void drawValue(GuiGraphics ctx, int width, int height, int x, int y, int mouseX, int mouseY, boolean selected, float partialTicks) {
+    protected void drawValue(DrawContext ctx, int width, int height, int x, int y, int mouseX, int mouseY, boolean selected, float partialTicks) {
         button.active = !isDisabled();
         button.setX(x + width - button.getWidth());
         button.setY(y + (height - button.getHeight()) / 2);
         button.setMessage(createLocale
-            ? Component.translatable(getValueTlKey())
-            : Component.literal(getValue()));
+            ? Text.translatable(getValueTlKey())
+            : Text.literal(getValue()));
         button.render(ctx, mouseX, mouseY, partialTicks);
     }
 
     @Override
-    public GuiEventListener getListener() {
+    public Element getListener() {
         return button;
     }
 
@@ -73,7 +73,7 @@ public class CycleValue extends ConfigValue<String, CycleValue> {
         super.buildSearchKey(sb);
 
         sb.append(" ");
-        if (createLocale) sb.append(I18n.get(getValueTlKey()));
+        if (createLocale) sb.append(I18n.translate(getValueTlKey()));
         else sb.append(getValue());
     }
 

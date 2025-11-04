@@ -1,7 +1,7 @@
 package mcp.mobius.waila.mixin;
 
 import mcp.mobius.waila.mixed.IMixinService;
-import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.item.ToolMaterial;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

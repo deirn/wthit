@@ -2,11 +2,11 @@ package mcp.mobius.waila.api.component;
 
 import mcp.mobius.waila.api.ITooltipComponent;
 import mcp.mobius.waila.api.__internal__.ApiSide;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
 
 /**
  * Component that renders a health bar.
@@ -14,11 +14,11 @@ import net.minecraft.util.Mth;
 @ApiSide.ClientOnly
 public class HealthComponent implements ITooltipComponent {
 
-    private static final ResourceLocation SPRITE_CONTAINER = ResourceLocation.withDefaultNamespace("hud/heart/container");
-    private static final ResourceLocation SPRITE_NORMAL_FULL = ResourceLocation.withDefaultNamespace("hud/heart/full");
-    private static final ResourceLocation SPRITE_NORMAL_HALF = ResourceLocation.withDefaultNamespace("hud/heart/half");
-    private static final ResourceLocation SPRITE_ABSORBING_FULL = ResourceLocation.withDefaultNamespace("hud/heart/absorbing_full");
-    private static final ResourceLocation SPRITE_ABSORBING_HALF = ResourceLocation.withDefaultNamespace("hud/heart/absorbing_half");
+    private static final Identifier SPRITE_CONTAINER = Identifier.ofVanilla("hud/heart/container");
+    private static final Identifier SPRITE_NORMAL_FULL = Identifier.ofVanilla("hud/heart/full");
+    private static final Identifier SPRITE_NORMAL_HALF = Identifier.ofVanilla("hud/heart/half");
+    private static final Identifier SPRITE_ABSORBING_FULL = Identifier.ofVanilla("hud/heart/absorbing_full");
+    private static final Identifier SPRITE_ABSORBING_HALF = Identifier.ofVanilla("hud/heart/absorbing_half");
 
     /**
      * @param health     the health point, 1 full icon represent 2 hp
@@ -27,8 +27,8 @@ public class HealthComponent implements ITooltipComponent {
      * @param absorption indicates if the bar is absorption health bar
      */
     public HealthComponent(float health, float maxHealth, int maxPerLine, boolean absorption) {
-        this.health = Mth.ceil(health);
-        this.iconCount = Mth.positiveCeilDiv(Mth.ceil(Math.max(health, maxHealth)), 2);
+        this.health = MathHelper.ceil(health);
+        this.iconCount = MathHelper.ceilDiv(MathHelper.ceil(Math.max(health, maxHealth)), 2);
         this.lineWidth = Math.min(iconCount, maxPerLine);
         this.absorption = absorption;
     }
@@ -45,11 +45,11 @@ public class HealthComponent implements ITooltipComponent {
 
     @Override
     public int getHeight() {
-        return (Mth.positiveCeilDiv(iconCount, lineWidth) * 3) + 6;
+        return (MathHelper.ceilDiv(iconCount, lineWidth) * 3) + 6;
     }
 
     @Override
-    public void render(GuiGraphics ctx, int x, int y, DeltaTracker delta) {
+    public void render(DrawContext ctx, int x, int y, RenderTickCounter delta) {
         var filled = health / 2 - 1;
         var half = filled + health % 2;
 
@@ -57,11 +57,11 @@ public class HealthComponent implements ITooltipComponent {
             var ix = x + ((i % lineWidth) * 8);
             var iy = y + ((i / lineWidth) * 3);
 
-            ctx.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE_CONTAINER, ix, iy, 9, 9);
+            ctx.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SPRITE_CONTAINER, ix, iy, 9, 9);
             if (i <= filled) {
-                ctx.blitSprite(RenderPipelines.GUI_TEXTURED, absorption ? SPRITE_ABSORBING_FULL : SPRITE_NORMAL_FULL, ix, iy, 9, 9);
+                ctx.drawGuiTexture(RenderPipelines.GUI_TEXTURED, absorption ? SPRITE_ABSORBING_FULL : SPRITE_NORMAL_FULL, ix, iy, 9, 9);
             } else if (i == half) {
-                ctx.blitSprite(RenderPipelines.GUI_TEXTURED, absorption ? SPRITE_ABSORBING_HALF : SPRITE_NORMAL_HALF, ix, iy, 9, 9);
+                ctx.drawGuiTexture(RenderPipelines.GUI_TEXTURED, absorption ? SPRITE_ABSORBING_HALF : SPRITE_NORMAL_HALF, ix, iy, 9, 9);
             }
         }
     }

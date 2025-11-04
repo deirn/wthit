@@ -4,16 +4,16 @@ import mcp.mobius.waila.api.IDataProvider;
 import mcp.mobius.waila.api.IDataWriter;
 import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.IServerAccessor;
-import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.entity.passive.PassiveEntity;
 
-public enum MobTimerDataProvider implements IDataProvider<AgeableMob> {
+public enum MobTimerDataProvider implements IDataProvider<PassiveEntity> {
 
     INSTANCE;
 
     @Override
-    public void appendData(IDataWriter data, IServerAccessor<AgeableMob> accessor, IPluginConfig config) {
+    public void appendData(IDataWriter data, IServerAccessor<PassiveEntity> accessor, IPluginConfig config) {
         var mob = accessor.getTarget();
-        data.raw().putInt("age", mob.getAge());
+        data.raw().putInt("age", mob.getBreedingAge());
     }
 
 }

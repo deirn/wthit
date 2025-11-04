@@ -3,10 +3,10 @@ package mcp.mobius.waila.api.component;
 import java.text.DecimalFormat;
 
 import mcp.mobius.waila.api.__internal__.ApiSide;
-import net.minecraft.ChatFormatting;
-import net.minecraft.core.Position;
-import net.minecraft.core.Vec3i;
-import net.minecraft.network.chat.Component;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.math.Position;
+import net.minecraft.util.math.Vec3i;
+import net.minecraft.text.Text;
 
 /**
  * Component that renders 3D position coordinate.
@@ -21,16 +21,16 @@ public class PositionComponent extends WrappedComponent {
     }
 
     public PositionComponent(Position pos) {
-        this(pos.x(), pos.y(), pos.z());
+        this(pos.getX(), pos.getY(), pos.getZ());
     }
 
     public PositionComponent(double x, double y, double z) {
-        super(Component.literal("(")
-            .append(Component.literal(DECIMAL.format(x)).withStyle(ChatFormatting.RED))
+        super(Text.literal("(")
+            .append(Text.literal(DECIMAL.format(x)).formatted(Formatting.RED))
             .append(", ")
-            .append(Component.literal(DECIMAL.format(y)).withStyle(ChatFormatting.GREEN))
+            .append(Text.literal(DECIMAL.format(y)).formatted(Formatting.GREEN))
             .append(", ")
-            .append(Component.literal(DECIMAL.format(z)).withStyle(ChatFormatting.BLUE))
+            .append(Text.literal(DECIMAL.format(z)).formatted(Formatting.BLUE))
             .append(")"));
     }
 

@@ -11,9 +11,9 @@ import mcp.mobius.waila.api.WailaConstants;
 import mcp.mobius.waila.api.component.ItemComponent;
 import mcp.mobius.waila.plugin.vanilla.config.Options;
 import mcp.mobius.waila.plugin.vanilla.provider.data.ChiseledBookShelfDataProvider;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.ChiseledBookShelfBlock;
+import net.minecraft.registry.Registries;
+import net.minecraft.item.ItemStack;
+import net.minecraft.block.ChiseledBookshelfBlock;
 import org.jetbrains.annotations.Nullable;
 
 public enum ChiseledBookShelfProvider implements IBlockComponentProvider {
@@ -33,8 +33,8 @@ public enum ChiseledBookShelfProvider implements IBlockComponentProvider {
         var data = accessor.getData().get(ChiseledBookShelfDataProvider.DATA);
         if (data == null) return;
 
-        var block = ((ChiseledBookShelfBlock) accessor.getBlock());
-        var hitSlot = block.getHitSlot(accessor.getBlockHitResult(), accessor.getBlockState().getValue(ChiseledBookShelfBlock.FACING));
+        var block = ((ChiseledBookshelfBlock) accessor.getBlock());
+        var hitSlot = block.getHitSlot(accessor.getBlockHitResult(), accessor.getBlockState().get(ChiseledBookshelfBlock.FACING));
         if (hitSlot.isEmpty()) return;
 
         hitItem = data.items().get(hitSlot.getAsInt());
@@ -54,10 +54,10 @@ public enum ChiseledBookShelfProvider implements IBlockComponentProvider {
         if (hitItem.isEmpty()) return;
 
         var formatter = IWailaConfig.get().getFormatter();
-        tooltip.setLine(WailaConstants.OBJECT_NAME_TAG, formatter.entityName(hitItem.getHoverName()));
+        tooltip.setLine(WailaConstants.OBJECT_NAME_TAG, formatter.entityName(hitItem.getName()));
 
         if (config.getBoolean(WailaConstants.CONFIG_SHOW_REGISTRY)) {
-            tooltip.setLine(WailaConstants.REGISTRY_NAME_TAG, formatter.registryName(BuiltInRegistries.ITEM.getKey(hitItem.getItem())));
+            tooltip.setLine(WailaConstants.REGISTRY_NAME_TAG, formatter.registryName(Registries.ITEM.getId(hitItem.getItem())));
         }
     }
 

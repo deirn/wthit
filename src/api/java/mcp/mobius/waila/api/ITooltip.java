@@ -1,8 +1,8 @@
 package mcp.mobius.waila.api;
 
 import mcp.mobius.waila.api.__internal__.ApiSide;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
@@ -33,7 +33,7 @@ public interface ITooltip {
      *
      * @see WailaConstants
      */
-    ITooltipLine setLine(ResourceLocation tag);
+    ITooltipLine setLine(Identifier tag);
 
     /**
      * Returns the line with specified tag, if any.
@@ -41,12 +41,12 @@ public interface ITooltip {
      * @see WailaConstants
      */
     @Nullable
-    ITooltipLine getLine(ResourceLocation tag);
+    ITooltipLine getLine(Identifier tag);
 
     /**
      * Add a new line to the tooltip.
      */
-    default void addLine(Component component) {
+    default void addLine(Text component) {
         addLine().with(component);
     }
 
@@ -62,7 +62,7 @@ public interface ITooltip {
      *
      * @see WailaConstants
      */
-    default void setLine(ResourceLocation tag, Component component) {
+    default void setLine(Identifier tag, Text component) {
         setLine(tag).with(component);
     }
 
@@ -71,7 +71,7 @@ public interface ITooltip {
      *
      * @see WailaConstants
      */
-    default void setLine(ResourceLocation tag, ITooltipComponent component) {
+    default void setLine(Identifier tag, ITooltipComponent component) {
         setLine(tag).with(component);
     }
 

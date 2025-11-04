@@ -1,8 +1,8 @@
 package mcp.mobius.waila.api;
 
 import mcp.mobius.waila.api.__internal__.ApiSide;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.entity.Entity;
+import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.ApiStatus;
 
 /**
@@ -28,13 +28,13 @@ public interface IRayCastVectorProvider {
      *
      * @see Entity#getEyePosition(float)
      */
-    Vec3 getOrigin(float delta);
+    Vec3d getOrigin(float delta);
 
     /**
      * Returns the ray cast direction.
      *
      * @see Entity#getViewVector(float)
      */
-    Vec3 getDirection(float delta);
+    Vec3d getDirection(float delta);
 
 }

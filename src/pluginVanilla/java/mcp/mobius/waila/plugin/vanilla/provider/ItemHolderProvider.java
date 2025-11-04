@@ -11,16 +11,16 @@ import mcp.mobius.waila.api.ITooltipComponent;
 import mcp.mobius.waila.api.IWailaConfig;
 import mcp.mobius.waila.api.WailaConstants;
 import mcp.mobius.waila.api.component.ItemComponent;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.entity.OminousItemSpawner;
-import net.minecraft.world.entity.decoration.ItemFrame;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.entity.OminousItemSpawnerEntity;
+import net.minecraft.entity.decoration.ItemFrameEntity;
+import net.minecraft.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 public enum ItemHolderProvider implements IEntityComponentProvider {
 
-    ITEM_FRAME(accessor -> accessor.<ItemFrame>getEntity().getItem()),
-    OMINOUS_ITEM_SPAWNER(accessor -> accessor.<OminousItemSpawner>getEntity().getItem());
+    ITEM_FRAME(accessor -> accessor.<ItemFrameEntity>getEntity().getHeldItemStack()),
+    OMINOUS_ITEM_SPAWNER(accessor -> accessor.<OminousItemSpawnerEntity>getEntity().getItem());
 
     final Function<IEntityAccessor, ItemStack> getter;
 
@@ -41,10 +41,10 @@ public enum ItemHolderProvider implements IEntityComponentProvider {
 
         if (!stack.isEmpty()) {
             var formatter = IWailaConfig.get().getFormatter();
-            tooltip.setLine(WailaConstants.OBJECT_NAME_TAG, formatter.entityName(stack.getHoverName()));
+            tooltip.setLine(WailaConstants.OBJECT_NAME_TAG, formatter.entityName(stack.getName()));
 
             if (config.getBoolean(WailaConstants.CONFIG_SHOW_REGISTRY)) {
-                tooltip.setLine(WailaConstants.REGISTRY_NAME_TAG, formatter.registryName(BuiltInRegistries.ITEM.getKey(stack.getItem())));
+                tooltip.setLine(WailaConstants.REGISTRY_NAME_TAG, formatter.registryName(Registries.ITEM.getId(stack.getItem())));
             }
         }
     }

@@ -4,10 +4,10 @@ import mcp.mobius.waila.api.ITooltipComponent;
 import mcp.mobius.waila.api.__internal__.ApiSide;
 import mcp.mobius.waila.api.__internal__.IApiService;
 import mcp.mobius.waila.api.__internal__.IClientApiService;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.text.Text;
 
 /**
  * Component that renders key-value pair that would be aligned at the colon.
@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 @ApiSide.ClientOnly
 public class PairComponent implements ITooltipComponent {
 
-    public PairComponent(Component key, Component value) {
+    public PairComponent(Text key, Text value) {
         this(new WrappedComponent(key), new WrappedComponent(value));
     }
 
@@ -46,13 +46,13 @@ public class PairComponent implements ITooltipComponent {
     }
 
     @Override
-    public void render(GuiGraphics ctx, int x, int y, DeltaTracker delta) {
+    public void render(DrawContext ctx, int x, int y, RenderTickCounter delta) {
         var offset = key.getHeight() < height ? (height - key.getHeight()) / 2 : 0;
         IClientApiService.INSTANCE.renderComponent(ctx, key, x, y + offset, delta);
 
-        var font = Minecraft.getInstance().font;
-        offset = font.lineHeight < height ? (height - font.lineHeight) / 2 : 0;
-        ctx.drawString(font, ": ", x + getColonOffset(), y + offset, IApiService.INSTANCE.getFontColor());
+        var font = MinecraftClient.getInstance().textRenderer;
+        offset = font.fontHeight < height ? (height - font.fontHeight) / 2 : 0;
+        ctx.drawTextWithShadow(font, ": ", x + getColonOffset(), y + offset, IApiService.INSTANCE.getFontColor());
 
         offset = value.getHeight() < height ? (height - value.getHeight()) / 2 : 0;
         IClientApiService.INSTANCE.renderComponent(ctx, value, x + getColonOffset() + getColonWidth(), y + offset, delta);

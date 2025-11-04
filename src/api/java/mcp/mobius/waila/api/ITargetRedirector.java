@@ -1,8 +1,8 @@
 package mcp.mobius.waila.api;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
 import org.jetbrains.annotations.ApiStatus;
 
 /**

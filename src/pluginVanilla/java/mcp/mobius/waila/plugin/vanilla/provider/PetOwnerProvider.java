@@ -21,10 +21,10 @@ import mcp.mobius.waila.api.ITooltip;
 import mcp.mobius.waila.api.component.PairComponent;
 import mcp.mobius.waila.buildconst.Tl;
 import mcp.mobius.waila.plugin.vanilla.config.Options;
-import net.minecraft.ChatFormatting;
-import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Uuids;
+import net.minecraft.text.Text;
+import net.minecraft.entity.Tameable;
 
 public enum PetOwnerProvider implements IEntityComponentProvider {
 
@@ -32,20 +32,20 @@ public enum PetOwnerProvider implements IEntityComponentProvider {
 
     static final Supplier<HttpClient> HTTP = Suppliers.memoize(HttpClient::newHttpClient);
 
-    static final Map<UUID, Future<Component>> NAMES = new HashMap<>();
-    static final Component UNKNOWN = Component.literal("???");
-    static final Component LOADING = Component.translatable(Tl.Tooltip.Owner.LOADING).withStyle(ChatFormatting.ITALIC);
-    static final Component KEY = Component.translatable(Tl.Tooltip.OWNER);
+    static final Map<UUID, Future<Text>> NAMES = new HashMap<>();
+    static final Text UNKNOWN = Text.literal("???");
+    static final Text LOADING = Text.translatable(Tl.Tooltip.Owner.LOADING).formatted(Formatting.ITALIC);
+    static final Text KEY = Text.translatable(Tl.Tooltip.OWNER);
 
     @Override
     public void appendBody(ITooltip tooltip, IEntityAccessor accessor, IPluginConfig config) {
         if (config.getBoolean(Options.PET_OWNER)) {
-            OwnableEntity entity = accessor.getEntity();
+            Tameable entity = accessor.getEntity();
             var data = accessor.getData().raw();
-            var uuid = data.read("owner", UUIDUtil.CODEC).orElse(null);
+            var uuid = data.get("owner", Uuids.INT_STREAM_CODEC).orElse(null);
             if (uuid == null) {
                 var owner = entity.getOwner();
-                if (owner != null) uuid = owner.getUUID();
+                if (owner != null) uuid = owner.getUuid();
             }
             if (uuid == null) return;
 
@@ -65,7 +65,7 @@ public enum PetOwnerProvider implements IEntityComponentProvider {
         }
     }
 
-    private Future<Component> requestOwner(UUID uuid) {
+    private Future<Text> requestOwner(UUID uuid) {
         return HTTP.get().sendAsync(HttpRequest.newBuilder()
                     .uri(URI.create("https://sessionserver.mojang.com/session/minecraft/profile/" + uuid))
                     .GET()
@@ -80,7 +80,7 @@ public enum PetOwnerProvider implements IEntityComponentProvider {
                         if (element.isJsonPrimitive()) {
                             var nameStr = element.getAsString();
                             if (!nameStr.isBlank()) {
-                                return Component.literal(nameStr);
+                                return Text.literal(nameStr);
                             }
                         }
                     }

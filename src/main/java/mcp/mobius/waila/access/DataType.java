@@ -4,16 +4,16 @@ import io.netty.handler.codec.EncoderException;
 import mcp.mobius.waila.api.IData;
 import mcp.mobius.waila.api.WailaConstants;
 import mcp.mobius.waila.registry.Registrar;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.util.Identifier;
 
-public record DataType<D extends IData>(ResourceLocation id) implements IData.Type<D> {
+public record DataType<D extends IData>(Identifier id) implements IData.Type<D> {
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, IData> CODEC = new StreamCodec<>() {
+    public static final PacketCodec<RegistryByteBuf, IData> CODEC = new PacketCodec<>() {
         @Override
-        public IData decode(RegistryFriendlyByteBuf buf) {
-            var id = buf.readResourceLocation();
+        public IData decode(RegistryByteBuf buf) {
+            var id = buf.readIdentifier();
             var codec = Registrar.get().dataCodecs.get(id);
             if (codec == null) {
                 throw new EncoderException("[%s] Received unknown data type [%s]".formatted(WailaConstants.MOD_NAME, id));
@@ -27,7 +27,7 @@ public record DataType<D extends IData>(ResourceLocation id) implements IData.Ty
         }
 
         @Override
-        public void encode(RegistryFriendlyByteBuf buf, IData data) {
+        public void encode(RegistryByteBuf buf, IData data) {
             var id = data.type().id();
             var codec = Registrar.get().dataCodecs.get(id);
             if (codec == null) {
@@ -35,7 +35,7 @@ public record DataType<D extends IData>(ResourceLocation id) implements IData.Ty
             }
 
             try {
-                buf.writeResourceLocation(id);
+                buf.writeIdentifier(id);
                 codec.encode(buf, data);
             } catch (Exception e) {
                 throw new EncoderException("[%s] Failed to encode data [%s]".formatted(WailaConstants.MOD_NAME, data.type().id()), e);

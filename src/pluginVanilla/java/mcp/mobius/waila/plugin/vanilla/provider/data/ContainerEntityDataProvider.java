@@ -5,9 +5,9 @@ import mcp.mobius.waila.api.IDataWriter;
 import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.IServerAccessor;
 import mcp.mobius.waila.api.data.ItemData;
-import net.minecraft.world.Container;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.vehicle.ContainerEntity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.vehicle.VehicleInventory;
 
 public enum ContainerEntityDataProvider implements IDataProvider<Entity> {
 
@@ -18,12 +18,12 @@ public enum ContainerEntityDataProvider implements IDataProvider<Entity> {
         data.add(ItemData.TYPE, res -> {
             var entity = accessor.getTarget();
 
-            if (entity instanceof ContainerEntity container && container.getContainerLootTable() != null) {
+            if (entity instanceof VehicleInventory container && container.getLootTable() != null) {
                 res.block();
                 return;
             }
 
-            res.add(ItemData.of(config).vanilla((Container) entity));
+            res.add(ItemData.of(config).vanilla((Inventory) entity));
         });
     }
 

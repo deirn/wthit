@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.client.gui.cursor.StandardCursors;
 import mcp.mobius.waila.Waila;
 import mcp.mobius.waila.WailaClient;
 import mcp.mobius.waila.api.IModInfo;
@@ -30,19 +30,19 @@ import mcp.mobius.waila.gui.widget.value.ConfigValue;
 import mcp.mobius.waila.gui.widget.value.CycleValue;
 import mcp.mobius.waila.gui.widget.value.EnumValue;
 import mcp.mobius.waila.gui.widget.value.InputValue;
-import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Util;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.Element;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.input.KeyInput;
+import net.minecraft.client.gui.Click;
+import net.minecraft.screen.ScreenTexts;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.block.Blocks;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -54,8 +54,8 @@ import static mcp.mobius.waila.util.DisplayUtil.tryFormat;
 
 public class WailaConfigScreen extends TabbedConfigScreen {
 
-    public static final Component TITLE = Component.translatable(Tl.Gui.WAILA_SETTINGS, WailaConstants.MOD_NAME);
-    private static final Component PREVIEW_PROMPT = Component.translatable(Tl.Config.PREVIEW_PROMPT);
+    public static final Text TITLE = Text.translatable(Tl.Gui.WAILA_SETTINGS, WailaConstants.MOD_NAME);
+    private static final Text PREVIEW_PROMPT = Text.translatable(Tl.Config.PREVIEW_PROMPT);
 
     private final WailaConfig defaultConfig = new WailaConfig();
     private final TooltipRenderer.State previewState = new PreviewTooltipRendererState();
@@ -84,7 +84,7 @@ public class WailaConfigScreen extends TabbedConfigScreen {
     private @Nullable KeyBindValue selectedKeyBind;
 
     public WailaConfigScreen(Screen parent) {
-        super(parent, CommonComponents.EMPTY, WailaClient.CONFIG::save, WailaClient.CONFIG::invalidate);
+        super(parent, ScreenTexts.EMPTY, WailaClient.CONFIG::save, WailaClient.CONFIG::invalidate);
     }
 
     private static WailaConfig get() {
@@ -94,9 +94,9 @@ public class WailaConfigScreen extends TabbedConfigScreen {
     public Rectangle buildPreview(TooltipRenderer.State state) {
         TooltipRenderer.beginBuild(state);
         TooltipRenderer.setIcon(new ItemComponent(Blocks.GRASS_BLOCK));
-        TooltipRenderer.add(new Line(null).with(Component.literal(tryFormat(blockNameFormatVal.getValue(), Blocks.GRASS_BLOCK.getName().getString()))));
-        TooltipRenderer.add(new Line(null).with(Component.literal("never gonna give you up").withStyle(ChatFormatting.OBFUSCATED)));
-        TooltipRenderer.add(new Line(null).with(Component.literal(tryFormat(modNameFormatVal.getValue(), IModInfo.get(Blocks.GRASS_BLOCK).getName()))));
+        TooltipRenderer.add(new Line(null).with(Text.literal(tryFormat(blockNameFormatVal.getValue(), Blocks.GRASS_BLOCK.getName().getString()))));
+        TooltipRenderer.add(new Line(null).with(Text.literal("never gonna give you up").formatted(Formatting.OBFUSCATED)));
+        TooltipRenderer.add(new Line(null).with(Text.literal(tryFormat(modNameFormatVal.getValue(), IModInfo.get(Blocks.GRASS_BLOCK).getName()))));
         return TooltipRenderer.endBuild();
     }
 
@@ -111,7 +111,7 @@ public class WailaConfigScreen extends TabbedConfigScreen {
         this.theme = theme;
     }
 
-    public void removeTheme(ResourceLocation id) {
+    public void removeTheme(Identifier id) {
         get().getOverlay().getColor().getCustomThemes().remove(id);
         ThemeDefinition.resetAll();
 
@@ -121,20 +121,20 @@ public class WailaConfigScreen extends TabbedConfigScreen {
 
     private ThemeDefinition<?> getTheme() {
         if (theme == null) {
-            theme = ThemeDefinition.getAll().get(ResourceLocation.parse(themeIdVal.getValue()));
+            theme = ThemeDefinition.getAll().get(Identifier.of(themeIdVal.getValue()));
         }
         return theme;
     }
 
     @Override
-    public void render(@NotNull GuiGraphics ctx, int mouseX, int mouseY, float partialTicks) {
-        if (InputConstants.isKeyDown(minecraft.getWindow(), InputConstants.KEY_F1)) {
+    public void render(@NotNull DrawContext ctx, int mouseX, int mouseY, float partialTicks) {
+        if (InputUtil.isKeyPressed(minecraft.getWindow(), InputUtil.GLFW_KEY_F1)) {
             if (!f1held) {
                 f1held = true;
                 buildPreview(previewState);
             }
 
-            TooltipRenderer.render(ctx, minecraft.getDeltaTracker());
+            TooltipRenderer.render(ctx, minecraft.getRenderTickCounter());
         } else {
             TooltipRenderer.resetState();
             f1held = false;
@@ -188,7 +188,7 @@ public class WailaConfigScreen extends TabbedConfigScreen {
                 val -> get().getGeneral().setRateLimit(Math.max(val, 250)),
                 InputValue.POSITIVE_INTEGER))
             .with(new ButtonEntry(Tl.Config.BLACKLIST, Tl.Config.BLACKLIST_OPEN, 100, 20, w ->
-                Util.getPlatform().openFile(Waila.BLACKLIST_CONFIG.getPath().toFile()))));
+                Util.getOperatingSystem().open(Waila.BLACKLIST_CONFIG.getPath().toFile()))));
 
         options.with(new CategoryEntry(Tl.Config.OVERLAY)
             .with(fpsVal = Util.make(new InputValue<>(Tl.Config.OVERLAY_FPS,
@@ -241,7 +241,7 @@ public class WailaConfigScreen extends TabbedConfigScreen {
             .with(backgroundAlphaVal = new InputValue<>(Tl.Config.OVERLAY_BACKGROUND_ALPHA,
                 get().getOverlay().getColor().getBackgroundAlpha(),
                 defaultConfig.getOverlay().getColor().getBackgroundAlpha(),
-                val -> get().getOverlay().getColor().setBackgroundAlpha(Mth.clamp(val, 0x00, 0xFF)),
+                val -> get().getOverlay().getColor().setBackgroundAlpha(MathHelper.clamp(val, 0x00, 0xFF)),
                 InputValue.POSITIVE_INTEGER))
             .with(themeIdVal = new ThemeValue()));
 
@@ -298,9 +298,9 @@ public class WailaConfigScreen extends TabbedConfigScreen {
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
+    public boolean mouseClicked(Click event, boolean doubled) {
         if (selectedKeyBind != null) {
-            selectedKeyBind.setValue(KeyBind.of(InputConstants.Type.MOUSE.getOrCreate(event.button())));
+            selectedKeyBind.setValue(KeyBind.of(InputUtil.Type.MOUSE.createFromCode(event.button())));
             selectedKeyBind = null;
             return true;
         }
@@ -309,12 +309,12 @@ public class WailaConfigScreen extends TabbedConfigScreen {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
+    public boolean keyPressed(KeyInput event) {
         if (selectedKeyBind != null) {
-            if (event.key() == InputConstants.KEY_ESCAPE) {
+            if (event.key() == InputUtil.GLFW_KEY_ESCAPE) {
                 selectedKeyBind.setValue(KeyBind.UNKNOWN);
             } else {
-                selectedKeyBind.setValue(KeyBind.of(InputConstants.getKey(event)));
+                selectedKeyBind.setValue(KeyBind.of(InputUtil.fromKeyCode(event)));
             }
 
             selectedKeyBind = null;
@@ -326,24 +326,24 @@ public class WailaConfigScreen extends TabbedConfigScreen {
 
     public class KeyBindValue extends ConfigValue<KeyBind, KeyBindValue> {
 
-        private final Button button;
+        private final ButtonWidget button;
 
         public KeyBindValue(String translationKey, KeyBind value, KeyBind defaultValue, Consumer<KeyBind> save) {
             super(translationKey, value, defaultValue, save);
-            this.button = createButton(0, 0, 100, 20, Component.empty(), w -> selectedKeyBind = this);
+            this.button = createButton(0, 0, 100, 20, Text.empty(), w -> selectedKeyBind = this);
         }
 
         @Override
-        public GuiEventListener getListener() {
+        public Element getListener() {
             return button;
         }
 
         @Override
-        protected void drawValue(GuiGraphics ctx, int width, int height, int x, int y, int mouseX, int mouseY, boolean selected, float partialTicks) {
+        protected void drawValue(DrawContext ctx, int width, int height, int x, int y, int mouseX, int mouseY, boolean selected, float partialTicks) {
             if (selectedKeyBind == this) {
-                button.setMessage(Component.literal("> " + getValue().key().getDisplayName().getString() + " <").withStyle(ChatFormatting.YELLOW));
+                button.setMessage(Text.literal("> " + getValue().key().getLocalizedText().getString() + " <").formatted(Formatting.YELLOW));
             } else {
-                button.setMessage(getValue().key().getDisplayName());
+                button.setMessage(getValue().key().getLocalizedText());
             }
 
             button.setX(x + width - button.getWidth());
@@ -355,30 +355,30 @@ public class WailaConfigScreen extends TabbedConfigScreen {
 
     private class ThemeValue extends CycleValue {
 
-        private final Button editButton;
-        private final Button newButton;
+        private final ButtonWidget editButton;
+        private final ButtonWidget newButton;
 
         public ThemeValue() {
             super(Tl.Config.OVERLAY_THEME,
                 ThemeDefinition.getAll().values().stream().map(t -> t.id.toString()).sorted(String::compareToIgnoreCase).toArray(String[]::new),
                 get().getOverlay().getColor().getActiveTheme().toString(),
-                val -> get().getOverlay().getColor().applyTheme(ResourceLocation.parse(val)),
+                val -> get().getOverlay().getColor().applyTheme(Identifier.of(val)),
                 false);
 
-            this.editButton = createButton(0, 0, 40, 20, Component.translatable(Tl.Config.EDIT), button ->
+            this.editButton = createButton(0, 0, 40, 20, Text.translatable(Tl.Config.EDIT), button ->
                 client.setScreen(new ThemeEditorScreen(WailaConfigScreen.this, getTheme(), true)));
-            this.newButton = createButton(0, 0, 40, 20, Component.translatable(Tl.Config.NEW), button ->
+            this.newButton = createButton(0, 0, 40, 20, Text.translatable(Tl.Config.NEW), button ->
                 client.setScreen(new ThemeEditorScreen(WailaConfigScreen.this, getTheme(), false)));
 
             reloadEditButton();
         }
 
         private void reloadEditButton() {
-            editButton.active = !ThemeDefinition.getAll().get(ResourceLocation.parse(getValue())).builtin;
+            editButton.active = !ThemeDefinition.getAll().get(Identifier.of(getValue())).builtin;
         }
 
         @Override
-        protected void gatherChildren(ImmutableList.Builder<GuiEventListener> children) {
+        protected void gatherChildren(ImmutableList.Builder<Element> children) {
             super.gatherChildren(children);
             children.add(editButton);
             children.add(newButton);
@@ -391,7 +391,7 @@ public class WailaConfigScreen extends TabbedConfigScreen {
         }
 
         @Override
-        protected void drawValue(GuiGraphics ctx, int width, int height, int x, int y, int mouseX, int mouseY, boolean selected, float partialTicks) {
+        protected void drawValue(DrawContext ctx, int width, int height, int x, int y, int mouseX, int mouseY, boolean selected, float partialTicks) {
             newButton.setX(x + width - newButton.getWidth());
             newButton.setY(y + (height - newButton.getHeight()) / 2);
             editButton.setX(newButton.getX() - newButton.getWidth() - 2);
@@ -409,10 +409,10 @@ public class WailaConfigScreen extends TabbedConfigScreen {
         static final Object WATCHER_OFFSET = new Object();
         static final Object WATCHER_UPDATE = new Object();
 
-        final MutableObject<Component> textAlign = new MutableObject<>(Component.translatable(Tl.Config.OVERLAY_ALIGN));
-        final MutableObject<Component> textAnchor = new MutableObject<>(Component.translatable(Tl.Config.OVERLAY_ANCHOR));
-        final MutableObject<Component> textOffset = new MutableObject<>(Component.translatable(Tl.Config.OVERLAY_OFFSET));
-        final MutableObject<Component> textScale = new MutableObject<>(Component.translatable(Tl.Config.OVERLAY_SCALE));
+        final MutableObject<Text> textAlign = new MutableObject<>(Text.translatable(Tl.Config.OVERLAY_ALIGN));
+        final MutableObject<Text> textAnchor = new MutableObject<>(Text.translatable(Tl.Config.OVERLAY_ANCHOR));
+        final MutableObject<Text> textOffset = new MutableObject<>(Text.translatable(Tl.Config.OVERLAY_OFFSET));
+        final MutableObject<Text> textScale = new MutableObject<>(Text.translatable(Tl.Config.OVERLAY_SCALE));
 
         final Rectangle rect = new Rectangle();
         float oldScale;
@@ -422,15 +422,15 @@ public class WailaConfigScreen extends TabbedConfigScreen {
         Vector2d dragStart = new Vector2d();
         Vector2d dragNow = new Vector2d();
 
-        Button xAlign, yAlign, xAnchor, yAnchor;
+        ButtonWidget xAlign, yAlign, xAnchor, yAnchor;
         InputValue<?>.WatchedTextfield xPos, yPos, scale;
-        Button done;
+        ButtonWidget done;
 
         int x, y;
         int maxTextWidth;
 
         public PlacementScreen() {
-            super(Component.translatable(Tl.Config.OVERLAY));
+            super(Text.translatable(Tl.Config.OVERLAY));
         }
 
         private void resetOffset(ConfigValue<?, ?> value) {
@@ -439,15 +439,15 @@ public class WailaConfigScreen extends TabbedConfigScreen {
             yPosValue.setValue(0);
         }
 
-        private void addUpdateWatcher(MutableObject<Component> text, ConfigValue<?, ?>... cvs) {
+        private void addUpdateWatcher(MutableObject<Text> text, ConfigValue<?, ?>... cvs) {
             for (var cv : cvs) {
                 cv.addWatcher(WATCHER_UPDATE, v -> {
                     if (!Arrays.stream(cvs).allMatch(ConfigValue::isValueValid)) {
-                        text.setValue(text.getValue().plainCopy().withStyle(ChatFormatting.ITALIC, ChatFormatting.RED));
+                        text.setValue(text.getValue().copyContentOnly().formatted(Formatting.ITALIC, Formatting.RED));
                     } else if (Arrays.stream(cvs).anyMatch(ConfigValue::isChanged)) {
-                        text.setValue(text.getValue().plainCopy().withStyle(ChatFormatting.ITALIC, ChatFormatting.YELLOW));
+                        text.setValue(text.getValue().copyContentOnly().formatted(Formatting.ITALIC, Formatting.YELLOW));
                     } else {
-                        text.setValue(text.getValue().plainCopy());
+                        text.setValue(text.getValue().copyContentOnly());
                     }
                 });
             }
@@ -457,28 +457,28 @@ public class WailaConfigScreen extends TabbedConfigScreen {
         protected void init() {
             super.init();
 
-            addRenderableWidget(xAnchor = xAnchorValue.getListener());
-            addRenderableWidget(yAnchor = yAnchorValue.getListener());
+            addDrawableChild(xAnchor = xAnchorValue.getListener());
+            addDrawableChild(yAnchor = yAnchorValue.getListener());
             addUpdateWatcher(textAnchor, xAnchorValue, yAnchorValue);
             xAnchorValue.addWatcher(WATCHER_OFFSET, this::resetOffset);
             yAnchorValue.addWatcher(WATCHER_OFFSET, this::resetOffset);
             xAnchor.setWidth(50);
             yAnchor.setWidth(50);
 
-            addRenderableWidget(xAlign = xAlignValue.getListener());
-            addRenderableWidget(yAlign = yAlignValue.getListener());
+            addDrawableChild(xAlign = xAlignValue.getListener());
+            addDrawableChild(yAlign = yAlignValue.getListener());
             addUpdateWatcher(textAlign, xAlignValue, yAlignValue);
             xAlign.setWidth(50);
             yAlign.setWidth(50);
 
-            addRenderableWidget(xPos = xPosValue.getListener());
-            addRenderableWidget(yPos = yPosValue.getListener());
+            addDrawableChild(xPos = xPosValue.getListener());
+            addDrawableChild(yPos = yPosValue.getListener());
             addUpdateWatcher(textOffset, xPosValue, yPosValue);
             xPos.grow = yPos.grow = false;
             xPos.setWidth(50);
             yPos.setWidth(50);
 
-            addRenderableWidget(scale = scaleValue.getListener());
+            addDrawableChild(scale = scaleValue.getListener());
             addUpdateWatcher(textScale, scaleValue);
             oldScale = scaleValue.getValue();
             scale.grow = false;
@@ -488,16 +488,16 @@ public class WailaConfigScreen extends TabbedConfigScreen {
                 oldScale = v.getValue();
             });
 
-            addRenderableWidget(done = createButton(0, 0, 102, 20, CommonComponents.GUI_DONE, (b) -> {
+            addDrawableChild(done = createButton(0, 0, 102, 20, ScreenTexts.DONE, (b) -> {
                 var list = List.of(xAnchorValue, yAnchorValue, xAlignValue, yAlignValue, xPosValue, yPosValue, scaleValue);
                 if (!list.stream().allMatch(ConfigValue::isValueValid)) {
                     ConfigListWidget.showErrorToast(minecraft);
                     return;
                 }
 
-                var message = Component.translatable(Tl.Config.OVERLAY_PLACEMENT);
+                var message = Text.translatable(Tl.Config.OVERLAY_PLACEMENT);
                 var changed = list.stream().anyMatch(ConfigValue::isChanged);
-                if (changed) message.withStyle(ChatFormatting.ITALIC, ChatFormatting.YELLOW);
+                if (changed) message.formatted(Formatting.ITALIC, Formatting.YELLOW);
                 placementButton.setTitle(message);
 
                 minecraft.setScreen(WailaConfigScreen.this);
@@ -509,10 +509,10 @@ public class WailaConfigScreen extends TabbedConfigScreen {
         @Override
         @SuppressWarnings({"ConstantValue", "UnusedAssignment"})
         public void tick() {
-            maxTextWidth = minecraft.font.width(textAlign.getValue());
-            maxTextWidth = Math.max(maxTextWidth, minecraft.font.width(textAnchor.getValue()));
-            maxTextWidth = Math.max(maxTextWidth, minecraft.font.width(textOffset.getValue()));
-            maxTextWidth = Math.max(maxTextWidth, minecraft.font.width(textScale.getValue()));
+            maxTextWidth = minecraft.textRenderer.getWidth(textAlign.getValue());
+            maxTextWidth = Math.max(maxTextWidth, minecraft.textRenderer.getWidth(textAnchor.getValue()));
+            maxTextWidth = Math.max(maxTextWidth, minecraft.textRenderer.getWidth(textOffset.getValue()));
+            maxTextWidth = Math.max(maxTextWidth, minecraft.textRenderer.getWidth(textScale.getValue()));
 
             var r = buildPreview(previewState);
             var s = (float) scaleValue.getValue();
@@ -547,27 +547,27 @@ public class WailaConfigScreen extends TabbedConfigScreen {
 
         @SuppressWarnings({"ConstantValue", "UnusedAssignment"})
         @Override
-        public void render(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
+        public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
             super.render(ctx, mouseX, mouseY, delta);
 
             if (rect.contains(mouseX, (double) mouseY)) {
-                ctx.requestCursor(CursorTypes.RESIZE_ALL);
+                ctx.setCursor(StandardCursors.RESIZE_ALL);
             }
 
             var i = 0;
-            var y = this.y + minecraft.font.lineHeight / 2;
+            var y = this.y + minecraft.textRenderer.fontHeight / 2;
             // @formatter:off
-            ctx.drawString(minecraft.font, textAnchor.getValue(), x, y + (22 * i++), 0xFFFFFFFF);
-            ctx.drawString(minecraft.font, textAlign .getValue(), x, y + (22 * i++), 0xFFFFFFFF);
-            ctx.drawString(minecraft.font, textOffset.getValue(), x, y + (22 * i++), 0xFFFFFFFF);
-            ctx.drawString(minecraft.font, textScale .getValue(), x, y + (22 * i++), 0xFFFFFFFF);
+            ctx.drawTextWithShadow(minecraft.textRenderer, textAnchor.getValue(), x, y + (22 * i++), 0xFFFFFFFF);
+            ctx.drawTextWithShadow(minecraft.textRenderer, textAlign .getValue(), x, y + (22 * i++), 0xFFFFFFFF);
+            ctx.drawTextWithShadow(minecraft.textRenderer, textOffset.getValue(), x, y + (22 * i++), 0xFFFFFFFF);
+            ctx.drawTextWithShadow(minecraft.textRenderer, textScale .getValue(), x, y + (22 * i++), 0xFFFFFFFF);
             // @formatter:on
 
-            TooltipRenderer.render(ctx, minecraft.getDeltaTracker());
+            TooltipRenderer.render(ctx, minecraft.getRenderTickCounter());
         }
 
         @Override
-        public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
+        public boolean mouseClicked(Click event, boolean doubled) {
             if (rect.contains(event.x(), event.y())) {
                 drag = true;
                 dragPos.set(xPosValue.getValue(), yPosValue.getValue());
@@ -579,7 +579,7 @@ public class WailaConfigScreen extends TabbedConfigScreen {
         }
 
         @Override
-        public boolean mouseDragged(MouseButtonEvent event, double offsetX, double offsetY) {
+        public boolean mouseDragged(Click event, double offsetX, double offsetY) {
             if (drag) {
                 var scale = (float) scaleValue.getValue();
                 xPosValue.setValue((int) (dragPos.x + (dragNow.x - dragStart.x) / scale));
@@ -593,20 +593,20 @@ public class WailaConfigScreen extends TabbedConfigScreen {
         }
 
         @Override
-        public boolean mouseReleased(MouseButtonEvent event) {
+        public boolean mouseReleased(Click event) {
             drag = false;
             return super.mouseReleased(event);
         }
 
         @Override
-        public boolean keyPressed(KeyEvent event) {
-            var offset = event.hasControlDown() ? 10 : 1;
+        public boolean keyPressed(KeyInput event) {
+            var offset = event.hasCtrl() ? 10 : 1;
 
             switch (event.key()) {
-                case InputConstants.KEY_UP -> yPosValue.setValue(yPosValue.getValue() - offset);
-                case InputConstants.KEY_DOWN -> yPosValue.setValue(yPosValue.getValue() + offset);
-                case InputConstants.KEY_LEFT -> xPosValue.setValue(xPosValue.getValue() - offset);
-                case InputConstants.KEY_RIGHT -> xPosValue.setValue(xPosValue.getValue() + offset);
+                case InputUtil.GLFW_KEY_UP -> yPosValue.setValue(yPosValue.getValue() - offset);
+                case InputUtil.GLFW_KEY_DOWN -> yPosValue.setValue(yPosValue.getValue() + offset);
+                case InputUtil.GLFW_KEY_LEFT -> xPosValue.setValue(xPosValue.getValue() - offset);
+                case InputUtil.GLFW_KEY_RIGHT -> xPosValue.setValue(xPosValue.getValue() + offset);
                 default -> {
                     return super.keyPressed(event);
                 }

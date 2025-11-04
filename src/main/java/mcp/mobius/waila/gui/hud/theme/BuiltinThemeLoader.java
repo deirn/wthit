@@ -9,33 +9,33 @@ import com.google.gson.JsonParser;
 import mcp.mobius.waila.Waila;
 import mcp.mobius.waila.WailaClient;
 import mcp.mobius.waila.util.Log;
-import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
-import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.resource.ResourceFinder;
+import net.minecraft.util.Identifier;
+import net.minecraft.resource.ResourceManager;
+import net.minecraft.resource.SinglePreparationResourceReloader;
+import net.minecraft.util.profiler.Profiler;
 import org.jetbrains.annotations.NotNull;
 
-public class BuiltinThemeLoader extends SimplePreparableReloadListener<Map<ResourceLocation, JsonElement>> {
+public class BuiltinThemeLoader extends SinglePreparationResourceReloader<Map<Identifier, JsonElement>> {
 
     private static final Log LOG = Log.create();
 
-    public static final Map<ResourceLocation, ThemeDefinition<?>> THEMES = new HashMap<>();
-    public static final ResourceLocation ID = Waila.id("builtin_themes");
+    public static final Map<Identifier, ThemeDefinition<?>> THEMES = new HashMap<>();
+    public static final Identifier ID = Waila.id("builtin_themes");
 
     public BuiltinThemeLoader() {
     }
 
     @Override
-    protected Map<ResourceLocation, JsonElement> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        var map = new HashMap<ResourceLocation, JsonElement>();
-        var fileToIdConverter = FileToIdConverter.json("waila_themes");
+    protected Map<Identifier, JsonElement> prepare(ResourceManager resourceManager, Profiler profilerFiller) {
+        var map = new HashMap<Identifier, JsonElement>();
+        var fileToIdConverter = ResourceFinder.json("waila_themes");
 
-        for (var entry : fileToIdConverter.listMatchingResources(resourceManager).entrySet()) {
+        for (var entry : fileToIdConverter.findResources(resourceManager).entrySet()) {
             var resourceLocation = entry.getKey();
-            var resourceLocation2 = fileToIdConverter.fileToId(resourceLocation);
+            var resourceLocation2 = fileToIdConverter.toResourceId(resourceLocation);
 
-            try (var reader = entry.getValue().openAsReader()) {
+            try (var reader = entry.getValue().getReader()) {
                 var json = JsonParser.parseReader(reader);
                 map.put(resourceLocation2, json);
             } catch (IOException e) {
@@ -47,7 +47,7 @@ public class BuiltinThemeLoader extends SimplePreparableReloadListener<Map<Resou
     }
 
     @Override
-    protected void apply(@NotNull Map<ResourceLocation, JsonElement> map, @NotNull ResourceManager manager, @NotNull ProfilerFiller profiler) {
+    protected void apply(@NotNull Map<Identifier, JsonElement> map, @NotNull ResourceManager manager, @NotNull Profiler profiler) {
         THEMES.clear();
 
         map.forEach((id, json) -> {

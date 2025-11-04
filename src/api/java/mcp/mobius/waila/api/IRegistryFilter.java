@@ -3,8 +3,8 @@ package mcp.mobius.waila.api;
 import java.util.Collection;
 
 import mcp.mobius.waila.api.__internal__.IApiService;
-import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
 import org.jetbrains.annotations.ApiStatus;
 
 /**
@@ -35,7 +35,7 @@ import org.jetbrains.annotations.ApiStatus;
 @ApiStatus.NonExtendable
 public interface IRegistryFilter<T> {
 
-    static <T> Builder<T> of(ResourceKey<? extends Registry<T>> registryKey) {
+    static <T> Builder<T> of(RegistryKey<? extends Registry<T>> registryKey) {
         return IApiService.INSTANCE.createRegistryFilterBuilder(registryKey);
     }
 

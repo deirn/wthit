@@ -1,13 +1,13 @@
 package mcp.mobius.waila.mixin;
 
-import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
+import net.minecraft.block.entity.BeehiveBlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-@Mixin(targets = "net.minecraft.world.level.block.entity.BeehiveBlockEntity$BeeData")
+@Mixin(targets = "net.minecraft.block.entity.BeehiveBlockEntity$Bee")
 public interface BeehiveBlockEntity$BeeDataAccess {
 
-    @Accessor("occupant")
-    BeehiveBlockEntity.Occupant wthit_occupant();
+    @Accessor("data")
+    BeehiveBlockEntity.BeeData wthit_occupant();
 
 }

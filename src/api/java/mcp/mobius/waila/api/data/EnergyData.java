@@ -7,9 +7,9 @@ import mcp.mobius.waila.api.__internal__.ApiSide;
 import mcp.mobius.waila.api.__internal__.IApiService;
 import mcp.mobius.waila.api.__internal__.IExtraService;
 import mcp.mobius.waila.buildconst.Tl;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
 import org.jetbrains.annotations.ApiStatus;
 
 /**
@@ -18,13 +18,13 @@ import org.jetbrains.annotations.ApiStatus;
 @ApiStatus.NonExtendable
 public abstract class EnergyData implements IData {
 
-    public static final ResourceLocation ID = BuiltinDataUtil.rl("energy");
+    public static final Identifier ID = BuiltinDataUtil.rl("energy");
     public static final Type<EnergyData> TYPE = IData.createType(ID);
 
     /**
      * The default energy name translation key.
      */
-    public static final Component DEFAULT_NAME = Component.translatable(Tl.Tooltip.Extra.ENERGY);
+    public static final Text DEFAULT_NAME = Text.translatable(Tl.Tooltip.Extra.ENERGY);
 
     /**
      * The default energy bar color.
@@ -75,7 +75,7 @@ public abstract class EnergyData implements IData {
      */
     public static EnergyData of(double stored, double capacity) {
         capacity = Math.max(capacity, 0.0);
-        stored = Mth.clamp(stored, 0.0, capacity);
+        stored = MathHelper.clamp(stored, 0.0, capacity);
         if (capacity == 0) capacity = Double.POSITIVE_INFINITY;
 
         return IExtraService.INSTANCE.createEnergyData(stored, capacity);
@@ -89,7 +89,7 @@ public abstract class EnergyData implements IData {
          *
          * @see EnergyData#DEFAULT_NAME
          */
-        Description name(Component name);
+        Description name(Text name);
 
         /**
          * Sets the color of the bar, in {@code 0xRRGGBB} format.

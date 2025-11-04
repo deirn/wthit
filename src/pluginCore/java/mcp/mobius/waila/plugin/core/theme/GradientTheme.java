@@ -1,20 +1,20 @@
 package mcp.mobius.waila.plugin.core.theme;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.render.VertexConsumer;
 import mcp.mobius.waila.api.ITheme;
 import mcp.mobius.waila.api.IThemeAccessor;
 import mcp.mobius.waila.api.IThemeType;
 import mcp.mobius.waila.api.IntFormat;
 import mcp.mobius.waila.api.__internal__.IClientApiService;
 import mcp.mobius.waila.api.util.WRenders;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.gui.render.state.GuiElementRenderState;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.util.Mth;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.ScreenRect;
+import net.minecraft.client.texture.TextureSetup;
+import net.minecraft.client.gui.render.state.SimpleGuiElementRenderState;
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.util.math.MathHelper;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Range;
 import org.joml.Matrix3x2f;
@@ -41,12 +41,12 @@ public class GradientTheme implements ITheme {
 
     @Override
     public void processProperties(IThemeAccessor accessor) {
-        backgroundColor = Mth.clamp(backgroundColor, 0x000000, 0xFFFFFF);
-        gradientStart = Mth.clamp(gradientStart, 0x000000, 0xFFFFFF);
-        gradientEnd = Mth.clamp(gradientEnd, 0x000000, 0xFFFFFF);
+        backgroundColor = MathHelper.clamp(backgroundColor, 0x000000, 0xFFFFFF);
+        gradientStart = MathHelper.clamp(gradientStart, 0x000000, 0xFFFFFF);
+        gradientEnd = MathHelper.clamp(gradientEnd, 0x000000, 0xFFFFFF);
         borderSize = Math.max(borderSize, 0);
         borderOffset = Math.max(borderOffset, 0);
-        fontColor = Mth.clamp(fontColor, 0x000000, 0xFFFFFF);
+        fontColor = MathHelper.clamp(fontColor, 0x000000, 0xFFFFFF);
     }
 
     @Override
@@ -60,31 +60,31 @@ public class GradientTheme implements ITheme {
     }
 
     @Override
-    public void renderTooltipBackground(GuiGraphics ctx, int x, int y, int width, int height, @Range(from = 0x00, to = 0xFF) int alpha, DeltaTracker delta) {
-        WRenders.state(ctx).submitGuiElement(new RenderState(alpha, new Matrix3x2f(ctx.pose()), new ScreenRectangle(x, y, width, height)));
+    public void renderTooltipBackground(DrawContext ctx, int x, int y, int width, int height, @Range(from = 0x00, to = 0xFF) int alpha, RenderTickCounter delta) {
+        WRenders.state(ctx).addSimpleElement(new RenderState(alpha, new Matrix3x2f(ctx.getMatrices()), new ScreenRect(x, y, width, height)));
     }
 
-    private class RenderState implements GuiElementRenderState {
+    private class RenderState implements SimpleGuiElementRenderState {
 
         final int alpha;
         final Matrix3x2f matrix;
-        final ScreenRectangle bounds;
+        final ScreenRect bounds;
 
-        private RenderState(int alpha, Matrix3x2f matrix, ScreenRectangle bounds) {
+        private RenderState(int alpha, Matrix3x2f matrix, ScreenRect bounds) {
             this.alpha = alpha;
             this.matrix = matrix;
             this.bounds = bounds;
         }
 
         @Override
-        public @Nullable ScreenRectangle bounds() {
+        public @Nullable ScreenRect bounds() {
             return bounds;
         }
 
         @Override
-        public void buildVertices(VertexConsumer buf) {
-            var x = bounds.left();
-            var y = bounds.top();
+        public void setupVertices(VertexConsumer buf) {
+            var x = bounds.getLeft();
+            var y = bounds.getTop();
             var width = bounds.width();
             var height = bounds.height();
 
@@ -115,11 +115,11 @@ public class GradientTheme implements ITheme {
 
         @Override
         public TextureSetup textureSetup() {
-            return TextureSetup.noTexture();
+            return TextureSetup.empty();
         }
 
         @Override
-        public @Nullable ScreenRectangle scissorArea() {
+        public @Nullable ScreenRect scissorArea() {
             return null;
         }
 

@@ -15,12 +15,12 @@ import mcp.mobius.waila.network.play.c2s.BlockDataRequestPlayC2SPacket;
 import mcp.mobius.waila.network.play.c2s.EntityDataRequestPlayC2SPacket;
 import mcp.mobius.waila.registry.Registrar;
 import mcp.mobius.waila.util.ExceptionUtil;
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.Entity;
+import net.minecraft.block.BlockState;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.hit.HitResult;
 import org.jetbrains.annotations.Nullable;
 
 public class ComponentHandler {
@@ -101,7 +101,7 @@ public class ComponentHandler {
         }
 
         DataWriter.CLIENT.send(PacketSender.c2s(), player);
-        PacketSender.c2s().send(new EntityDataRequestPlayC2SPacket.Payload(entity.getId(), accessor.getEntityHitResult().getLocation()));
+        PacketSender.c2s().send(new EntityDataRequestPlayC2SPacket.Payload(entity.getId(), accessor.getEntityHitResult().getPos()));
         accessor.setDataAccess(true);
     }
 
@@ -198,7 +198,7 @@ public class ComponentHandler {
     public static BlockState getOverrideBlock(HitResult target) {
         var registrar = Registrar.get();
 
-        var world = Objects.requireNonNull(Minecraft.getInstance().level);
+        var world = Objects.requireNonNull(MinecraftClient.getInstance().world);
         var pos = ((BlockHitResult) target).getBlockPos();
         final var state = world.getBlockState(pos);
 

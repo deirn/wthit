@@ -7,7 +7,7 @@ import java.util.function.Supplier;
 
 import com.google.common.base.Preconditions;
 import com.google.common.base.Suppliers;
-import com.mojang.blaze3d.pipeline.MainTarget;
+import net.minecraft.client.gl.WindowFramebuffer;
 import mcp.mobius.waila.Waila;
 import mcp.mobius.waila.WailaClient;
 import mcp.mobius.waila.access.ClientAccessor;
@@ -24,17 +24,17 @@ import mcp.mobius.waila.mixin.BossHealthOverlayAccess;
 import mcp.mobius.waila.mixin.GameNarratorAccess;
 import mcp.mobius.waila.registry.Registrar;
 import mcp.mobius.waila.util.ProfilerUtil;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.ChatScreen;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.ChatScreen;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
 import org.jetbrains.annotations.Nullable;
 
 public class TooltipRenderer {
 
-    public static final ResourceLocation ID = Waila.id("tooltip");
+    public static final Identifier ID = Waila.id("tooltip");
     private static final Tooltip TOOLTIP = new Tooltip();
 
     private static final Supplier<Rectangle> RENDER_RECT = Suppliers.memoize(Rectangle::new);
@@ -51,7 +51,7 @@ public class TooltipRenderer {
     public static State state;
 
     private static long lastFrame = System.nanoTime();
-    private static @Nullable MainTarget framebuffer = null;
+    private static @Nullable WindowFramebuffer framebuffer = null;
     private static int fbWidth, fbHeight;
 
     public static void beginBuild(State state) {
@@ -61,7 +61,7 @@ public class TooltipRenderer {
         icon = EmptyComponent.INSTANCE;
         topOffset = 0;
         colonOffset = 0;
-        colonWidth = Minecraft.getInstance().font.width(": ");
+        colonWidth = MinecraftClient.getInstance().textRenderer.getWidth(": ");
     }
 
     public static void add(Tooltip tooltip) {
@@ -111,7 +111,7 @@ public class TooltipRenderer {
             }
         }
 
-        var client = Minecraft.getInstance();
+        var client = MinecraftClient.getInstance();
         var window = client.getWindow();
 
         narrateObjectName(client);
@@ -147,7 +147,7 @@ public class TooltipRenderer {
 
         topOffset = 0;
         if (icon.getHeight() > h) {
-            topOffset = Mth.positiveCeilDiv(icon.getHeight() - h, 2);
+            topOffset = MathHelper.ceilDiv(icon.getHeight() - h, 2);
         }
 
         if (icon.getWidth() > 0) {
@@ -161,8 +161,8 @@ public class TooltipRenderer {
         w += padding.left + padding.right;
         h = Math.max(h, icon.getHeight()) + padding.top + padding.bottom;
 
-        var windowW = (int) (window.getGuiScaledWidth() / scale);
-        var windowH = (int) (window.getGuiScaledHeight() / scale);
+        var windowW = (int) (window.getScaledWidth() / scale);
+        var windowH = (int) (window.getScaledHeight() / scale);
 
         var anchorX = state.getXAnchor();
         var anchorY = state.getYAnchor();
@@ -174,10 +174,10 @@ public class TooltipRenderer {
         var y = windowH * anchorY.multiplier - h * alignY.multiplier + state.getY();
 
         if (!state.bossBarsOverlap() && anchorX == Align.X.CENTER && anchorY == Align.Y.TOP) {
-            y += Math.min(((BossHealthOverlayAccess) client.gui.getBossOverlay()).wthit_events().size() * 19, window.getGuiScaledHeight() / 3 + 2);
+            y += Math.min(((BossHealthOverlayAccess) client.inGameHud.getBossBarHud()).wthit_events().size() * 19, window.getScaledHeight() / 3 + 2);
         }
 
-        RECT.get().setRect(Mth.floor(x + 0.5), Mth.floor(y + 0.5), w, h);
+        RECT.get().setRect(MathHelper.floor(x + 0.5), MathHelper.floor(y + 0.5), w, h);
         started = false;
 
         return RECT.get();
@@ -187,22 +187,22 @@ public class TooltipRenderer {
         state = null;
     }
 
-    public static void render(GuiGraphics ctx, DeltaTracker delta) {
+    public static void render(DrawContext ctx, RenderTickCounter delta) {
         try (var ignored = ProfilerUtil.profile("wthit:render")) {
             _render(ctx, delta);
         }
     }
 
-    private static void _render(GuiGraphics ctx, DeltaTracker delta) {
-        var client = Minecraft.getInstance();
+    private static void _render(DrawContext ctx, RenderTickCounter delta) {
+        var client = MinecraftClient.getInstance();
 
         if (WailaClient.showFps) {
-            var fpsString = client.getFps() + " FPS";
-            var x1 = client.font.width(fpsString) + 2;
-            var y0 = client.getWindow().getGuiScaledHeight() - client.font.lineHeight - 1;
-            var y1 = y0 + client.font.lineHeight + 2;
+            var fpsString = client.getCurrentFps() + " FPS";
+            var x1 = client.textRenderer.getWidth(fpsString) + 2;
+            var y0 = client.getWindow().getScaledHeight() - client.textRenderer.fontHeight - 1;
+            var y1 = y0 + client.textRenderer.fontHeight + 2;
             ctx.fill(0, y0, x1, y1, 0x90505050);
-            ctx.drawString(client.font, fpsString, 1, y0 + 1, 0xFFE0E0E0, false);
+            ctx.drawText(client.textRenderer, fpsString, 1, y0 + 1, 0xFFE0E0E0, false);
         }
 
         if (state == null || !state.render()) return;
@@ -263,18 +263,18 @@ public class TooltipRenderer {
 //        RenderSystem.disableBlend();
     }
 
-    private static void renderUncached(GuiGraphics ctx, DeltaTracker delta) {
+    private static void renderUncached(DrawContext ctx, RenderTickCounter delta) {
         try (var ignored = ProfilerUtil.profile("wthit:render_uncached")) {
             _renderUncached(ctx, delta);
         }
     }
 
-    private static void _renderUncached(GuiGraphics ctx, DeltaTracker delta) {
+    private static void _renderUncached(DrawContext ctx, RenderTickCounter delta) {
         var renderer = ComponentRenderer.get();
         var scale = state.getScale();
 
-        ctx.pose().pushMatrix();
-        ctx.pose().scale(scale, scale);
+        ctx.getMatrices().pushMatrix();
+        ctx.getMatrices().scale(scale, scale);
 
         var rect = RENDER_RECT.get();
         rect.setRect(TooltipRenderer.RECT.get());
@@ -285,7 +285,7 @@ public class TooltipRenderer {
             for (var listener : Registrar.get().eventListeners.get(Object.class)) {
                 listener.instance().instance().onBeforeTooltipRender(ctx, rect, ClientAccessor.INSTANCE, PluginConfig.CLIENT, canceller);
                 if (canceller.isCanceled()) {
-                    ctx.pose().popMatrix();
+                    ctx.getMatrices().popMatrix();
                     return;
                 }
             }
@@ -301,7 +301,7 @@ public class TooltipRenderer {
             state.getTheme().renderTooltipBackground(ctx, x, y, width, height, state.getBackgroundAlpha(), delta);
         }
 
-        ctx.nextStratum();
+        ctx.createNewRootLayer();
 
         var textX = x + padding.left;
         var textY = y + padding.top + topOffset;
@@ -322,22 +322,22 @@ public class TooltipRenderer {
         }
 
         Align.Y iconPos = PluginConfig.CLIENT.getEnum(WailaConstants.CONFIG_ICON_POSITION);
-        var iconY = y + padding.top + Mth.ceil((height - (padding.top + padding.bottom) - icon.getHeight()) * iconPos.multiplier);
+        var iconY = y + padding.top + MathHelper.ceil((height - (padding.top + padding.bottom) - icon.getHeight()) * iconPos.multiplier);
         if (iconPos == Align.Y.BOTTOM) {
             iconY++;
         }
         renderer.render(ctx, icon, x + padding.left, iconY, icon.getWidth(), icon.getHeight(), delta);
 
-        ctx.pose().popMatrix();
+        ctx.getMatrices().popMatrix();
     }
 
-    private static void narrateObjectName(Minecraft client) {
+    private static void narrateObjectName(MinecraftClient client) {
         if (!state.render()) {
             return;
         }
 
-        var narrator = ((GameNarratorAccess) client.getNarrator()).wthit_narrator();
-        if (!narrator.active() || !state.enableTextToSpeech() || Minecraft.getInstance().screen instanceof ChatScreen) {
+        var narrator = ((GameNarratorAccess) client.getNarratorManager()).wthit_narrator();
+        if (!narrator.active() || !state.enableTextToSpeech() || MinecraftClient.getInstance().currentScreen instanceof ChatScreen) {
             return;
         }
 

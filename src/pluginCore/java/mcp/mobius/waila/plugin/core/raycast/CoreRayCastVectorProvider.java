@@ -1,8 +1,8 @@
 package mcp.mobius.waila.plugin.core.raycast;
 
 import mcp.mobius.waila.api.IRayCastVectorProvider;
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.util.math.Vec3d;
 
 @SuppressWarnings("DataFlowIssue")
 public enum CoreRayCastVectorProvider implements IRayCastVectorProvider {
@@ -10,13 +10,13 @@ public enum CoreRayCastVectorProvider implements IRayCastVectorProvider {
     INSTANCE;
 
     @Override
-    public Vec3 getOrigin(float delta) {
-        return Minecraft.getInstance().getCameraEntity().getEyePosition(delta);
+    public Vec3d getOrigin(float delta) {
+        return MinecraftClient.getInstance().getCameraEntity().getCameraPosVec(delta);
     }
 
     @Override
-    public Vec3 getDirection(float delta) {
-        return Minecraft.getInstance().getCameraEntity().getViewVector(delta);
+    public Vec3d getDirection(float delta) {
+        return MinecraftClient.getInstance().getCameraEntity().getRotationVec(delta);
     }
 
 }

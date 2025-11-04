@@ -7,7 +7,7 @@ import mcp.mobius.waila.api.ITooltip;
 import mcp.mobius.waila.api.IWailaConfig;
 import mcp.mobius.waila.api.WailaConstants;
 import mcp.mobius.waila.plugin.vanilla.config.Options;
-import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
+import net.minecraft.block.entity.MobSpawnerBlockEntity;
 
 public enum SpawnerProvider implements IBlockComponentProvider {
 
@@ -16,8 +16,8 @@ public enum SpawnerProvider implements IBlockComponentProvider {
     @Override
     public void appendHead(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
         if (config.getBoolean(Options.SPAWNER_TYPE)) {
-            SpawnerBlockEntity spawner = accessor.getBlockEntity();
-            var entity = spawner != null ? spawner.getSpawner().getOrCreateDisplayEntity(accessor.getWorld(), spawner.getBlockPos()) : null;
+            MobSpawnerBlockEntity spawner = accessor.getBlockEntity();
+            var entity = spawner != null ? spawner.getLogic().getRenderedEntity(accessor.getWorld(), spawner.getPos()) : null;
             if (entity != null) {
                 var name = entity.getDisplayName();
 

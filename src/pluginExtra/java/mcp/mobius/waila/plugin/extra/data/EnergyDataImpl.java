@@ -5,16 +5,16 @@ import java.util.Map;
 
 import mcp.mobius.waila.api.IData;
 import mcp.mobius.waila.api.data.EnergyData;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.text.Text;
+import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.network.codec.PacketCodec;
 
 public class EnergyDataImpl extends EnergyData {
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, EnergyDataImpl> CODEC = StreamCodec.composite(
-        ByteBufCodecs.DOUBLE, EnergyDataImpl::stored,
-        ByteBufCodecs.DOUBLE, EnergyDataImpl::capacity,
+    public static final PacketCodec<RegistryByteBuf, EnergyDataImpl> CODEC = PacketCodec.tuple(
+        PacketCodecs.DOUBLE, EnergyDataImpl::stored,
+        PacketCodecs.DOUBLE, EnergyDataImpl::capacity,
         EnergyDataImpl::new);
 
     private final double stored;
@@ -43,7 +43,7 @@ public class EnergyDataImpl extends EnergyData {
         public static final Map<String, Description> MAP = new HashMap<>();
         private static final Description DEFAULT = new Description();
 
-        private Component name = DEFAULT_NAME;
+        private Text name = DEFAULT_NAME;
         private int color = DEFAULT_COLOR;
         private String unit = DEFAULT_UNIT;
 
@@ -51,7 +51,7 @@ public class EnergyDataImpl extends EnergyData {
             return MAP.getOrDefault(namespace, DEFAULT);
         }
 
-        public Component name() {
+        public Text name() {
             return name;
         }
 
@@ -64,7 +64,7 @@ public class EnergyDataImpl extends EnergyData {
         }
 
         @Override
-        public Description name(Component name) {
+        public Description name(Text name) {
             this.name = name;
             return this;
         }

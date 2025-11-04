@@ -19,34 +19,34 @@ import mcp.mobius.waila.network.play.s2c.TypedDataResponsePlayS2CPacket;
 import mcp.mobius.waila.registry.Registrar;
 import mcp.mobius.waila.util.ExceptionUtil;
 import mcp.mobius.waila.util.TypeUtil;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.text.Text;
+import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.entity.player.PlayerEntity;
 
 public enum DataWriter implements IDataWriter {
 
     SERVER(RawDataResponsePlayS2CPacket.Payload::new, TypedDataResponsePlayS2CPacket.Payload::new),
     CLIENT(RawDataRequestContextPlayC2SPacket.Payload::new, TypedDataRequestContextPlayC2SPacket.Payload::new);
 
-    private final Function<CompoundTag, CustomPacketPayload> rawPacket;
-    private final Function<IData, CustomPacketPayload> typedPacket;
+    private final Function<NbtCompound, CustomPayload> rawPacket;
+    private final Function<IData, CustomPayload> typedPacket;
 
     private final Map<IData.Type<IData>, IData> immediate = new HashMap<>();
     private final Map<IData.Type<IData>, List<Consumer<Result<IData>>>> lazy = new HashMap<>();
 
-    private CompoundTag raw;
+    private NbtCompound raw;
     private boolean clean;
 
-    DataWriter(Function<CompoundTag, CustomPacketPayload> rawPacket, Function<IData, CustomPacketPayload> typedPacket) {
+    DataWriter(Function<NbtCompound, CustomPayload> rawPacket, Function<IData, CustomPayload> typedPacket) {
         this.rawPacket = rawPacket;
         this.typedPacket = typedPacket;
     }
 
-    public CompoundTag reset() {
+    public NbtCompound reset() {
         if (clean) return this.raw;
 
-        this.raw = new CompoundTag();
+        this.raw = new NbtCompound();
         this.clean = true;
         this.immediate.clear();
         this.lazy.values().forEach(List::clear);
@@ -54,15 +54,15 @@ public enum DataWriter implements IDataWriter {
         return this.raw;
     }
 
-    public void send(PacketSender sender, Player player) {
+    public void send(PacketSender sender, PlayerEntity player) {
         if (!raw.isEmpty()) sender.send(rawPacket.apply(raw));
 
         immediate.values().forEach(data -> {
             try {
                 sender.send(typedPacket.apply(data));
             } catch (Throwable t) {
-                if (ExceptionUtil.dump(t, data.getClass() + "\nplayer " + player.getScoreboardName(), null)) {
-                    player.displayClientMessage(Component.literal("Error on retrieving data from provider " + data.getClass().getName()), false);
+                if (ExceptionUtil.dump(t, data.getClass() + "\nplayer " + player.getNameForScoreboard(), null)) {
+                    player.sendMessage(Text.literal("Error on retrieving data from provider " + data.getClass().getName()), false);
                 }
             }
         });
@@ -94,8 +94,8 @@ public enum DataWriter implements IDataWriter {
                         }
                     });
                 } catch (Throwable t) {
-                    if (ExceptionUtil.dump(t, consumer.getClass() + "\nplayer " + player.getScoreboardName(), null)) {
-                        player.displayClientMessage(Component.literal("Error on retrieving data from provider " + consumer.getClass().getName()), false);
+                    if (ExceptionUtil.dump(t, consumer.getClass() + "\nplayer " + player.getNameForScoreboard(), null)) {
+                        player.sendMessage(Text.literal("Error on retrieving data from provider " + consumer.getClass().getName()), false);
                     }
 
                     finished[0] = true;
@@ -107,7 +107,7 @@ public enum DataWriter implements IDataWriter {
     }
 
     @Override
-    public CompoundTag raw() {
+    public NbtCompound raw() {
         clean = false;
         return raw;
     }
@@ -132,12 +132,12 @@ public enum DataWriter implements IDataWriter {
         immediate.put(TypeUtil.uncheckedCast(type), data);
     }
 
-    public <P, A> void tryAppend(Player player, P provider, A accessor, PluginConfig config, Provider<P, A> fn) {
+    public <P, A> void tryAppend(PlayerEntity player, P provider, A accessor, PluginConfig config, Provider<P, A> fn) {
         try {
             fn.write(provider, this, accessor, config);
         } catch (Throwable t) {
-            if (ExceptionUtil.dump(t, provider.getClass() + "\nplayer " + player.getScoreboardName(), null)) {
-                player.displayClientMessage(Component.literal("Error on retrieving server data from provider " + provider.getClass().getName()), false);
+            if (ExceptionUtil.dump(t, provider.getClass() + "\nplayer " + player.getNameForScoreboard(), null)) {
+                player.sendMessage(Text.literal("Error on retrieving server data from provider " + provider.getClass().getName()), false);
             }
         }
     }

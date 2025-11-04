@@ -1,6 +1,6 @@
 package mcp.mobius.waila.integration;
 
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.item.ItemStack;
 
 public interface IRecipeAction {
 

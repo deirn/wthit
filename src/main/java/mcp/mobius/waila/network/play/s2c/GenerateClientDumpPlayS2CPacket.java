@@ -5,17 +5,17 @@ import mcp.mobius.waila.Waila;
 import mcp.mobius.waila.buildconst.Tl;
 import mcp.mobius.waila.debug.DumpGenerator;
 import mcp.mobius.waila.network.Packet;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.Text;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.packet.CustomPayload;
 
 public class GenerateClientDumpPlayS2CPacket implements Packet {
 
-    public static final CustomPacketPayload.Type<Payload> TYPE = new CustomPacketPayload.Type<>(Waila.id("generate_client_dump"));
+    public static final CustomPayload.Id<Payload> TYPE = new CustomPayload.Id<>(Waila.id("generate_client_dump"));
     public static final Payload PAYLOAD = new Payload();
-    public static final StreamCodec<FriendlyByteBuf, Payload> CODEC = StreamCodec.unit(PAYLOAD);
+    public static final PacketCodec<PacketByteBuf, Payload> CODEC = PacketCodec.unit(PAYLOAD);
 
     @Override
     public void common() {
@@ -28,21 +28,21 @@ public class GenerateClientDumpPlayS2CPacket implements Packet {
             var client = context.client();
             var path = DumpGenerator.generate(DumpGenerator.CLIENT);
             if (path != null && client.player != null) {
-                Component pathComponent = Component.literal(path.toString()).withStyle(style -> style
-                    .withUnderlined(true)
+                Text pathComponent = Text.literal(path.toString()).styled(style -> style
+                    .withUnderline(true)
                     .withClickEvent(new ClickEvent.OpenFile(path.toString())));
-                client.player.displayClientMessage(Component.translatable(Tl.Command.CLIENT_DUMP_SUCCESS, pathComponent), false);
+                client.player.sendMessage(Text.translatable(Tl.Command.CLIENT_DUMP_SUCCESS, pathComponent), false);
             }
         });
     }
 
-    public static class Payload implements CustomPacketPayload {
+    public static class Payload implements CustomPayload {
 
         private Payload() {
         }
 
         @Override
-        public Type<? extends CustomPacketPayload> type() {
+        public Id<? extends CustomPayload> getId() {
             return TYPE;
         }
 

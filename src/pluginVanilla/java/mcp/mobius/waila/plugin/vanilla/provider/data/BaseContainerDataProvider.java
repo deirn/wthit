@@ -6,16 +6,16 @@ import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.IServerAccessor;
 import mcp.mobius.waila.api.data.ItemData;
 import mcp.mobius.waila.mixin.BaseContainerBlockEntityAccess;
-import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
+import net.minecraft.block.entity.LockableContainerBlockEntity;
 
-public enum BaseContainerDataProvider implements IDataProvider<BaseContainerBlockEntity> {
+public enum BaseContainerDataProvider implements IDataProvider<LockableContainerBlockEntity> {
 
     INSTANCE;
 
     @Override
-    public void appendData(IDataWriter data, IServerAccessor<BaseContainerBlockEntity> accessor, IPluginConfig config) {
+    public void appendData(IDataWriter data, IServerAccessor<LockableContainerBlockEntity> accessor, IPluginConfig config) {
         var target = (BaseContainerBlockEntityAccess) accessor.getTarget();
-        if (!target.wthit_lockKey().unlocksWith(accessor.getPlayer().getMainHandItem())) {
+        if (!target.wthit_lockKey().canOpen(accessor.getPlayer().getMainHandStack())) {
             data.blockAll(ItemData.TYPE);
         }
     }

@@ -12,10 +12,10 @@ import mcp.mobius.waila.config.ConfigEntry;
 import mcp.mobius.waila.config.PluginConfig;
 import mcp.mobius.waila.network.Packet;
 import mcp.mobius.waila.util.Log;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.util.Identifier;
 
 import static mcp.mobius.waila.mcless.network.NetworkConstants.CONFIG_BOOL;
 import static mcp.mobius.waila.mcless.network.NetworkConstants.CONFIG_DOUBLE;
@@ -26,17 +26,17 @@ public class ConfigSyncCommonS2CPacket implements Packet {
 
     private static final Log LOG = Log.create();
     private static final Gson GSON = new Gson();
-    public static final CustomPacketPayload.Type<Payload> TYPE = new CustomPacketPayload.Type<>(Waila.id("config"));
-    public static final StreamCodec<FriendlyByteBuf, Payload> CODEC = StreamCodec.ofMember((p, buf) -> {
+    public static final CustomPayload.Id<Payload> TYPE = new CustomPayload.Id<>(Waila.id("config"));
+    public static final PacketCodec<PacketByteBuf, Payload> CODEC = PacketCodec.of((p, buf) -> {
         var groups = p.map.keySet().stream()
-            .collect(Collectors.groupingBy(ResourceLocation::getNamespace));
+            .collect(Collectors.groupingBy(Identifier::getNamespace));
 
         buf.writeVarInt(groups.size());
         groups.forEach((namespace, entries) -> {
-            buf.writeUtf(namespace);
+            buf.writeString(namespace);
             buf.writeVarInt(entries.size());
             entries.forEach(e -> {
-                buf.writeUtf(e.getPath());
+                buf.writeString(e.getPath());
                 var v = p.map.get(e);
                 if (v instanceof Boolean z) {
                     buf.writeByte(CONFIG_BOOL);
@@ -49,27 +49,27 @@ public class ConfigSyncCommonS2CPacket implements Packet {
                     buf.writeDouble(d);
                 } else if (v instanceof String str) {
                     buf.writeByte(CONFIG_STRING);
-                    buf.writeUtf(str);
+                    buf.writeString(str);
                 } else if (v instanceof Enum<?> en) {
                     buf.writeByte(CONFIG_STRING);
-                    buf.writeUtf(en.name());
+                    buf.writeString(en.name());
                 }
             });
         });
     }, buf -> {
-        Map<ResourceLocation, Object> map = new HashMap<>();
+        Map<Identifier, Object> map = new HashMap<>();
         var groupSize = buf.readVarInt();
         for (var i = 0; i < groupSize; i++) {
-            var namespace = buf.readUtf();
+            var namespace = buf.readString();
             var groupLen = buf.readVarInt();
             for (var j = 0; j < groupLen; j++) {
-                var id = ResourceLocation.fromNamespaceAndPath(namespace, buf.readUtf());
+                var id = Identifier.of(namespace, buf.readString());
                 var type = buf.readByte();
                 switch (type) {
                     case CONFIG_BOOL -> map.put(id, buf.readBoolean());
                     case CONFIG_INT -> map.put(id, buf.readVarInt());
                     case CONFIG_DOUBLE -> map.put(id, buf.readDouble());
-                    case CONFIG_STRING -> map.put(id, buf.readUtf());
+                    case CONFIG_STRING -> map.put(id, buf.readString());
                 }
             }
         }
@@ -112,8 +112,8 @@ public class ConfigSyncCommonS2CPacket implements Packet {
     }
 
     public record Payload(
-        Map<ResourceLocation, Object> map
-    ) implements CustomPacketPayload {
+        Map<Identifier, Object> map
+    ) implements CustomPayload {
 
         public Payload() {
             this(PluginConfig.getSyncableConfigs().stream()
@@ -122,7 +122,7 @@ public class ConfigSyncCommonS2CPacket implements Packet {
         }
 
         @Override
-        public Type<? extends CustomPacketPayload> type() {
+        public Id<? extends CustomPayload> getId() {
             return TYPE;
         }
 

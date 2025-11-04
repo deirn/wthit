@@ -12,27 +12,27 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
-import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.client.MinecraftClient;
 import org.jetbrains.annotations.Nullable;
 
 public final class KeyBind {
 
-    private static final Map<InputConstants.Key, KeyBind> INSTANCES = new MapMaker().weakValues().makeMap();
+    private static final Map<InputUtil.Key, KeyBind> INSTANCES = new MapMaker().weakValues().makeMap();
 
-    public static final KeyBind UNKNOWN = of(InputConstants.UNKNOWN);
+    public static final KeyBind UNKNOWN = of(InputUtil.UNKNOWN_KEY);
 
-    private final InputConstants.Key key;
+    private final InputUtil.Key key;
 
     private @Nullable Boolean pressed;
     private @Nullable Boolean wasPressed;
     private boolean held;
 
-    private KeyBind(InputConstants.Key key) {
+    private KeyBind(InputUtil.Key key) {
         this.key = key;
     }
 
-    public static KeyBind of(InputConstants.Key key) {
+    public static KeyBind of(InputUtil.Key key) {
         return INSTANCES.computeIfAbsent(key, KeyBind::new);
     }
 
@@ -45,8 +45,8 @@ public final class KeyBind {
 
     public boolean isDown() {
         if (pressed == null) {
-            pressed = key.getValue() != InputConstants.UNKNOWN.getValue()
-                && InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), key.getValue());
+            pressed = key.getCode() != InputUtil.UNKNOWN_KEY.getCode()
+                && InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), key.getCode());
 
             if (!pressed) {
                 held = false;
@@ -63,7 +63,7 @@ public final class KeyBind {
         return pressed == Boolean.TRUE && !held;
     }
 
-    public InputConstants.Key key() {
+    public InputUtil.Key key() {
         return key;
     }
 
@@ -81,7 +81,7 @@ public final class KeyBind {
 
     @Override
     public String toString() {
-        return key.getName();
+        return key.getTranslationKey();
     }
 
     public static class Adapter implements JsonSerializer<KeyBind>, JsonDeserializer<KeyBind> {
@@ -89,7 +89,7 @@ public final class KeyBind {
         @Override
         public KeyBind deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
             try {
-                return of(InputConstants.getKey(json.getAsString()));
+                return of(InputUtil.fromTranslationKey(json.getAsString()));
             } catch (IllegalArgumentException e) {
                 return UNKNOWN;
             }
@@ -97,7 +97,7 @@ public final class KeyBind {
 
         @Override
         public JsonElement serialize(KeyBind src, Type typeOfSrc, JsonSerializationContext context) {
-            return new JsonPrimitive(src.key.getName());
+            return new JsonPrimitive(src.key.getTranslationKey());
         }
 
     }

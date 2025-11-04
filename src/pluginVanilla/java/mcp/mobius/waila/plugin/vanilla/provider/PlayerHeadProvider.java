@@ -8,11 +8,11 @@ import mcp.mobius.waila.api.ITooltipComponent;
 import mcp.mobius.waila.api.IWailaConfig;
 import mcp.mobius.waila.api.WailaConstants;
 import mcp.mobius.waila.api.component.ItemComponent;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.entity.SkullBlockEntity;
+import net.minecraft.client.resource.language.I18n;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.block.entity.SkullBlockEntity;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 
@@ -26,8 +26,8 @@ public enum PlayerHeadProvider implements IBlockComponentProvider {
     @Override
     public ITooltipComponent getIcon(IBlockAccessor accessor, IPluginConfig config) {
         SkullBlockEntity skull = accessor.getBlockEntity();
-        if (skull != null && skull.getOwnerProfile() != null) {
-            PLAYER_HEAD_STACK.set(DataComponents.PROFILE, skull.getOwnerProfile());
+        if (skull != null && skull.getOwner() != null) {
+            PLAYER_HEAD_STACK.set(DataComponentTypes.PROFILE, skull.getOwner());
             return new ItemComponent(PLAYER_HEAD_STACK);
         }
         return null;
@@ -37,11 +37,11 @@ public enum PlayerHeadProvider implements IBlockComponentProvider {
     public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
         SkullBlockEntity skull = accessor.getBlockEntity();
         if (skull == null) return;
-        var profile = skull.getOwnerProfile();
+        var profile = skull.getOwner();
         if (profile == null) return;
-        var name = profile.name().orElse(null);
+        var name = profile.getName().orElse(null);
         if (name == null || StringUtils.isBlank(name)) return;
-        tooltip.setLine(WailaConstants.OBJECT_NAME_TAG, IWailaConfig.get().getFormatter().blockName(I18n.get("block.minecraft.player_head.named", name)));
+        tooltip.setLine(WailaConstants.OBJECT_NAME_TAG, IWailaConfig.get().getFormatter().blockName(I18n.translate("block.minecraft.player_head.named", name)));
     }
 
 }

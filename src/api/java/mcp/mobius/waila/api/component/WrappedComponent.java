@@ -6,41 +6,41 @@ import java.util.Objects;
 import mcp.mobius.waila.api.ITooltipComponent;
 import mcp.mobius.waila.api.__internal__.ApiSide;
 import mcp.mobius.waila.api.__internal__.IApiService;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.locale.Language;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
-import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.util.Language;
+import net.minecraft.text.Text;
+import net.minecraft.text.Style;
+import net.minecraft.text.OrderedText;
 
 /**
- * Component that renders a vanilla {@link Component}.
+ * Component that renders a vanilla {@link Text}.
  */
 @ApiSide.ClientOnly
 public class WrappedComponent implements ITooltipComponent {
 
     public WrappedComponent(String literal) {
-        this(Component.literal(literal));
+        this(Text.literal(literal));
     }
 
-    public WrappedComponent(Component component) {
+    public WrappedComponent(Text component) {
         this.component = component;
     }
 
-    public final Component component;
-    private List<FormattedCharSequence> lines;
+    public final Text component;
+    private List<OrderedText> lines;
     private int height;
 
     @Override
     public int getWidth() {
         var font = getFont();
-        var split = font.getSplitter().splitLines(component, Integer.MAX_VALUE, Style.EMPTY);
-        lines = Language.getInstance().getVisualOrder(split);
+        var split = font.getTextHandler().wrapLines(component, Integer.MAX_VALUE, Style.EMPTY);
+        lines = Language.getInstance().reorder(split);
 
-        var width = lines.stream().mapToInt(font::width).max().orElse(0);
-        height = font.lineHeight * split.size();
+        var width = lines.stream().mapToInt(font::getWidth).max().orElse(0);
+        height = font.fontHeight * split.size();
 
         return width;
     }
@@ -51,17 +51,17 @@ public class WrappedComponent implements ITooltipComponent {
     }
 
     @Override
-    public void render(GuiGraphics ctx, int x, int y, DeltaTracker delta) {
+    public void render(DrawContext ctx, int x, int y, RenderTickCounter delta) {
         var font = getFont();
 
         for (var line : lines) {
-            ctx.drawString(font, line, x, y, IApiService.INSTANCE.getFontColor());
-            y += font.lineHeight;
+            ctx.drawTextWithShadow(font, line, x, y, IApiService.INSTANCE.getFontColor());
+            y += font.fontHeight;
         }
     }
 
-    private Font getFont() {
-        return Minecraft.getInstance().font;
+    private TextRenderer getFont() {
+        return MinecraftClient.getInstance().textRenderer;
     }
 
     @Override

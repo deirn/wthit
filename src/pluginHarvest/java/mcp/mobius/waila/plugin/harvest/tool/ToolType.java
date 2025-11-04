@@ -10,26 +10,26 @@ import com.google.common.base.Suppliers;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import mcp.mobius.waila.api.IToolType;
 import mcp.mobius.waila.buildconst.Tl;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import net.minecraft.registry.tag.TagKey;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemConvertible;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 
 public class ToolType implements IToolType, IToolType.Builder0, IToolType.Builder1, IToolType.Builder2, IToolType.Builder3 {
 
-    private static final Map<ResourceLocation, ToolType> MAP = new LinkedHashMap<>();
+    private static final Map<Identifier, ToolType> MAP = new LinkedHashMap<>();
 
-    public ResourceLocation id;
+    public Identifier id;
     public ItemStack lowestTierStack;
     public Predicate<BlockState> blockPredicate;
     public Predicate<ItemStack> itemPredicate;
-    public Component text;
+    public Text text;
 
     private Supplier<Map<ToolTier, ItemStack>> icons;
 
@@ -42,8 +42,8 @@ public class ToolType implements IToolType, IToolType.Builder0, IToolType.Builde
             var tiers = ToolTier.all();
             var map = new Reference2ObjectOpenHashMap<ToolTier, ItemStack>();
 
-            for (var item : BuiltInRegistries.ITEM) {
-                var stack = item.getDefaultInstance();
+            for (var item : Registries.ITEM) {
+                var stack = item.getDefaultStack();
                 if (itemPredicate.test(stack)) {
                     for (var registeredTier : tiers) {
                         if (!map.containsKey(registeredTier)) {
@@ -71,9 +71,9 @@ public class ToolType implements IToolType, IToolType.Builder0, IToolType.Builde
         else return icons.get().get(tier);
     }
 
-    public void bind(ResourceLocation id) {
+    public void bind(Identifier id) {
         this.id = id;
-        this.text = Component.translatable(Tl.Tooltip.Harvest.TOOL + "." + id.toLanguageKey());
+        this.text = Text.translatable(Tl.Tooltip.Harvest.TOOL + "." + id.toTranslationKey());
 
         MAP.put(id, this);
     }
@@ -89,7 +89,7 @@ public class ToolType implements IToolType, IToolType.Builder0, IToolType.Builde
     }
 
     @Override
-    public Builder1 lowestTierItem(ItemLike item) {
+    public Builder1 lowestTierItem(ItemConvertible item) {
         lowestTierStack = new ItemStack(item);
         return this;
     }
@@ -102,13 +102,13 @@ public class ToolType implements IToolType, IToolType.Builder0, IToolType.Builde
 
     @Override
     public Builder2 blockTag(TagKey<Block> tag) {
-        blockPredicate = state -> state.is(tag);
+        blockPredicate = state -> state.isIn(tag);
         return this;
     }
 
     @Override
-    public Builder2 blockTag(ResourceLocation tag) {
-        return blockTag(TagKey.create(Registries.BLOCK, tag));
+    public Builder2 blockTag(Identifier tag) {
+        return blockTag(TagKey.of(RegistryKeys.BLOCK, tag));
     }
 
     @Override
@@ -119,13 +119,13 @@ public class ToolType implements IToolType, IToolType.Builder0, IToolType.Builde
 
     @Override
     public Builder3 itemTag(TagKey<Item> tag) {
-        itemPredicate = stack -> stack.is(tag);
+        itemPredicate = stack -> stack.isIn(tag);
         return this;
     }
 
     @Override
-    public Builder3 itemTag(ResourceLocation tag) {
-        return itemTag(TagKey.create(Registries.ITEM, tag));
+    public Builder3 itemTag(Identifier tag) {
+        return itemTag(TagKey.of(RegistryKeys.ITEM, tag));
     }
 
     @Override

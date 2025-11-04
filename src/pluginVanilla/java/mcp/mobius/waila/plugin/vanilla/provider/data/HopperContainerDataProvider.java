@@ -5,8 +5,8 @@ import mcp.mobius.waila.api.IDataWriter;
 import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.IServerAccessor;
 import mcp.mobius.waila.api.data.ItemData;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.HopperBlockEntity;
 
 public enum HopperContainerDataProvider implements IDataProvider<BlockEntity> {
 
@@ -15,7 +15,7 @@ public enum HopperContainerDataProvider implements IDataProvider<BlockEntity> {
     @Override
     public void appendData(IDataWriter data, IServerAccessor<BlockEntity> accessor, IPluginConfig config) {
         data.add(ItemData.TYPE, res -> {
-            var container = HopperBlockEntity.getContainerAt(accessor.getWorld(), accessor.getTarget().getBlockPos());
+            var container = HopperBlockEntity.getInventoryAt(accessor.getWorld(), accessor.getTarget().getPos());
             if (container != null) res.add(ItemData.of(config).vanilla(container));
         });
     }

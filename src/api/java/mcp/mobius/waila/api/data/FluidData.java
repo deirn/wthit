@@ -6,16 +6,16 @@ import com.google.common.base.Preconditions;
 import mcp.mobius.waila.api.IData;
 import mcp.mobius.waila.api.__internal__.ApiSide;
 import mcp.mobius.waila.api.__internal__.IExtraService;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FlowingFluid;
-import net.minecraft.world.level.material.Fluid;
+import net.minecraft.client.texture.Sprite;
+import net.minecraft.component.ComponentChanges;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.fluid.FlowableFluid;
+import net.minecraft.fluid.Fluid;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,10 +25,10 @@ import org.jetbrains.annotations.Nullable;
 @ApiStatus.NonExtendable
 public abstract class FluidData implements IData {
 
-    public static final ResourceLocation ID = BuiltinDataUtil.rl("fluid");
+    public static final Identifier ID = BuiltinDataUtil.rl("fluid");
     public static final Type<FluidData> TYPE = IData.createType(ID);
 
-    public static final ResourceLocation CONFIG_DISPLAY_UNIT = BuiltinDataUtil.rl("fluid.display_unit");
+    public static final Identifier CONFIG_DISPLAY_UNIT = BuiltinDataUtil.rl("fluid.display_unit");
 
     /**
      * Describes how the specific fluid will be shown in the client.
@@ -43,12 +43,12 @@ public abstract class FluidData implements IData {
      * and {@code FluidVariantRenderHandler} for fluid sprite.
      * </li></ul>
      *
-     * @throws IllegalArgumentException if the fluid is a {@link FlowingFluid} and is not the source fluid instance
+     * @throws IllegalArgumentException if the fluid is a {@link FlowableFluid} and is not the source fluid instance
      */
     @ApiSide.ClientOnly
     public static <T extends Fluid> void describeFluid(T fluid, FluidDescriptor<T> descriptor) {
-        if (fluid instanceof FlowingFluid flowing) {
-            Preconditions.checkArgument(flowing == flowing.getSource(), "Not a source fluid");
+        if (fluid instanceof FlowableFluid flowing) {
+            Preconditions.checkArgument(flowing == flowing.getStill(), "Not a source fluid");
         }
 
         IExtraService.INSTANCE.setFluidDescFor(fluid, descriptor);
@@ -167,20 +167,20 @@ public abstract class FluidData implements IData {
     /**
      * Adds a fluid entry.
      *
-     * @param fluid    the fluid instance, will be normalized as the source fluid if it is a {@link FlowingFluid}
-     * @param data     the fluid's NBT data, will <b>NOT</b> be modified so it safe to not {@linkplain  CompoundTag#copy() copy} it
+     * @param fluid    the fluid instance, will be normalized as the source fluid if it is a {@link FlowableFluid}
+     * @param data     the fluid's NBT data, will <b>NOT</b> be modified so it safe to not {@linkplain  NbtCompound#copy() copy} it
      * @param stored   the stored amount of the fluid, in the specified unit
      * @param capacity the maximum capacity of this slot, in the specified unit
      */
-    public FluidData add(Fluid fluid, DataComponentPatch data, double stored, double capacity) {
+    public FluidData add(Fluid fluid, ComponentChanges data, double stored, double capacity) {
         Objects.requireNonNull(fluid, "Fluid can't be null");
         Objects.requireNonNull(data, "Data can't be null, use EMPTY");
 
         capacity = Math.max(capacity, 0.0);
-        stored = Mth.clamp(stored, 0.0, capacity);
+        stored = MathHelper.clamp(stored, 0.0, capacity);
         if (capacity == 0) capacity = Double.POSITIVE_INFINITY;
 
-        var source = fluid instanceof FlowingFluid flowing ? flowing.getSource() : fluid;
+        var source = fluid instanceof FlowableFluid flowing ? flowing.getStill() : fluid;
         implAdd(source, data, stored, capacity);
         return this;
     }
@@ -212,7 +212,7 @@ public abstract class FluidData implements IData {
         }
 
         @Override
-        public PlatformDependant<T> add(Fluid fluid, DataComponentPatch data, double stored, double capacity) {
+        public PlatformDependant<T> add(Fluid fluid, ComponentChanges data, double stored, double capacity) {
             super.add(fluid, data, stored, capacity);
             return this;
         }
@@ -263,12 +263,12 @@ public abstract class FluidData implements IData {
         /**
          * The text that will be used to name the fluid.
          */
-        FluidDescription name(Component name);
+        FluidDescription name(Text name);
 
         /**
          * The sprite that will be used to render the fluid.
          */
-        FluidDescription sprite(TextureAtlasSprite sprite);
+        FluidDescription sprite(Sprite sprite);
 
         /**
          * The tint that will be applied to the sprite.
@@ -291,7 +291,7 @@ public abstract class FluidData implements IData {
         /**
          * Returns the fluid's NBT data.
          */
-        DataComponentPatch data();
+        ComponentChanges data();
 
     }
 
@@ -320,7 +320,7 @@ public abstract class FluidData implements IData {
         /**
          * Returns the nbt of the platform object.
          */
-        DataComponentPatch data(T t);
+        ComponentChanges data(T t);
 
         /**
          * Returns the amount of the platform object.
@@ -338,6 +338,6 @@ public abstract class FluidData implements IData {
     protected abstract PlatformTranslator<Object> translator();
 
     /** @hidden */
-    protected abstract void implAdd(Fluid fluid, DataComponentPatch data, double stored, double capacity);
+    protected abstract void implAdd(Fluid fluid, ComponentChanges data, double stored, double capacity);
 
 }

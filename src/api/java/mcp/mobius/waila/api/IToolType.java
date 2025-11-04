@@ -3,14 +3,14 @@ package mcp.mobius.waila.api;
 import java.util.function.Predicate;
 
 import mcp.mobius.waila.api.__internal__.IHarvestService;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ToolMaterial;
-import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.util.Identifier;
+import net.minecraft.registry.tag.TagKey;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.ToolMaterial;
+import net.minecraft.item.ItemConvertible;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import org.jetbrains.annotations.ApiStatus;
 
 @ApiStatus.NonExtendable
@@ -33,7 +33,7 @@ public interface IToolType {
          * The wooden item, or any item of the type that has its {@linkplain Item#getDestroySpeed(ItemStack, BlockState) destroy speed}
          * the same as or higher than {@linkplain ToolMaterial#WOOD wood}
          */
-        Builder1 lowestTierItem(ItemLike item);
+        Builder1 lowestTierItem(ItemConvertible item);
 
     }
 
@@ -49,7 +49,7 @@ public interface IToolType {
          */
         Builder2 blockTag(TagKey<Block> tag);
 
-        Builder2 blockTag(ResourceLocation tag);
+        Builder2 blockTag(Identifier tag);
 
     }
 
@@ -65,7 +65,7 @@ public interface IToolType {
          */
         Builder3 itemTag(TagKey<Item> tag);
 
-        Builder3 itemTag(ResourceLocation tag);
+        Builder3 itemTag(Identifier tag);
 
     }
 

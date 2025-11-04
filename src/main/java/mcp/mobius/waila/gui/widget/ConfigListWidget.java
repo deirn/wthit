@@ -11,22 +11,22 @@ import mcp.mobius.waila.buildconst.Tl;
 import mcp.mobius.waila.gui.screen.ConfigScreen;
 import mcp.mobius.waila.gui.widget.value.ConfigValue;
 import mcp.mobius.waila.mixin.AbstractSelectionListAccess;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.ContainerObjectSelectionList;
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.events.ContainerEventHandler;
-import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.components.toasts.SystemToast;
-import net.minecraft.client.gui.narration.NarratableEntry;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.widget.ElementListWidget;
+import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.gui.ParentElement;
+import net.minecraft.client.gui.Element;
+import net.minecraft.client.toast.SystemToast;
+import net.minecraft.client.gui.Selectable;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.text.Text;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWidget.Entry> implements ContainerEventHandler {
+public class ConfigListWidget extends ElementListWidget<ConfigListWidget.Entry> implements ParentElement {
 
     private final ConfigScreen owner;
     private final @Nullable Runnable diskWriter;
@@ -48,7 +48,7 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
     // the fuck? apparently @Nullable String[] means a non-null array containing nullable string
     public String @Nullable [] splitFilter = null;
 
-    public ConfigListWidget(ConfigScreen owner, Minecraft client, int width, int height, int top, int bottom, int itemHeight, @Nullable Runnable diskWriter) {
+    public ConfigListWidget(ConfigScreen owner, MinecraftClient client, int width, int height, int top, int bottom, int itemHeight, @Nullable Runnable diskWriter) {
         super(client, width, height, top, itemHeight - 4);
 
         this.owner = owner;
@@ -58,7 +58,7 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
         resize(top, bottom);
     }
 
-    public ConfigListWidget(ConfigScreen owner, Minecraft client, int width, int height, int top, int bottom, int itemHeight) {
+    public ConfigListWidget(ConfigScreen owner, MinecraftClient client, int width, int height, int top, int bottom, int itemHeight) {
         this(owner, client, width, height, top, bottom, itemHeight, null);
     }
 
@@ -72,8 +72,8 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
     }
 
     @Override
-    protected int scrollBarX() {
-        return minecraft.getWindow().getGuiScaledWidth() - 5;
+    protected int getScrollbarX() {
+        return client.getWindow().getScaledWidth() - 5;
     }
 
     public void tick() {
@@ -87,21 +87,21 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
             return true;
         }
 
-        if (!ignoreErrors) showErrorToast(minecraft);
+        if (!ignoreErrors) showErrorToast(client);
         return ignoreErrors;
     }
 
-    public static void showErrorToast(Minecraft minecraft) {
-        minecraft.getToastManager().addToast(new SystemToast(
-            SystemToast.SystemToastId.PACK_COPY_FAILURE,
-            Component.translatable(Tl.Config.InvalidInput.TITLE),
-            Component.translatable(Tl.Config.InvalidInput.DESC)));
+    public static void showErrorToast(MinecraftClient minecraft) {
+        minecraft.getToastManager().add(new SystemToast(
+            SystemToast.Type.PACK_COPY_FAILURE,
+            Text.translatable(Tl.Config.InvalidInput.TITLE),
+            Text.translatable(Tl.Config.InvalidInput.DESC)));
     }
 
     public void search() {
         Preconditions.checkState(enableSearchBox);
         Objects.requireNonNull(searchBox);
-        scrollToEntry(searchBox);
+        scrollTo(searchBox);
         owner.setInitialFocus(searchBox.box);
     }
 
@@ -115,9 +115,9 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
         var index = 0;
 
         if (enableSearchBox && searchBox == null) {
-            var box = new EditBox(minecraft.font, 0, 0, 160, 18, Component.empty());
-            box.setHint(Component.translatable(Tl.Config.SEARCH_PROMPT));
-            box.setResponder(filter -> {
+            var box = new TextFieldWidget(client.textRenderer, 0, 0, 160, 18, Text.empty());
+            box.setPlaceholder(Text.translatable(Tl.Config.SEARCH_PROMPT));
+            box.setChangedListener(filter -> {
                 var isBlank = filter.isBlank();
                 if ((isBlank && this.filter == null) || (filter.equals(this.filter))) return;
 
@@ -151,7 +151,7 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
         }
 
         resize(topOffset, owner.height + bottomOffset);
-        setScrollAmount(scrollAmount());
+        setScrollY(getScrollY());
         ((AbstractSelectionListAccess) this).wthit_repositionEntries();
     }
 
@@ -161,7 +161,7 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
 
     public ConfigListWidget with(int index, Entry entry) {
         if (entry instanceof ConfigValue<?, ?> cv) withHidden(cv);
-        entry.setHeight(defaultEntryHeight);
+        entry.setHeight(itemHeight);
         children.add(index, entry);
         return this;
     }
@@ -179,32 +179,32 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
     public void resize(int top, int bottom) {
         this.topOffset = top;
         this.bottomOffset = bottom - owner.height;
-        setSize(owner.width, owner.height - (topOffset - bottomOffset));
+        setDimensions(owner.width, owner.height - (topOffset - bottomOffset));
     }
 
     @Override
-    protected void renderListSeparators(GuiGraphics ctx) {
+    protected void drawHeaderAndFooterSeparators(DrawContext ctx) {
         if (headerSeparator) {
-            var texture = this.minecraft.level == null ? Screen.HEADER_SEPARATOR : Screen.INWORLD_HEADER_SEPARATOR;
-            ctx.blit(RenderPipelines.GUI_TEXTURED, texture, this.getX(), this.getY() - 2, 0.0F, 0.0F, this.getWidth(), 2, 32, 2);
+            var texture = this.client.world == null ? Screen.HEADER_SEPARATOR_TEXTURE : Screen.INWORLD_HEADER_SEPARATOR_TEXTURE;
+            ctx.drawTexture(RenderPipelines.GUI_TEXTURED, texture, this.getX(), this.getY() - 2, 0.0F, 0.0F, this.getWidth(), 2, 32, 2);
         }
 
         if (footerSeparator) {
-            var texture = this.minecraft.level == null ? Screen.FOOTER_SEPARATOR : Screen.INWORLD_FOOTER_SEPARATOR;
-            ctx.blit(RenderPipelines.GUI_TEXTURED, texture, this.getX(), this.getBottom(), 0.0F, 0.0F, this.getWidth(), 2, 32, 2);
+            var texture = this.client.world == null ? Screen.FOOTER_SEPARATOR_TEXTURE : Screen.INWORLD_FOOTER_SEPARATOR_TEXTURE;
+            ctx.drawTexture(RenderPipelines.GUI_TEXTURED, texture, this.getX(), this.getBottom(), 0.0F, 0.0F, this.getWidth(), 2, 32, 2);
         }
     }
 
     private static class SearchBoxEntry extends Entry {
 
-        final EditBox box;
+        final TextFieldWidget box;
 
-        private SearchBoxEntry(EditBox box) {
+        private SearchBoxEntry(TextFieldWidget box) {
             this.box = box;
         }
 
         @Override
-        protected void gatherChildren(ImmutableList.Builder<GuiEventListener> children) {
+        protected void gatherChildren(ImmutableList.Builder<Element> children) {
             children.add(box);
         }
 
@@ -219,7 +219,7 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
         }
 
         @Override
-        protected void drawEntry(GuiGraphics ctx, int index, int rowTop, int rowLeft, int width, int height, int mouseX, int mouseY, boolean hovered, float deltaTime) {
+        protected void drawEntry(DrawContext ctx, int index, int rowTop, int rowLeft, int width, int height, int mouseX, int mouseY, boolean hovered, float deltaTime) {
             box.setPosition(rowLeft, rowTop);
             box.setWidth(width);
             //            box.setHeight(height);
@@ -228,11 +228,11 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
 
     }
 
-    public abstract static class Entry extends ContainerObjectSelectionList.Entry<Entry> {
+    public abstract static class Entry extends ElementListWidget.Entry<Entry> {
 
-        protected final Minecraft client;
-        protected @Nullable List<? extends GuiEventListener> children;
-        protected @Nullable List<? extends NarratableEntry> narratables;
+        protected final MinecraftClient client;
+        protected @Nullable List<? extends Element> children;
+        protected @Nullable List<? extends Selectable> narratables;
 
         protected ConfigListWidget list;
         protected int index;
@@ -241,7 +241,7 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
         public int categoryDepth;
 
         public Entry() {
-            this.client = Minecraft.getInstance();
+            this.client = MinecraftClient.getInstance();
         }
 
         public void tick() {
@@ -262,10 +262,10 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
         public void clear(ConfigListWidget list) {
         }
 
-        protected void gatherChildren(ImmutableList.Builder<GuiEventListener> children) {
+        protected void gatherChildren(ImmutableList.Builder<Element> children) {
         }
 
-        protected void gatherNarratables(ImmutableList.Builder<NarratableEntry> narratables) {
+        protected void gatherNarratables(ImmutableList.Builder<Selectable> narratables) {
         }
 
         protected abstract void buildSearchKey(StringBuilder sb);
@@ -284,9 +284,9 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
         }
 
         @Override
-        public @NotNull List<? extends GuiEventListener> children() {
+        public @NotNull List<? extends Element> children() {
             if (children == null) {
-                ImmutableList.Builder<GuiEventListener> builder = ImmutableList.builder();
+                ImmutableList.Builder<Element> builder = ImmutableList.builder();
                 gatherChildren(builder);
                 children = builder.build();
             }
@@ -295,9 +295,9 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
         }
 
         @Override
-        public @NotNull List<? extends NarratableEntry> narratables() {
+        public @NotNull List<? extends Selectable> selectableChildren() {
             if (narratables == null) {
-                ImmutableList.Builder<NarratableEntry> builder = ImmutableList.builder();
+                ImmutableList.Builder<Selectable> builder = ImmutableList.builder();
                 gatherNarratables(builder);
                 narratables = builder.build();
             }
@@ -306,7 +306,7 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
         }
 
         @Override
-        public void renderContent(GuiGraphics ctx, int mouseX, int mouseY, boolean hovered, float deltaTime) {
+        public void render(DrawContext ctx, int mouseX, int mouseY, boolean hovered, float deltaTime) {
             var rowLeft = list.getRowLeft();
             var rowTop = getY();
             var width = getWidth();
@@ -334,7 +334,7 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
             drawEntry(ctx, index, rowTop, rowLeft, width, height, mouseX, mouseY, hovered, deltaTime);
         }
 
-        protected abstract void drawEntry(GuiGraphics ctx, int index, int rowTop, int rowLeft, int width, int height, int mouseX, int mouseY, boolean hovered, float deltaTime);
+        protected abstract void drawEntry(DrawContext ctx, int index, int rowTop, int rowLeft, int width, int height, int mouseX, int mouseY, boolean hovered, float deltaTime);
 
     }
 

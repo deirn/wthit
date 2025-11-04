@@ -4,8 +4,8 @@ import io.netty.buffer.ByteBuf;
 import mcp.mobius.waila.api.util.WCodecs;
 import mcp.mobius.waila.api.util.WColors;
 import mcp.mobius.waila.api.util.WNumbers;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.ARGB;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.util.math.ColorHelper;
 import org.jetbrains.annotations.Nullable;
 
 @Deprecated
@@ -18,22 +18,22 @@ public final class WailaHelper {
 
     @Deprecated
     public static int getAlpha(int argb) {
-        return ARGB.alpha(argb);
+        return ColorHelper.getAlpha(argb);
     }
 
     @Deprecated
     public static int getRed(int rgb) {
-        return ARGB.red(rgb);
+        return ColorHelper.getRed(rgb);
     }
 
     @Deprecated
     public static int getGreen(int rgb) {
-        return ARGB.green(rgb);
+        return ColorHelper.getGreen(rgb);
     }
 
     @Deprecated
     public static int getBlue(int rgb) {
-        return ARGB.blue(rgb);
+        return ColorHelper.getBlue(rgb);
     }
 
     @Deprecated
@@ -42,7 +42,7 @@ public final class WailaHelper {
     }
 
     @Deprecated
-    public static <B extends ByteBuf, V> StreamCodec<B, @Nullable V> nullable(final StreamCodec<B, V> codec) {
+    public static <B extends ByteBuf, V> PacketCodec<B, @Nullable V> nullable(final PacketCodec<B, V> codec) {
         return WCodecs.nullable(codec);
     }
 

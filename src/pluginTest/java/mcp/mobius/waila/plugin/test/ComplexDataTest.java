@@ -9,24 +9,24 @@ import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.IServerAccessor;
 import mcp.mobius.waila.api.ITooltip;
 import mcp.mobius.waila.api.component.PairComponent;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.text.Text;
+import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.util.Identifier;
+import net.minecraft.block.entity.ChestBlockEntity;
 
 public enum ComplexDataTest implements IBlockComponentProvider, IDataProvider<ChestBlockEntity> {
 
     INSTANCE;
 
-    public static final ResourceLocation ENABLED = ResourceLocation.parse("test:data.complex");
-    public static final ResourceLocation BLOCK = ResourceLocation.parse("test:data.complex.block");
-    public static final ResourceLocation MULTIPLE_ADDITION = ResourceLocation.parse("test:data.complex.multiple_addition");
+    public static final Identifier ENABLED = Identifier.of("test:data.complex");
+    public static final Identifier BLOCK = Identifier.of("test:data.complex.block");
+    public static final Identifier MULTIPLE_ADDITION = Identifier.of("test:data.complex.multiple_addition");
 
     public static final IData.Type<Data> DATA = IData.createType(ENABLED);
-    public static final StreamCodec<RegistryFriendlyByteBuf, Data> DATA_CODEC = StreamCodec.composite(
-        ByteBufCodecs.STRING_UTF8, Data::value,
+    public static final PacketCodec<RegistryByteBuf, Data> DATA_CODEC = PacketCodec.tuple(
+        PacketCodecs.STRING, Data::value,
         Data::new);
 
     public record Data(String value) implements IData {
@@ -41,7 +41,7 @@ public enum ComplexDataTest implements IBlockComponentProvider, IDataProvider<Ch
     @Override
     public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
         var data = accessor.getData().get(DATA);
-        if (data != null) tooltip.addLine(new PairComponent(Component.literal("data"), Component.literal(data.value)));
+        if (data != null) tooltip.addLine(new PairComponent(Text.literal("data"), Text.literal(data.value)));
     }
 
     @Override

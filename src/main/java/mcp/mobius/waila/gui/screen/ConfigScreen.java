@@ -2,18 +2,18 @@ package mcp.mobius.waila.gui.screen;
 
 import java.util.List;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.util.InputUtil;
 import mcp.mobius.waila.buildconst.Tl;
 import mcp.mobius.waila.gui.widget.ConfigListWidget;
 import mcp.mobius.waila.gui.widget.value.ConfigValue;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.components.toasts.SystemToast;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
+import net.minecraft.util.Formatting;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.Element;
+import net.minecraft.client.toast.SystemToast;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.input.KeyInput;
+import net.minecraft.screen.ScreenTexts;
+import net.minecraft.text.Text;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,12 +30,12 @@ public abstract class ConfigScreen extends YesIAmSureTheClientInstanceIsPresentB
     private int escPressed = 0;
 
     @SuppressWarnings("unchecked")
-    private final List<GuiEventListener> children = (List<GuiEventListener>) children();
+    private final List<Element> children = (List<Element>) children();
     protected ConfigListWidget options;
 
     protected boolean cancelled;
 
-    public ConfigScreen(Screen parent, Component title, @Nullable Runnable saver, @Nullable Runnable canceller) {
+    public ConfigScreen(Screen parent, Text title, @Nullable Runnable saver, @Nullable Runnable canceller) {
         super(title);
 
         this.parent = parent;
@@ -43,7 +43,7 @@ public abstract class ConfigScreen extends YesIAmSureTheClientInstanceIsPresentB
         this.canceller = canceller;
     }
 
-    public ConfigScreen(Screen parent, Component title) {
+    public ConfigScreen(Screen parent, Text title) {
         this(parent, title, null, null);
     }
 
@@ -56,36 +56,36 @@ public abstract class ConfigScreen extends YesIAmSureTheClientInstanceIsPresentB
         }
 
         options.init();
-        addWidget(options);
+        addSelectableChild(options);
 
         if (saver != null && canceller != null) {
-            addRenderableWidget(createButton(width / 2 - 102, height - 25, 100, 20, CommonComponents.GUI_DONE, w -> {
+            addDrawableChild(createButton(width / 2 - 102, height - 25, 100, 20, ScreenTexts.DONE, w -> {
                 if (options.save(false)) {
                     saver.run();
-                    onClose();
+                    close();
                 }
             }));
-            addRenderableWidget(createButton(width / 2 + 2, height - 25, 100, 20, CommonComponents.GUI_CANCEL, w -> {
+            addDrawableChild(createButton(width / 2 + 2, height - 25, 100, 20, ScreenTexts.CANCEL, w -> {
                 cancelled = true;
                 canceller.run();
-                onClose();
+                close();
             }));
         } else {
-            addRenderableWidget(createButton(width / 2 - 50, height - 25, 100, 20, CommonComponents.GUI_DONE, w -> {
+            addDrawableChild(createButton(width / 2 - 50, height - 25, 100, 20, ScreenTexts.DONE, w -> {
                 if (options.save(false)) {
-                    onClose();
+                    close();
                 }
             }));
         }
     }
 
     @Override
-    public void setInitialFocus(GuiEventListener widget) {
+    public void setInitialFocus(Element widget) {
         super.setInitialFocus(widget);
     }
 
-    protected void renderForeground(GuiGraphics ctx, int rowLeft, int rowWidth, int mouseX, int mouseY, float partialTicks) {
-        ctx.drawString(font, title, rowLeft, 12, 0xFFFFFFFF);
+    protected void renderForeground(DrawContext ctx, int rowLeft, int rowWidth, int mouseX, int mouseY, float partialTicks) {
+        ctx.drawTextWithShadow(textRenderer, title, rowLeft, 12, 0xFFFFFFFF);
     }
 
     @Override
@@ -94,7 +94,7 @@ public abstract class ConfigScreen extends YesIAmSureTheClientInstanceIsPresentB
     }
 
     @Override
-    public void render(@NotNull GuiGraphics ctx, int mouseX, int mouseY, float partialTicks) {
+    public void render(@NotNull DrawContext ctx, int mouseX, int mouseY, float partialTicks) {
         super.render(ctx, mouseX, mouseY, partialTicks);
 
         options.render(ctx, mouseX, mouseY, partialTicks);
@@ -102,7 +102,7 @@ public abstract class ConfigScreen extends YesIAmSureTheClientInstanceIsPresentB
 
         if (mouseY < 32 || mouseY > height - 32) return;
 
-        options.getChildAt(mouseX, mouseY).ifPresent(element -> {
+        options.hoveredElement(mouseX, mouseY).ifPresent(element -> {
             if (element instanceof ConfigValue<?, ?> value) {
                 value.renderTooltip(ctx, mouseX, mouseY);
             }
@@ -120,12 +120,12 @@ public abstract class ConfigScreen extends YesIAmSureTheClientInstanceIsPresentB
             lastEscPressTime = now;
             escPressed++;
             if (escPressed > 5) {
-                minecraft.getToastManager().addToast(new SystemToast(
-                    SystemToast.SystemToastId.PACK_COPY_FAILURE,
-                    Component.translatable(Tl.Gui.EscWarning.UMM),
-                    Component.translatable(Tl.Gui.EscWarning.LMAO,
-                        CommonComponents.GUI_DONE.copy().withStyle(ChatFormatting.GOLD),
-                        CommonComponents.GUI_CANCEL.copy().withStyle(ChatFormatting.DARK_PURPLE))
+                minecraft.getToastManager().add(new SystemToast(
+                    SystemToast.Type.PACK_COPY_FAILURE,
+                    Text.translatable(Tl.Gui.EscWarning.UMM),
+                    Text.translatable(Tl.Gui.EscWarning.LMAO,
+                        ScreenTexts.DONE.copy().formatted(Formatting.GOLD),
+                        ScreenTexts.CANCEL.copy().formatted(Formatting.DARK_PURPLE))
                 ));
                 showEscWarning = false;
                 escPressed = 0;
@@ -136,8 +136,8 @@ public abstract class ConfigScreen extends YesIAmSureTheClientInstanceIsPresentB
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
-        if (options.enableSearchBox && event.hasControlDown() && event.key() == InputConstants.KEY_F) {
+    public boolean keyPressed(KeyInput event) {
+        if (options.enableSearchBox && event.hasCtrl() && event.key() == InputUtil.GLFW_KEY_F) {
             options.search();
         }
 
@@ -145,8 +145,8 @@ public abstract class ConfigScreen extends YesIAmSureTheClientInstanceIsPresentB
     }
 
     @Override
-    public boolean keyReleased(KeyEvent event) {
-        if (event.key() == InputConstants.KEY_ESCAPE) {
+    public boolean keyReleased(KeyInput event) {
+        if (event.key() == InputUtil.GLFW_KEY_ESCAPE) {
             showEscWarning = true;
         }
 
@@ -154,11 +154,11 @@ public abstract class ConfigScreen extends YesIAmSureTheClientInstanceIsPresentB
     }
 
     @Override
-    public void onClose() {
+    public void close() {
         minecraft.setScreen(parent);
     }
 
-    public void addListener(GuiEventListener listener) {
+    public void addListener(Element listener) {
         children.add(listener);
     }
 

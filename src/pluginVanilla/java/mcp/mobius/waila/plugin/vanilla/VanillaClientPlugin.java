@@ -34,43 +34,43 @@ import mcp.mobius.waila.plugin.vanilla.provider.RedstoneProvider;
 import mcp.mobius.waila.plugin.vanilla.provider.SpawnerProvider;
 import mcp.mobius.waila.plugin.vanilla.provider.TrappedChestProvider;
 import mcp.mobius.waila.plugin.vanilla.provider.VehicleProvider;
-import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.OminousItemSpawner;
-import net.minecraft.world.entity.OwnableEntity;
-import net.minecraft.world.entity.animal.Bee;
-import net.minecraft.world.entity.animal.Panda;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
-import net.minecraft.world.entity.decoration.ItemFrame;
-import net.minecraft.world.entity.item.FallingBlockEntity;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.level.block.BeehiveBlock;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChiseledBookShelfBlock;
-import net.minecraft.world.level.block.CocoaBlock;
-import net.minecraft.world.level.block.ComparatorBlock;
-import net.minecraft.world.level.block.ComposterBlock;
-import net.minecraft.world.level.block.CropBlock;
-import net.minecraft.world.level.block.InfestedBlock;
-import net.minecraft.world.level.block.LeverBlock;
-import net.minecraft.world.level.block.NetherWartBlock;
-import net.minecraft.world.level.block.NoteBlock;
-import net.minecraft.world.level.block.PowderSnowBlock;
-import net.minecraft.world.level.block.RedStoneWireBlock;
-import net.minecraft.world.level.block.RepeaterBlock;
-import net.minecraft.world.level.block.SaplingBlock;
-import net.minecraft.world.level.block.StemBlock;
-import net.minecraft.world.level.block.SweetBerryBushBlock;
-import net.minecraft.world.level.block.TrappedChestBlock;
-import net.minecraft.world.level.block.entity.BannerBlockEntity;
-import net.minecraft.world.level.block.entity.BeaconBlockEntity;
-import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
-import net.minecraft.world.level.block.entity.SkullBlockEntity;
-import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
-import net.minecraft.world.level.material.Fluids;
+import net.minecraft.entity.passive.PassiveEntity;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.OminousItemSpawnerEntity;
+import net.minecraft.entity.Tameable;
+import net.minecraft.entity.passive.BeeEntity;
+import net.minecraft.entity.passive.PandaEntity;
+import net.minecraft.entity.passive.AbstractHorseEntity;
+import net.minecraft.entity.decoration.ItemFrameEntity;
+import net.minecraft.entity.FallingBlockEntity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.block.BeehiveBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.ChiseledBookshelfBlock;
+import net.minecraft.block.CocoaBlock;
+import net.minecraft.block.ComparatorBlock;
+import net.minecraft.block.ComposterBlock;
+import net.minecraft.block.CropBlock;
+import net.minecraft.block.InfestedBlock;
+import net.minecraft.block.LeverBlock;
+import net.minecraft.block.NetherWartBlock;
+import net.minecraft.block.NoteBlock;
+import net.minecraft.block.PowderSnowBlock;
+import net.minecraft.block.RedstoneWireBlock;
+import net.minecraft.block.RepeaterBlock;
+import net.minecraft.block.SaplingBlock;
+import net.minecraft.block.StemBlock;
+import net.minecraft.block.SweetBerryBushBlock;
+import net.minecraft.block.TrappedChestBlock;
+import net.minecraft.block.entity.BannerBlockEntity;
+import net.minecraft.block.entity.BeaconBlockEntity;
+import net.minecraft.block.entity.JukeboxBlockEntity;
+import net.minecraft.block.entity.SkullBlockEntity;
+import net.minecraft.block.entity.MobSpawnerBlockEntity;
+import net.minecraft.fluid.Fluids;
 
 public class VanillaClientPlugin implements IWailaClientPlugin {
 
@@ -89,14 +89,14 @@ public class VanillaClientPlugin implements IWailaClientPlugin {
         registrar.head(EntityAttributesProvider.INSTANCE, Entity.class, 950);
         registrar.body(EntityAttributesProvider.INSTANCE, Entity.class, 950);
 
-        registrar.body(PetOwnerProvider.INSTANCE, OwnableEntity.class);
+        registrar.body(PetOwnerProvider.INSTANCE, Tameable.class);
 
-        registrar.body(HorseProvider.INSTANCE, AbstractHorse.class);
+        registrar.body(HorseProvider.INSTANCE, AbstractHorseEntity.class);
 
-        registrar.body(PandaProvider.INSTANCE, Panda.class);
+        registrar.body(PandaProvider.INSTANCE, PandaEntity.class);
 
         registrar.body(BeehiveProvider.INSTANCE, BeehiveBlock.class);
-        registrar.body(BeeProvider.INSTANCE, Bee.class);
+        registrar.body(BeeProvider.INSTANCE, BeeEntity.class);
 
         registrar.body(BeaconProvider.INSTANCE, BeaconBlockEntity.class);
 
@@ -104,7 +104,7 @@ public class VanillaClientPlugin implements IWailaClientPlugin {
 
         registrar.body(JukeboxProvider.INSTANCE, JukeboxBlockEntity.class);
 
-        registrar.body(MobTimerProvider.INSTANCE, AgeableMob.class);
+        registrar.body(MobTimerProvider.INSTANCE, PassiveEntity.class);
 
         registrar.override(InvisibleEntityProvider.INSTANCE, LivingEntity.class);
         registrar.override(InfestedBlockProvider.INSTANCE, InfestedBlock.class);
@@ -114,7 +114,7 @@ public class VanillaClientPlugin implements IWailaClientPlugin {
 
         registrar.eventListener(BreakProgressProvider.INSTANCE);
 
-        registrar.head(SpawnerProvider.INSTANCE, SpawnerBlockEntity.class, 950);
+        registrar.head(SpawnerProvider.INSTANCE, MobSpawnerBlockEntity.class, 950);
 
         registrar.body(PlantProvider.INSTANCE, CropBlock.class);
         registrar.body(PlantProvider.INSTANCE, StemBlock.class);
@@ -128,7 +128,7 @@ public class VanillaClientPlugin implements IWailaClientPlugin {
         registrar.body(RedstoneProvider.INSTANCE, LeverBlock.class);
         registrar.body(RedstoneProvider.INSTANCE, RepeaterBlock.class);
         registrar.body(RedstoneProvider.INSTANCE, ComparatorBlock.class);
-        registrar.body(RedstoneProvider.INSTANCE, RedStoneWireBlock.class);
+        registrar.body(RedstoneProvider.INSTANCE, RedstoneWireBlock.class);
 
         registrar.icon(PlayerHeadProvider.INSTANCE, SkullBlockEntity.class);
         registrar.body(PlayerHeadProvider.INSTANCE, SkullBlockEntity.class);
@@ -140,23 +140,23 @@ public class VanillaClientPlugin implements IWailaClientPlugin {
         registrar.icon(FallingBlockProvider.INSTANCE, FallingBlockEntity.class);
         registrar.head(FallingBlockProvider.INSTANCE, FallingBlockEntity.class);
 
-        registrar.head(BoatProvider.INSTANCE, Boat.class, 950);
-        registrar.tail(BoatProvider.INSTANCE, Boat.class, 950);
+        registrar.head(BoatProvider.INSTANCE, BoatEntity.class, 950);
+        registrar.tail(BoatProvider.INSTANCE, BoatEntity.class, 950);
 
-        registrar.icon(ItemHolderProvider.ITEM_FRAME, ItemFrame.class);
-        registrar.head(ItemHolderProvider.ITEM_FRAME, ItemFrame.class);
-        registrar.body(ItemHolderProvider.ITEM_FRAME, ItemFrame.class);
-        registrar.tail(ItemHolderProvider.ITEM_FRAME, ItemFrame.class);
+        registrar.icon(ItemHolderProvider.ITEM_FRAME, ItemFrameEntity.class);
+        registrar.head(ItemHolderProvider.ITEM_FRAME, ItemFrameEntity.class);
+        registrar.body(ItemHolderProvider.ITEM_FRAME, ItemFrameEntity.class);
+        registrar.tail(ItemHolderProvider.ITEM_FRAME, ItemFrameEntity.class);
 
-        registrar.icon(ItemHolderProvider.OMINOUS_ITEM_SPAWNER, OminousItemSpawner.class);
-        registrar.head(ItemHolderProvider.OMINOUS_ITEM_SPAWNER, OminousItemSpawner.class);
-        registrar.body(ItemHolderProvider.OMINOUS_ITEM_SPAWNER, OminousItemSpawner.class);
-        registrar.tail(ItemHolderProvider.OMINOUS_ITEM_SPAWNER, OminousItemSpawner.class);
+        registrar.icon(ItemHolderProvider.OMINOUS_ITEM_SPAWNER, OminousItemSpawnerEntity.class);
+        registrar.head(ItemHolderProvider.OMINOUS_ITEM_SPAWNER, OminousItemSpawnerEntity.class);
+        registrar.body(ItemHolderProvider.OMINOUS_ITEM_SPAWNER, OminousItemSpawnerEntity.class);
+        registrar.tail(ItemHolderProvider.OMINOUS_ITEM_SPAWNER, OminousItemSpawnerEntity.class);
 
-        registrar.icon(ChiseledBookShelfProvider.INSTANCE, ChiseledBookShelfBlock.class);
-        registrar.head(ChiseledBookShelfProvider.INSTANCE, ChiseledBookShelfBlock.class);
-        registrar.body(ChiseledBookShelfProvider.INSTANCE, ChiseledBookShelfBlock.class);
-        registrar.tail(ChiseledBookShelfProvider.INSTANCE, ChiseledBookShelfBlock.class);
+        registrar.icon(ChiseledBookShelfProvider.INSTANCE, ChiseledBookshelfBlock.class);
+        registrar.head(ChiseledBookShelfProvider.INSTANCE, ChiseledBookshelfBlock.class);
+        registrar.body(ChiseledBookShelfProvider.INSTANCE, ChiseledBookshelfBlock.class);
+        registrar.tail(ChiseledBookShelfProvider.INSTANCE, ChiseledBookshelfBlock.class);
 
         FluidData.describeFluid(Fluids.WATER, WaterDescriptor.INSTANCE);
         FluidData.describeFluid(Fluids.LAVA, LavaDescriptor.INSTANCE);

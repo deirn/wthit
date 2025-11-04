@@ -6,9 +6,9 @@ import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.ITooltip;
 import mcp.mobius.waila.api.IWailaConfig;
 import mcp.mobius.waila.api.WailaConstants;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.block.entity.BannerBlockEntity;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.text.Text;
+import net.minecraft.block.entity.BannerBlockEntity;
 
 public enum BannerProvider implements IBlockComponentProvider {
 
@@ -21,11 +21,11 @@ public enum BannerProvider implements IBlockComponentProvider {
         BannerBlockEntity be = accessor.getBlockEntity();
         if (be == null) return;
 
-        var name = be.components().get(DataComponents.ITEM_NAME);
+        var name = be.getComponents().get(DataComponentTypes.ITEM_NAME);
         if (name == null) return;
 
         if (data.contains("customName")) {
-            name = Component.literal(data.getString("customName") + " (").append(name).append(")");
+            name = Text.literal(data.getString("customName") + " (").append(name).append(")");
         }
 
         tooltip.setLine(WailaConstants.OBJECT_NAME_TAG, IWailaConfig.get().getFormatter().blockName(name));

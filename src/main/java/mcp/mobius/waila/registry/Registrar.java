@@ -38,17 +38,17 @@ import mcp.mobius.waila.gui.hud.theme.ThemeType;
 import mcp.mobius.waila.util.CachedSupplier;
 import mcp.mobius.waila.util.Log;
 import mcp.mobius.waila.util.TypeUtil;
-import net.minecraft.Util;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.util.Util;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.Registries;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.util.Identifier;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.block.Block;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityType;
 import org.jetbrains.annotations.Nullable;
 
 @SuppressWarnings("deprecation")
@@ -86,11 +86,11 @@ public class Registrar implements ICommonRegistrar, IClientRegistrar, IRegistrar
     public final BlacklistConfig blacklist = new BlacklistConfig();
     public final InstanceRegistry<Consumer<BlacklistConfig>> blacklistModifiers = Util.make(new InstanceRegistry<>(), InstanceRegistry::reversed);
 
-    public final Map<ResourceLocation, IntFormat> intConfigFormats = new HashMap<>();
+    public final Map<Identifier, IntFormat> intConfigFormats = new HashMap<>();
 
-    public final BiMap<ResourceLocation, ThemeType<?>> themeTypes = HashBiMap.create();
+    public final BiMap<Identifier, ThemeType<?>> themeTypes = HashBiMap.create();
 
-    public final Map<ResourceLocation, StreamCodec<RegistryFriendlyByteBuf, IData>> dataCodecs = new HashMap<>();
+    public final Map<Identifier, PacketCodec<RegistryByteBuf, IData>> dataCodecs = new HashMap<>();
 
     private @Nullable IPluginInfo plugin;
     private boolean locked = false;
@@ -107,7 +107,7 @@ public class Registrar implements ICommonRegistrar, IClientRegistrar, IRegistrar
         this.plugin = plugin;
     }
 
-    private <T> void addConfig(ResourceLocation key, T defaultValue, T clientOnlyValue, boolean serverRequired, boolean merged, ConfigEntry.Type<T> type) {
+    private <T> void addConfig(Identifier key, T defaultValue, T clientOnlyValue, boolean serverRequired, boolean merged, ConfigEntry.Type<T> type) {
         assertLock();
         PluginConfig.addConfig(type.create(plugin, key, defaultValue, clientOnlyValue, serverRequired, merged));
     }
@@ -119,75 +119,75 @@ public class Registrar implements ICommonRegistrar, IClientRegistrar, IRegistrar
 
         blacklistModifiers.add(Object.class, blacklist -> {
             for (var value : values) {
-                modifier.accept(getter.apply(blacklist), Objects.requireNonNull(registry.getKey(value)).toString());
+                modifier.accept(getter.apply(blacklist), Objects.requireNonNull(registry.getId(value)).toString());
             }
         }, priority);
     }
 
     @Override
-    public void localConfig(ResourceLocation key, boolean defaultValue) {
+    public void localConfig(Identifier key, boolean defaultValue) {
         addConfig(key, defaultValue, defaultValue, false, false, ConfigEntry.BOOLEAN);
     }
 
     @Override
-    public void localConfig(ResourceLocation key, int defaultValue, IntFormat format) {
+    public void localConfig(Identifier key, int defaultValue, IntFormat format) {
         intConfigFormats.put(key, format);
         addConfig(key, defaultValue, defaultValue, false, false, ConfigEntry.INTEGER);
     }
 
     @Override
-    public void localConfig(ResourceLocation key, double defaultValue) {
+    public void localConfig(Identifier key, double defaultValue) {
         addConfig(key, defaultValue, defaultValue, false, false, ConfigEntry.DOUBLE);
     }
 
     @Override
-    public void localConfig(ResourceLocation key, String defaultValue) {
+    public void localConfig(Identifier key, String defaultValue) {
         addConfig(key, defaultValue, defaultValue, false, false, ConfigEntry.STRING);
     }
 
     @Override
-    public <T extends Enum<T>> void localConfig(ResourceLocation key, T defaultValue) {
+    public <T extends Enum<T>> void localConfig(Identifier key, T defaultValue) {
         addConfig(key, defaultValue, defaultValue, false, false, ConfigEntry.ENUM);
     }
 
     @Override
-    public void externalConfig(ResourceLocation key, Path path) {
+    public void externalConfig(Identifier key, Path path) {
         addConfig(key, path, path, false, false, ConfigEntry.PATH);
     }
 
     @Override
-    public void featureConfig(ResourceLocation key, boolean clientOnly) {
+    public void featureConfig(Identifier key, boolean clientOnly) {
         addConfig(key, true, clientOnly, !clientOnly, true, ConfigEntry.BOOLEAN);
     }
 
     @Override
-    public void syncedConfig(ResourceLocation key, boolean defaultValue, boolean clientOnlyValue) {
+    public void syncedConfig(Identifier key, boolean defaultValue, boolean clientOnlyValue) {
         addConfig(key, defaultValue, clientOnlyValue, true, false, ConfigEntry.BOOLEAN);
     }
 
     @Override
-    public void syncedConfig(ResourceLocation key, int defaultValue, int clientOnlyValue, IntFormat format) {
+    public void syncedConfig(Identifier key, int defaultValue, int clientOnlyValue, IntFormat format) {
         intConfigFormats.put(key, format);
         addConfig(key, defaultValue, clientOnlyValue, true, false, ConfigEntry.INTEGER);
     }
 
     @Override
-    public void syncedConfig(ResourceLocation key, double defaultValue, double clientOnlyValue) {
+    public void syncedConfig(Identifier key, double defaultValue, double clientOnlyValue) {
         addConfig(key, defaultValue, clientOnlyValue, true, false, ConfigEntry.DOUBLE);
     }
 
     @Override
-    public void syncedConfig(ResourceLocation key, String defaultValue, String clientOnlyValue) {
+    public void syncedConfig(Identifier key, String defaultValue, String clientOnlyValue) {
         addConfig(key, defaultValue, clientOnlyValue, true, false, ConfigEntry.STRING);
     }
 
     @Override
-    public <T extends Enum<T>> void syncedConfig(ResourceLocation key, T defaultValue, T clientOnlyValue) {
+    public <T extends Enum<T>> void syncedConfig(Identifier key, T defaultValue, T clientOnlyValue) {
         addConfig(key, defaultValue, clientOnlyValue, true, false, ConfigEntry.ENUM);
     }
 
     @Override
-    public void configAlias(ResourceLocation actual, ResourceLocation... aliases) {
+    public void configAlias(Identifier actual, Identifier... aliases) {
         assertLock();
 
         for (var alias : aliases) {
@@ -204,22 +204,22 @@ public class Registrar implements ICommonRegistrar, IClientRegistrar, IRegistrar
 
     @Override
     public void blacklist(int priority, Block... blocks) {
-        modifyBlacklist(priority, it -> it.blocks, Set::add, BuiltInRegistries.BLOCK, blocks);
+        modifyBlacklist(priority, it -> it.blocks, Set::add, Registries.BLOCK, blocks);
     }
 
     @Override
     public void blacklist(int priority, BlockEntityType<?>... blockEntityTypes) {
-        modifyBlacklist(priority, it -> it.blockEntityTypes, Set::add, BuiltInRegistries.BLOCK_ENTITY_TYPE, blockEntityTypes);
+        modifyBlacklist(priority, it -> it.blockEntityTypes, Set::add, Registries.BLOCK_ENTITY_TYPE, blockEntityTypes);
     }
 
     @Override
     public void removeBlacklist(int priority, Block... blocks) {
-        modifyBlacklist(priority, it -> it.blocks, Set::remove, BuiltInRegistries.BLOCK, blocks);
+        modifyBlacklist(priority, it -> it.blocks, Set::remove, Registries.BLOCK, blocks);
     }
 
     @Override
     public void removeBlacklist(int priority, BlockEntityType<?>... blockEntityTypes) {
-        modifyBlacklist(priority, it -> it.blockEntityTypes, Set::remove, BuiltInRegistries.BLOCK_ENTITY_TYPE, blockEntityTypes);
+        modifyBlacklist(priority, it -> it.blockEntityTypes, Set::remove, Registries.BLOCK_ENTITY_TYPE, blockEntityTypes);
     }
 
     @Override
@@ -300,12 +300,12 @@ public class Registrar implements ICommonRegistrar, IClientRegistrar, IRegistrar
 
     @Override
     public void blacklist(int priority, EntityType<?>... entityTypes) {
-        modifyBlacklist(priority, it -> it.entityTypes, Set::add, BuiltInRegistries.ENTITY_TYPE, entityTypes);
+        modifyBlacklist(priority, it -> it.entityTypes, Set::add, Registries.ENTITY_TYPE, entityTypes);
     }
 
     @Override
     public void removeBlacklist(int priority, EntityType<?>... entityTypes) {
-        modifyBlacklist(priority, it -> it.entityTypes, Set::remove, BuiltInRegistries.ENTITY_TYPE, entityTypes);
+        modifyBlacklist(priority, it -> it.entityTypes, Set::remove, Registries.ENTITY_TYPE, entityTypes);
     }
 
     @Override
@@ -388,14 +388,14 @@ public class Registrar implements ICommonRegistrar, IClientRegistrar, IRegistrar
 
     @Override
     @SuppressWarnings("unchecked")
-    public <D extends IData> void dataType(IData.Type<D> type, StreamCodec<? super RegistryFriendlyByteBuf, ? extends D> codec) {
+    public <D extends IData> void dataType(IData.Type<D> type, PacketCodec<? super RegistryByteBuf, ? extends D> codec) {
         assertLock();
         Preconditions.checkArgument(!dataCodecs.containsKey(type.id()), "Data type with id %s already present", type.id());
-        dataCodecs.put(type.id(), (StreamCodec<RegistryFriendlyByteBuf, IData>) codec);
+        dataCodecs.put(type.id(), (PacketCodec<RegistryByteBuf, IData>) codec);
     }
 
     @Override
-    public <T extends ITheme> void themeType(ResourceLocation id, IThemeType<T> type) {
+    public <T extends ITheme> void themeType(Identifier id, IThemeType<T> type) {
         if (Waila.CLIENT_SIDE) {
             assertLock();
             ThemeType<T> casted = TypeUtil.uncheckedCast(type);
@@ -413,7 +413,7 @@ public class Registrar implements ICommonRegistrar, IClientRegistrar, IRegistrar
     }
 
     @Override
-    public void toolType(ResourceLocation id, IToolType toolType) {
+    public void toolType(Identifier id, IToolType toolType) {
         IHarvestService.INSTANCE.addToolType(id, toolType);
     }
 

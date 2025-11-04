@@ -4,54 +4,54 @@ import mcp.mobius.waila.api.IBlockAccessor;
 import mcp.mobius.waila.api.ICommonAccessor;
 import mcp.mobius.waila.api.IDataReader;
 import mcp.mobius.waila.api.IEntityAccessor;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.registry.Registries;
+import net.minecraft.util.Identifier;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.world.World;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.BlockState;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 
 public enum ClientAccessor implements ICommonAccessor, IBlockAccessor, IEntityAccessor {
 
     INSTANCE;
 
-    private Level world;
-    private Player player;
+    private World world;
+    private PlayerEntity player;
     private HitResult hitResult;
-    private Vec3 renderingVec = null;
+    private Vec3d renderingVec = null;
     private Block block = Blocks.AIR;
-    private BlockState state = Blocks.AIR.defaultBlockState();
-    private BlockPos pos = BlockPos.ZERO;
-    private ResourceLocation blockRegistryName = BuiltInRegistries.ITEM.getDefaultKey();
+    private BlockState state = Blocks.AIR.getDefaultState();
+    private BlockPos pos = BlockPos.ORIGIN;
+    private Identifier blockRegistryName = Registries.ITEM.getDefaultId();
     private @Nullable BlockEntity blockEntity;
     private @Nullable Entity entity;
     private long timeLastUpdate = System.currentTimeMillis();
     private ItemStack stack = ItemStack.EMPTY;
     private int updateId;
     private boolean dataAccess = true;
-    private Vec3 rayCastOrigin;
-    private Vec3 rayCastDirection;
+    private Vec3d rayCastOrigin;
+    private Vec3d rayCastDirection;
     private double rayCastMaxDistance;
     private float frameTime;
 
     @Override
-    public Level getWorld() {
+    public World getWorld() {
         return this.world;
     }
 
     @Override
-    public Player getPlayer() {
+    public PlayerEntity getPlayer() {
         return this.player;
     }
 
@@ -97,7 +97,7 @@ public enum ClientAccessor implements ICommonAccessor, IBlockAccessor, IEntityAc
     }
 
     @Override
-    public Vec3 getRenderingPosition() {
+    public Vec3d getRenderingPosition() {
         return this.renderingVec;
     }
 
@@ -118,7 +118,7 @@ public enum ClientAccessor implements ICommonAccessor, IBlockAccessor, IEntityAc
 
     @Override
     public @Nullable Direction getSide() {
-        return hitResult == null ? null : hitResult.getType() == HitResult.Type.ENTITY ? null : ((BlockHitResult) hitResult).getDirection();
+        return hitResult == null ? null : hitResult.getType() == HitResult.Type.ENTITY ? null : ((BlockHitResult) hitResult).getSide();
     }
 
     @Override
@@ -127,7 +127,7 @@ public enum ClientAccessor implements ICommonAccessor, IBlockAccessor, IEntityAc
     }
 
     @Override
-    public ResourceLocation getBlockId() {
+    public Identifier getBlockId() {
         return blockRegistryName;
     }
 
@@ -137,12 +137,12 @@ public enum ClientAccessor implements ICommonAccessor, IBlockAccessor, IEntityAc
     }
 
     @Override
-    public Vec3 getRayCastOrigin() {
+    public Vec3d getRayCastOrigin() {
         return rayCastOrigin;
     }
 
     @Override
-    public Vec3 getRayCastDirection() {
+    public Vec3d getRayCastDirection() {
         return rayCastDirection;
     }
 
@@ -156,7 +156,7 @@ public enum ClientAccessor implements ICommonAccessor, IBlockAccessor, IEntityAc
         return frameTime;
     }
 
-    public void set(Level world, Player player, HitResult hit, Entity viewEntity, Vec3 rayCastOrigin, Vec3 rayCastDirection, double rayCastMaxDistance, float frameTime) {
+    public void set(World world, PlayerEntity player, HitResult hit, Entity viewEntity, Vec3d rayCastOrigin, Vec3d rayCastDirection, double rayCastMaxDistance, float frameTime) {
         this.updateId++;
         if (updateId == 0) updateId++;
 
@@ -175,24 +175,24 @@ public enum ClientAccessor implements ICommonAccessor, IBlockAccessor, IEntityAc
             setState(world.getBlockState(pos));
         } else if (this.hitResult.getType() == HitResult.Type.ENTITY) {
             this.entity = ((EntityHitResult) hit).getEntity();
-            this.pos = entity.blockPosition();
+            this.pos = entity.getBlockPos();
             this.blockEntity = null;
-            setState(Blocks.AIR.defaultBlockState());
+            setState(Blocks.AIR.getDefaultState());
         }
 
         if (viewEntity != null) {
-            var px = viewEntity.xo + (viewEntity.getX() - viewEntity.xo) * frameTime;
-            var py = viewEntity.yo + (viewEntity.getY() - viewEntity.yo) * frameTime;
-            var pz = viewEntity.zo + (viewEntity.getZ() - viewEntity.zo) * frameTime;
-            this.renderingVec = new Vec3(this.pos.getX() - px, this.pos.getY() - py, this.pos.getZ() - pz);
+            var px = viewEntity.lastX + (viewEntity.getX() - viewEntity.lastX) * frameTime;
+            var py = viewEntity.lastY + (viewEntity.getY() - viewEntity.lastY) * frameTime;
+            var pz = viewEntity.lastZ + (viewEntity.getZ() - viewEntity.lastZ) * frameTime;
+            this.renderingVec = new Vec3d(this.pos.getX() - px, this.pos.getY() - py, this.pos.getZ() - pz);
         }
     }
 
     public void setState(BlockState state) {
         this.state = state;
         this.block = state.getBlock();
-        this.stack = state.getCloneItemStack(world, pos, true);
-        this.blockRegistryName = BuiltInRegistries.BLOCK.getKey(block);
+        this.stack = state.getPickStack(world, pos, true);
+        this.blockRegistryName = Registries.BLOCK.getId(block);
     }
 
     public void setDataAccess(boolean dataAccess) {

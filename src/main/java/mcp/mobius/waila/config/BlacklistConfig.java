@@ -17,14 +17,14 @@ import mcp.mobius.waila.api.IBlacklistConfig;
 import mcp.mobius.waila.api.IJsonConfig;
 import mcp.mobius.waila.api.IRegistryFilter;
 import mcp.mobius.waila.util.Log;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.block.Block;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityType;
 import org.jetbrains.annotations.Nullable;
 
 public class BlacklistConfig {
@@ -83,19 +83,19 @@ public class BlacklistConfig {
         private @Nullable IRegistryFilter<EntityType<?>> syncedEntityFilter = null;
 
         private View() {
-            blockFilter = IRegistryFilter.of(Registries.BLOCK).parse(blocks).build();
-            blockEntityFilter = IRegistryFilter.of(Registries.BLOCK_ENTITY_TYPE).parse(blockEntityTypes).build();
-            entityFilter = IRegistryFilter.of(Registries.ENTITY_TYPE).parse(entityTypes).build();
+            blockFilter = IRegistryFilter.of(RegistryKeys.BLOCK).parse(blocks).build();
+            blockEntityFilter = IRegistryFilter.of(RegistryKeys.BLOCK_ENTITY_TYPE).parse(blockEntityTypes).build();
+            entityFilter = IRegistryFilter.of(RegistryKeys.ENTITY_TYPE).parse(entityTypes).build();
         }
 
         public void sync(Set<String> blockRules, Set<String> blockEntityRules, Set<String> entityRules) {
-            syncedBlockFilter = sync(Registries.BLOCK, blocks, blockRules);
-            syncedBlockEntityFilter = sync(Registries.BLOCK_ENTITY_TYPE, blockEntityTypes, blockEntityRules);
-            syncedEntityFilter = sync(Registries.ENTITY_TYPE, entityTypes, entityRules);
+            syncedBlockFilter = sync(RegistryKeys.BLOCK, blocks, blockRules);
+            syncedBlockEntityFilter = sync(RegistryKeys.BLOCK_ENTITY_TYPE, blockEntityTypes, blockEntityRules);
+            syncedEntityFilter = sync(RegistryKeys.ENTITY_TYPE, entityTypes, entityRules);
         }
 
-        private static <T> IRegistryFilter<T> sync(ResourceKey<? extends Registry<T>> registryKey, Set<String> localRules, Set<String> syncedRules) {
-            LOG.debug("Syncing blacklist {}", registryKey.location());
+        private static <T> IRegistryFilter<T> sync(RegistryKey<? extends Registry<T>> registryKey, Set<String> localRules, Set<String> syncedRules) {
+            LOG.debug("Syncing blacklist {}", registryKey.getValue());
 
             return IRegistryFilter.of(registryKey)
                 .parse(syncedRules.stream()

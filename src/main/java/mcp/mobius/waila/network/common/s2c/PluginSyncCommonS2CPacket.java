@@ -9,17 +9,17 @@ import mcp.mobius.waila.Waila;
 import mcp.mobius.waila.network.Packet;
 import mcp.mobius.waila.plugin.PluginInfo;
 import mcp.mobius.waila.plugin.PluginLoader;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.util.Identifier;
 
 public class PluginSyncCommonS2CPacket implements Packet {
 
-    public static final CustomPacketPayload.Type<Payload> TYPE = new CustomPacketPayload.Type<>(Waila.id("plugin"));
-    public static final StreamCodec<FriendlyByteBuf, Payload> CODEC = StreamCodec.composite(
-        ByteBufCodecs.collection(ArrayList::new, ResourceLocation.STREAM_CODEC), Payload::plugins,
+    public static final CustomPayload.Id<Payload> TYPE = new CustomPayload.Id<>(Waila.id("plugin"));
+    public static final PacketCodec<PacketByteBuf, Payload> CODEC = PacketCodec.tuple(
+        PacketCodecs.collection(ArrayList::new, Identifier.PACKET_CODEC), Payload::plugins,
         Payload::new);
 
     @Override
@@ -45,8 +45,8 @@ public class PluginSyncCommonS2CPacket implements Packet {
     }
 
     public record Payload(
-        List<ResourceLocation> plugins
-    ) implements CustomPacketPayload {
+        List<Identifier> plugins
+    ) implements CustomPayload {
 
         public Payload() {
             this(PluginInfo.getAll().stream()
@@ -56,7 +56,7 @@ public class PluginSyncCommonS2CPacket implements Packet {
         }
 
         @Override
-        public Type<? extends CustomPacketPayload> type() {
+        public Id<? extends CustomPayload> getId() {
             return TYPE;
         }
 

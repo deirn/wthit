@@ -13,29 +13,29 @@ import mcp.mobius.waila.api.WailaConstants;
 import mcp.mobius.waila.api.component.ItemComponent;
 import mcp.mobius.waila.plugin.vanilla.config.EnchantmentDisplayMode;
 import mcp.mobius.waila.plugin.vanilla.config.Options;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.EnchantmentTags;
-import net.minecraft.util.StringUtil;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentInstance;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.registry.Registries;
+import net.minecraft.screen.ScreenTexts;
+import net.minecraft.text.Text;
+import net.minecraft.text.MutableText;
+import net.minecraft.util.Identifier;
+import net.minecraft.registry.tag.EnchantmentTags;
+import net.minecraft.util.StringHelper;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentLevelEntry;
+import net.minecraft.component.type.ItemEnchantmentsComponent;
 import org.jetbrains.annotations.Nullable;
 
 public enum ItemEntityProvider implements IEntityComponentProvider {
 
     INSTANCE;
 
-    private static final ResourceLocation AUTHOR = Options.BOOK_WRITTEN.withSuffix(".author");
-    private static final ResourceLocation GENERATION = Options.BOOK_WRITTEN.withSuffix(".generation");
+    private static final Identifier AUTHOR = Options.BOOK_WRITTEN.withSuffixedPath(".author");
+    private static final Identifier GENERATION = Options.BOOK_WRITTEN.withSuffixedPath(".generation");
 
     private static long lastEnchantmentTime = 0;
     private static int enchantmentIndex = 0;
@@ -49,54 +49,54 @@ public enum ItemEntityProvider implements IEntityComponentProvider {
 
     @Override
     public ITooltipComponent getIcon(IEntityAccessor accessor, IPluginConfig config) {
-        return new ItemComponent(accessor.<ItemEntity>getEntity().getItem());
+        return new ItemComponent(accessor.<ItemEntity>getEntity().getStack());
     }
 
     @Override
     public void appendHead(ITooltip tooltip, IEntityAccessor accessor, IPluginConfig config) {
         var formatter = IWailaConfig.get().getFormatter();
 
-        var stack = accessor.<ItemEntity>getEntity().getItem();
-        tooltip.setLine(WailaConstants.OBJECT_NAME_TAG, formatter.entityName(stack.getHoverName()));
+        var stack = accessor.<ItemEntity>getEntity().getStack();
+        tooltip.setLine(WailaConstants.OBJECT_NAME_TAG, formatter.entityName(stack.getName()));
 
         if (config.getBoolean(WailaConstants.CONFIG_SHOW_REGISTRY)) {
-            tooltip.setLine(WailaConstants.REGISTRY_NAME_TAG, formatter.registryName(BuiltInRegistries.ITEM.getKey(stack.getItem())));
+            tooltip.setLine(WailaConstants.REGISTRY_NAME_TAG, formatter.registryName(Registries.ITEM.getId(stack.getItem())));
         }
     }
 
     @Override
     public void appendBody(ITooltip tooltip, IEntityAccessor accessor, IPluginConfig config) {
-        var stack = accessor.<ItemEntity>getEntity().getItem();
+        var stack = accessor.<ItemEntity>getEntity().getStack();
         appendBookProperties(tooltip, stack, config);
     }
 
     @Override
     public void appendTail(ITooltip tooltip, IEntityAccessor accessor, IPluginConfig config) {
         if (config.getBoolean(WailaConstants.CONFIG_SHOW_MOD_NAME)) {
-            var mod = IModInfo.get(accessor.<ItemEntity>getEntity().getItem()).getName();
+            var mod = IModInfo.get(accessor.<ItemEntity>getEntity().getStack()).getName();
             tooltip.setLine(WailaConstants.MOD_NAME_TAG, IWailaConfig.get().getFormatter().modName(mod));
         }
     }
 
     public static void appendBookProperties(ITooltip tooltip, ItemStack stack, IPluginConfig config) {
-        if (stack.is(Items.ENCHANTED_BOOK)) {
+        if (stack.isOf(Items.ENCHANTED_BOOK)) {
             EnchantmentDisplayMode mode = config.getEnum(Options.BOOK_ENCHANTMENT_DISPLAY_MODE);
             if (mode == EnchantmentDisplayMode.DISABLED) return;
 
             if (mode == EnchantmentDisplayMode.CYCLE) {
                 var enchantmentTiming = config.getInt(Options.BOOK_ENCHANTMENT_CYCLE_TIMING);
-                var enchantmentsComponent = stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
+                var enchantmentsComponent = stack.getOrDefault(DataComponentTypes.STORED_ENCHANTMENTS, ItemEnchantmentsComponent.DEFAULT);
                 var now = System.currentTimeMillis();
 
-                var enchantments = new ArrayList<EnchantmentInstance>();
-                var curses = new ArrayList<EnchantmentInstance>();
+                var enchantments = new ArrayList<EnchantmentLevelEntry>();
+                var curses = new ArrayList<EnchantmentLevelEntry>();
 
-                for (var entry : enchantmentsComponent.entrySet()) {
+                for (var entry : enchantmentsComponent.getEnchantmentEntries()) {
                     var enchantment = entry.getKey();
                     var level = entry.getIntValue();
-                    var instance = new EnchantmentInstance(enchantment, level);
+                    var instance = new EnchantmentLevelEntry(enchantment, level);
 
-                    if (enchantment.is(EnchantmentTags.CURSE)) curses.add(instance);
+                    if (enchantment.isIn(EnchantmentTags.CURSE)) curses.add(instance);
                     else enchantments.add(instance);
                 }
 
@@ -109,45 +109,45 @@ public enum ItemEntityProvider implements IEntityComponentProvider {
                     if (curseIndex > (curses.size() - 1)) curseIndex = 0;
                 }
 
-                Component text = null;
+                Text text = null;
 
                 if (!enchantments.isEmpty()) {
                     var instance = enchantments.get(enchantmentIndex);
-                    text = Enchantment.getFullname(instance.enchantment(), instance.level());
+                    text = Enchantment.getName(instance.enchantment(), instance.level());
                 }
 
                 if (!curses.isEmpty()) {
                     var instance = curses.get(curseIndex);
-                    var curse = Enchantment.getFullname(instance.enchantment(), instance.level());
+                    var curse = Enchantment.getName(instance.enchantment(), instance.level());
                     if (text == null) text = curse;
-                    else text = text.copy().append(CommonComponents.NEW_LINE).append(curse);
+                    else text = text.copy().append(ScreenTexts.LINE_BREAK).append(curse);
                 }
 
                 if (text != null) tooltip.setLine(Options.BOOK_ENCHANTMENT_DISPLAY_MODE, text);
             } else {
-                var enchantments = stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
-                MutableComponent text = null;
+                var enchantments = stack.getOrDefault(DataComponentTypes.STORED_ENCHANTMENTS, ItemEnchantmentsComponent.DEFAULT);
+                MutableText text = null;
 
                 if (mode == EnchantmentDisplayMode.COMBINED) {
-                    MutableComponent enchantmentLine = null;
-                    MutableComponent curseLine = null;
+                    MutableText enchantmentLine = null;
+                    MutableText curseLine = null;
 
-                    for (var entry : enchantments.entrySet()) {
+                    for (var entry : enchantments.getEnchantmentEntries()) {
                         var enchantment = entry.getKey();
                         var level = entry.getIntValue();
-                        var name = Enchantment.getFullname(enchantment, level);
+                        var name = Enchantment.getName(enchantment, level);
 
-                        if (enchantment.is(EnchantmentTags.CURSE)) {
+                        if (enchantment.isIn(EnchantmentTags.CURSE)) {
                             if (curseLine == null) {
-                                curseLine = Component.empty().append(name);
+                                curseLine = Text.empty().append(name);
                             } else {
-                                curseLine.append(Component.literal(", ")).append(name);
+                                curseLine.append(Text.literal(", ")).append(name);
                             }
                         } else {
                             if (enchantmentLine == null) {
-                                enchantmentLine = Component.empty().append(name);
+                                enchantmentLine = Text.empty().append(name);
                             } else {
-                                enchantmentLine.append(Component.literal(", ")).append(name);
+                                enchantmentLine.append(Text.literal(", ")).append(name);
                             }
                         }
                     }
@@ -155,29 +155,29 @@ public enum ItemEntityProvider implements IEntityComponentProvider {
                     if (enchantmentLine != null) text = enchantmentLine;
                     if (curseLine != null) {
                         if (text == null) text = curseLine;
-                        else text.append(CommonComponents.NEW_LINE).append(curseLine);
+                        else text.append(ScreenTexts.LINE_BREAK).append(curseLine);
                     }
                 } else {
-                    for (var entry : enchantments.entrySet()) {
-                        var name = Enchantment.getFullname(entry.getKey(), entry.getIntValue());
-                        if (text == null) text = Component.empty().append(name);
-                        else text.append(CommonComponents.NEW_LINE).append(name);
+                    for (var entry : enchantments.getEnchantmentEntries()) {
+                        var name = Enchantment.getName(entry.getKey(), entry.getIntValue());
+                        if (text == null) text = Text.empty().append(name);
+                        else text.append(ScreenTexts.LINE_BREAK).append(name);
                     }
                 }
 
                 if (text != null) tooltip.setLine(Options.BOOK_ENCHANTMENT_DISPLAY_MODE, text);
             }
-        } else if (stack.is(Items.WRITTEN_BOOK)) {
+        } else if (stack.isOf(Items.WRITTEN_BOOK)) {
             if (!config.getBoolean(Options.BOOK_WRITTEN)) return;
 
-            var tag = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
+            var tag = stack.get(DataComponentTypes.WRITTEN_BOOK_CONTENT);
             if (tag == null) return;
 
-            if (!StringUtil.isNullOrEmpty(tag.author())) {
-                tooltip.setLine(AUTHOR, Component.translatable("book.byAuthor", tag.author()));
+            if (!StringHelper.isEmpty(tag.author())) {
+                tooltip.setLine(AUTHOR, Text.translatable("book.byAuthor", tag.author()));
             }
 
-            tooltip.setLine(GENERATION, Component.translatable("book.generation." + tag.generation()));
+            tooltip.setLine(GENERATION, Text.translatable("book.generation." + tag.generation()));
         }
     }
 

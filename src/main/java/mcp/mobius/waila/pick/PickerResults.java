@@ -7,7 +7,7 @@ import java.util.function.ObjDoubleConsumer;
 
 import it.unimi.dsi.fastutil.objects.Object2DoubleArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.util.hit.HitResult;
 
 public enum PickerResults implements Iterable<HitResult>, ObjDoubleConsumer<HitResult> {
 

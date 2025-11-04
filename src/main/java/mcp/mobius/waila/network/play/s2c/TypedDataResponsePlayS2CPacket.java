@@ -6,16 +6,16 @@ import mcp.mobius.waila.access.DataReader;
 import mcp.mobius.waila.access.DataType;
 import mcp.mobius.waila.api.IData;
 import mcp.mobius.waila.network.Packet;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.util.Identifier;
 
 public class TypedDataResponsePlayS2CPacket implements Packet {
 
-    public static final ResourceLocation ID = Waila.id("data_typed");
-    public static final CustomPacketPayload.Type<Payload> TYPE = new CustomPacketPayload.Type<>(ID);
-    public static final StreamCodec<RegistryFriendlyByteBuf, Payload> CODEC = StreamCodec.composite(
+    public static final Identifier ID = Waila.id("data_typed");
+    public static final CustomPayload.Id<Payload> TYPE = new CustomPayload.Id<>(ID);
+    public static final PacketCodec<RegistryByteBuf, Payload> CODEC = PacketCodec.tuple(
         DataType.CODEC, Payload::data,
         Payload::new);
 
@@ -31,10 +31,10 @@ public class TypedDataResponsePlayS2CPacket implements Packet {
 
     public record Payload(
         IData data
-    ) implements CustomPacketPayload {
+    ) implements CustomPayload {
 
         @Override
-        public Type<? extends CustomPacketPayload> type() {
+        public Id<? extends CustomPayload> getId() {
             return TYPE;
         }
 

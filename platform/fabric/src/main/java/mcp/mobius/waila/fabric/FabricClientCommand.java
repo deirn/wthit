@@ -8,7 +8,7 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import mcp.mobius.waila.command.ClientCommand;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.network.chat.Component;
+import net.minecraft.text.Text;
 
 public class FabricClientCommand extends ClientCommand<FabricClientCommandSource> {
 
@@ -23,12 +23,12 @@ public class FabricClientCommand extends ClientCommand<FabricClientCommandSource
     }
 
     @Override
-    protected void success(FabricClientCommandSource source, Supplier<Component> msg) {
+    protected void success(FabricClientCommandSource source, Supplier<Text> msg) {
         source.sendFeedback(msg.get());
     }
 
     @Override
-    protected void fail(FabricClientCommandSource source, Component msg) {
+    protected void fail(FabricClientCommandSource source, Text msg) {
         source.sendError(msg);
     }
 

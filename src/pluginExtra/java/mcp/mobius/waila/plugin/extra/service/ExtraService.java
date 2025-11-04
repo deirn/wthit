@@ -10,8 +10,8 @@ import mcp.mobius.waila.plugin.extra.data.EnergyDataImpl;
 import mcp.mobius.waila.plugin.extra.data.FluidDataImpl;
 import mcp.mobius.waila.plugin.extra.data.ItemDataImpl;
 import mcp.mobius.waila.plugin.extra.data.ProgressDataImpl;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.material.Fluid;
+import net.minecraft.block.Block;
+import net.minecraft.fluid.Fluid;
 import org.jetbrains.annotations.Nullable;
 
 public class ExtraService implements IExtraService {

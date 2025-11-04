@@ -3,11 +3,11 @@ package mcp.mobius.waila.api.component;
 import mcp.mobius.waila.api.ITooltipComponent;
 import mcp.mobius.waila.api.__internal__.ApiSide;
 import mcp.mobius.waila.api.util.WNumbers;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ItemLike;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemConvertible;
 
 /**
  * Component that renders an {@link ItemStack}.
@@ -21,7 +21,7 @@ public class ItemComponent implements ITooltipComponent {
         this.stack = stack;
     }
 
-    public ItemComponent(ItemLike item) {
+    public ItemComponent(ItemConvertible item) {
         this(new ItemStack(item));
     }
 
@@ -38,27 +38,27 @@ public class ItemComponent implements ITooltipComponent {
     }
 
     @Override
-    public void render(GuiGraphics ctx, int x, int y, DeltaTracker delta) {
-        ctx.renderItem(stack, x + 1, y + 1);
+    public void render(DrawContext ctx, int x, int y, RenderTickCounter delta) {
+        ctx.drawItem(stack, x + 1, y + 1);
         renderItemDecorations(ctx, stack, x + 1, y + 1);
     }
 
-    static void renderItemDecorations(GuiGraphics ctx, ItemStack stack, int x, int y) {
-        var client = Minecraft.getInstance();
+    static void renderItemDecorations(DrawContext ctx, ItemStack stack, int x, int y) {
+        var client = MinecraftClient.getInstance();
         var count = stack.getCount();
 
-        ctx.renderItemDecorations(client.font, stack, x + 1, y + 1, "");
+        ctx.drawStackOverlay(client.textRenderer, stack, x + 1, y + 1, "");
         if (count <= 1) return;
 
         var countText = WNumbers.suffix(count);
-        var actualW = client.font.width(countText);
+        var actualW = client.textRenderer.getWidth(countText);
         var scale = (actualW <= 16) ? 1f : 16f / actualW;
 
-        var pose = ctx.pose();
+        var pose = ctx.getMatrices();
         pose.pushMatrix();
         pose.scale(scale, scale);
 
-        ctx.drawString(client.font, countText, (int) ((x + 17 - (actualW * scale)) / scale), (int) ((y + 17 - (client.font.lineHeight * scale)) / scale), 0xFFFFFFFF);
+        ctx.drawTextWithShadow(client.textRenderer, countText, (int) ((x + 17 - (actualW * scale)) / scale), (int) ((y + 17 - (client.textRenderer.fontHeight * scale)) / scale), 0xFFFFFFFF);
         pose.popMatrix();
     }
 

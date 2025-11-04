@@ -18,10 +18,10 @@ import mcp.mobius.waila.registry.Registrar;
 import mcp.mobius.waila.registry.RegistryFilter;
 import mcp.mobius.waila.util.Log;
 import mcp.mobius.waila.util.ResourceLocationSerde;
-import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import net.minecraft.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class WailaClient {
@@ -37,7 +37,7 @@ public abstract class WailaClient {
             .setPrettyPrinting()
             .registerTypeAdapter(WailaConfig.Overlay.Color.class, new WailaConfig.Overlay.Color.Adapter())
             .registerTypeAdapter(ThemeDefinition.class, new ThemeDefinition.Adapter())
-            .registerTypeAdapter(ResourceLocation.class, ResourceLocationSerde.INSTANCE)
+            .registerTypeAdapter(Identifier.class, ResourceLocationSerde.INSTANCE)
             .registerTypeAdapter(KeyBind.class, new KeyBind.Adapter())
             .create())
         .build();
@@ -62,7 +62,7 @@ public abstract class WailaClient {
     protected static void onClientTick() {
         Waila.onAnyTick();
 
-        var client = Minecraft.getInstance();
+        var client = MinecraftClient.getInstance();
         var config = CONFIG.get();
         var general = config.getGeneral();
         var binds = config.getKeyBinds();
@@ -70,7 +70,7 @@ public abstract class WailaClient {
         KeyBind.tick();
         TooltipHandler.tick();
 
-        if (client.screen == null) {
+        if (client.currentScreen == null) {
             if (binds.getOpenConfig().isPressed()) {
                 client.setScreen(new WailaConfigScreen(null));
             }
@@ -97,7 +97,7 @@ public abstract class WailaClient {
         }
     }
 
-    protected static void onItemTooltip(ItemStack stack, List<Component> tooltip) {
+    protected static void onItemTooltip(ItemStack stack, List<Text> tooltip) {
         if (PluginConfig.CLIENT.getBoolean(WailaConstants.CONFIG_SHOW_ITEM_MOD_NAME)) {
             for (var listener : Registrar.get().eventListeners.get(Object.class)) {
                 var name = listener.instance().instance().getHoveredItemModName(stack, PluginConfig.CLIENT);

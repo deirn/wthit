@@ -1,11 +1,11 @@
 package mcp.mobius.waila.api;
 
 import mcp.mobius.waila.api.__internal__.ApiSide;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.world.World;
+import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
@@ -16,16 +16,16 @@ import org.jetbrains.annotations.Nullable;
 @ApiStatus.NonExtendable
 public interface IEntityAccessor {
 
-    Level getWorld();
+    World getWorld();
 
-    Player getPlayer();
+    PlayerEntity getPlayer();
 
     <T extends Entity> T getEntity();
 
     EntityHitResult getEntityHitResult();
 
     @Nullable
-    Vec3 getRenderingPosition();
+    Vec3d getRenderingPosition();
 
     long getServerDataTime();
 
@@ -33,9 +33,9 @@ public interface IEntityAccessor {
 
     int getUpdateId();
 
-    Vec3 getRayCastOrigin();
+    Vec3d getRayCastOrigin();
 
-    Vec3 getRayCastDirection();
+    Vec3d getRayCastDirection();
 
     double getRayCastMaxDistance();
 

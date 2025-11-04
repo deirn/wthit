@@ -8,15 +8,15 @@ import mcp.mobius.waila.config.JsonConfig;
 import mcp.mobius.waila.config.PluginConfig;
 import mcp.mobius.waila.mixed.IMixinService;
 import mcp.mobius.waila.registry.RegistryFilter;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.item.ToolMaterial;
 
 public class MixinService implements IMixinService {
 
     public static final Set<ToolMaterial> TOOL_MATERIALS = new LinkedHashSet<>();
 
     @Override
-    public void attachRegistryFilter(RegistryAccess registryAccess) {
+    public void attachRegistryFilter(DynamicRegistryManager registryAccess) {
         RegistryFilter.attach(registryAccess);
     }
 

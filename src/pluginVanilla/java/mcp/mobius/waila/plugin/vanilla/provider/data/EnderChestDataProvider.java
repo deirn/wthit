@@ -5,7 +5,7 @@ import mcp.mobius.waila.api.IDataWriter;
 import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.IServerAccessor;
 import mcp.mobius.waila.api.data.ItemData;
-import net.minecraft.world.level.block.entity.EnderChestBlockEntity;
+import net.minecraft.block.entity.EnderChestBlockEntity;
 
 public enum EnderChestDataProvider implements IDataProvider<EnderChestBlockEntity> {
 

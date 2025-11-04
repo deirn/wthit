@@ -11,24 +11,24 @@ import mcp.mobius.waila.api.IServerAccessor;
 import mcp.mobius.waila.api.data.ItemData;
 import mcp.mobius.waila.mixin.ChiseledBookShelfBlockEntityAccess;
 import mcp.mobius.waila.plugin.vanilla.config.Options;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.util.Identifier;
+import net.minecraft.item.ItemStack;
+import net.minecraft.block.entity.ChiseledBookshelfBlockEntity;
 
-public enum ChiseledBookShelfDataProvider implements IDataProvider<ChiseledBookShelfBlockEntity> {
+public enum ChiseledBookShelfDataProvider implements IDataProvider<ChiseledBookshelfBlockEntity> {
 
     INSTANCE;
 
-    public static final IData.Type<Data> DATA = IData.createType(ResourceLocation.withDefaultNamespace("chiseled_bookshelf"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, Data> DATA_CODEC = StreamCodec.composite(
-        ByteBufCodecs.collection(ArrayList::new, ItemStack.OPTIONAL_STREAM_CODEC), Data::items,
+    public static final IData.Type<Data> DATA = IData.createType(Identifier.ofVanilla("chiseled_bookshelf"));
+    public static final PacketCodec<RegistryByteBuf, Data> DATA_CODEC = PacketCodec.tuple(
+        PacketCodecs.collection(ArrayList::new, ItemStack.OPTIONAL_PACKET_CODEC), Data::items,
         Data::new);
 
     @Override
-    public void appendData(IDataWriter data, IServerAccessor<ChiseledBookShelfBlockEntity> accessor, IPluginConfig config) {
+    public void appendData(IDataWriter data, IServerAccessor<ChiseledBookshelfBlockEntity> accessor, IPluginConfig config) {
         data.blockAll(ItemData.TYPE);
 
         if (config.getBoolean(Options.BOOK_BOOKSHELF)) data.add(DATA, res -> {

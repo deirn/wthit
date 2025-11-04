@@ -16,9 +16,9 @@ import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
-import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.util.math.Direction;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 public enum FluidStorageProvider implements IDataProvider<BlockEntity> {
@@ -32,10 +32,10 @@ public enum FluidStorageProvider implements IDataProvider<BlockEntity> {
     public void appendData(IDataWriter data, IServerAccessor<BlockEntity> accessor, IPluginConfig config) {
         data.add(FluidData.TYPE, res -> {
             if (cache == null || cache.getBlockEntity() != accessor.getTarget()) {
-                cache = BlockApiCache.create(FluidStorage.SIDED, (ServerLevel) accessor.getWorld(), accessor.getTarget().getBlockPos());
+                cache = BlockApiCache.create(FluidStorage.SIDED, (ServerWorld) accessor.getWorld(), accessor.getTarget().getPos());
             }
 
-            var storage = cache.find(accessor.getTarget().getBlockState(), null);
+            var storage = cache.find(accessor.getTarget().getCachedState(), null);
 
             if (storage instanceof SingleSlotStorage<FluidVariant> single) {
                 var fluidData = FabricFluidData.of();

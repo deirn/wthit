@@ -9,9 +9,9 @@ import com.google.common.base.Preconditions;
 import mcp.mobius.waila.api.IData;
 import mcp.mobius.waila.api.IDataWriter;
 import mcp.mobius.waila.api.__internal__.IExtraService;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.item.ItemStack;
 import org.jetbrains.annotations.ApiStatus;
 
 /**
@@ -20,12 +20,12 @@ import org.jetbrains.annotations.ApiStatus;
 @ApiStatus.NonExtendable
 public abstract class ProgressData implements IData {
 
-    public static final ResourceLocation ID = BuiltinDataUtil.rl("progress");
+    public static final Identifier ID = BuiltinDataUtil.rl("progress");
     public static final Type<ProgressData> TYPE = IData.createType(ID);
 
-    public static final ResourceLocation CONFIG_TIME = BuiltinDataUtil.rl("progress.time");
-    public static final ResourceLocation CONFIG_BAR_HEIGHT = BuiltinDataUtil.rl("progress.height");
-    public static final ResourceLocation CONFIG_REPLACE_ITEMS = BuiltinDataUtil.rl("progress.replace_items");
+    public static final Identifier CONFIG_TIME = BuiltinDataUtil.rl("progress.time");
+    public static final Identifier CONFIG_BAR_HEIGHT = BuiltinDataUtil.rl("progress.height");
+    public static final Identifier CONFIG_REPLACE_ITEMS = BuiltinDataUtil.rl("progress.replace_items");
 
     /**
      * Creates a progress data.
@@ -37,7 +37,7 @@ public abstract class ProgressData implements IData {
      * @param ratio the ratio of the progress ranging from {@code 0.0f} to {@code 1.0f}
      */
     public static ProgressData ratio(float ratio) {
-        return IExtraService.INSTANCE.createRatioProgressData(Mth.clamp(ratio, 0f, 1f));
+        return IExtraService.INSTANCE.createRatioProgressData(MathHelper.clamp(ratio, 0f, 1f));
     }
 
     /**

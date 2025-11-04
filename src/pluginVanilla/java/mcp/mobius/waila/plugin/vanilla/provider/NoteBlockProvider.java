@@ -8,13 +8,13 @@ import mcp.mobius.waila.buildconst.Tl;
 import mcp.mobius.waila.mixin.NoteBlockAccess;
 import mcp.mobius.waila.plugin.vanilla.config.NoteDisplayMode;
 import mcp.mobius.waila.plugin.vanilla.config.Options;
-import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.block.NoteBlock;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Util;
+import net.minecraft.text.Text;
+import net.minecraft.block.NoteBlock;
 
-import static net.minecraft.util.Mth.clamp;
-import static net.minecraft.util.Mth.sin;
+import static net.minecraft.util.math.MathHelper.clamp;
+import static net.minecraft.util.math.MathHelper.sin;
 
 public enum NoteBlockProvider implements IBlockComponentProvider {
 
@@ -37,22 +37,22 @@ public enum NoteBlockProvider implements IBlockComponentProvider {
     public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
         if (config.getBoolean(Options.NOTE_BLOCK_TYPE)) {
             var state = accessor.getBlockState();
-            var instrument = state.getValue(NoteBlock.INSTRUMENT);
+            var instrument = state.get(NoteBlock.INSTRUMENT);
             var line = tooltip.setLine(Options.NOTE_BLOCK_TYPE);
 
-            Component instrumentText;
+            Text instrumentText;
             if (instrument.hasCustomSound()) {
                 var soundId = ((NoteBlockAccess) accessor.getBlock()).wthit_getCustomSoundId(accessor.getWorld(), accessor.getPosition());
                 instrumentText = soundId == null
-                    ? Component.translatable(Tl.Tooltip.Instrument.NONE)
-                    : Component.literal(soundId.toString()).withStyle(ChatFormatting.DARK_PURPLE);
+                    ? Text.translatable(Tl.Tooltip.Instrument.NONE)
+                    : Text.literal(soundId.toString()).formatted(Formatting.DARK_PURPLE);
             } else {
-                instrumentText = Component.translatable(Tl.Tooltip.INSTRUMENT + "." + instrument.getSerializedName());
+                instrumentText = Text.translatable(Tl.Tooltip.INSTRUMENT + "." + instrument.asString());
             }
             line.with(instrumentText);
 
-            if (instrument.isTunable()) {
-                int level = state.getValue(NoteBlock.NOTE);
+            if (instrument.canBePitched()) {
+                int level = state.get(NoteBlock.NOTE);
                 var note = Note.get(level);
                 var builder = new StringBuilder()
                     .append(" (")
@@ -64,7 +64,7 @@ public enum NoteBlockProvider implements IBlockComponentProvider {
                         .append(level)
                         .append(")");
                 }
-                line.with(Component.literal(builder.toString()).withStyle(style -> style.withColor(COLORS[level])));
+                line.with(Text.literal(builder.toString()).styled(style -> style.withColor(COLORS[level])));
             }
         }
     }

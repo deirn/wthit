@@ -7,7 +7,7 @@ import mcp.mobius.waila.api.ITooltip;
 import mcp.mobius.waila.api.component.PairComponent;
 import mcp.mobius.waila.buildconst.Tl;
 import mcp.mobius.waila.plugin.vanilla.config.Options;
-import net.minecraft.network.chat.Component;
+import net.minecraft.text.Text;
 
 public enum MobTimerProvider implements IEntityComponentProvider {
 
@@ -38,8 +38,8 @@ public enum MobTimerProvider implements IEntityComponentProvider {
                 var minutes = seconds / 60;
                 seconds = seconds - (minutes * 60);
                 tooltip.setLine(Options.TIMER_GROW, new PairComponent(
-                    Component.translatable(Tl.Tooltip.Timer.GROW),
-                    Component.literal(TIMER.formatted(minutes, seconds))));
+                    Text.translatable(Tl.Tooltip.Timer.GROW),
+                    Text.literal(TIMER.formatted(minutes, seconds))));
             }
 
             if (lastAge > 0 && config.getBoolean(Options.TIMER_BREED)) {
@@ -47,8 +47,8 @@ public enum MobTimerProvider implements IEntityComponentProvider {
                 var minutes = seconds / 60;
                 seconds = seconds - (minutes * 60);
                 tooltip.setLine(Options.TIMER_BREED, new PairComponent(
-                    Component.translatable(Tl.Tooltip.Timer.BREED),
-                    Component.literal(TIMER.formatted(minutes, seconds))));
+                    Text.translatable(Tl.Tooltip.Timer.BREED),
+                    Text.literal(TIMER.formatted(minutes, seconds))));
             }
 
             if (lastAge < 0) {

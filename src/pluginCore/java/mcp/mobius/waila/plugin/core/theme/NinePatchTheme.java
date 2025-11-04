@@ -3,25 +3,25 @@ package mcp.mobius.waila.plugin.core.theme;
 import java.nio.file.Files;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.texture.NativeImage;
+import net.minecraft.client.render.VertexConsumer;
 import mcp.mobius.waila.api.ITheme;
 import mcp.mobius.waila.api.IThemeAccessor;
 import mcp.mobius.waila.api.IThemeType;
 import mcp.mobius.waila.api.IntFormat;
 import mcp.mobius.waila.api.WailaConstants;
 import mcp.mobius.waila.api.util.WRenders;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.gui.render.state.GuiElementRenderState;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.ScreenRect;
+import net.minecraft.client.texture.TextureSetup;
+import net.minecraft.client.gui.render.state.SimpleGuiElementRenderState;
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.texture.NativeImageBackedTexture;
+import net.minecraft.client.texture.TextureManager;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Range;
 import org.joml.Matrix3x2f;
@@ -45,7 +45,7 @@ public class NinePatchTheme implements ITheme {
         TILE, STRETCH
     }
 
-    private static final ResourceLocation PATH_TEXTURE_ID = ResourceLocation.fromNamespaceAndPath(WailaConstants.NAMESPACE, "nine_patch_path");
+    private static final Identifier PATH_TEXTURE_ID = Identifier.of(WailaConstants.NAMESPACE, "nine_patch_path");
 
     private String texture;
     private boolean useResourcePack;
@@ -63,21 +63,21 @@ public class NinePatchTheme implements ITheme {
 
     @Override
     public void processProperties(IThemeAccessor accessor) {
-        textColor = Mth.clamp(textColor, 0x000000, 0xFFFFFF);
-        regionTop = Mth.clamp(regionTop, 0, textureHeight);
-        regionBottom = Mth.clamp(regionBottom, 0, textureHeight - regionTop);
-        regionLeft = Mth.clamp(regionLeft, 0, textureWidth);
-        regionRight = Mth.clamp(regionRight, 0, textureWidth - regionLeft);
+        textColor = MathHelper.clamp(textColor, 0x000000, 0xFFFFFF);
+        regionTop = MathHelper.clamp(regionTop, 0, textureHeight);
+        regionBottom = MathHelper.clamp(regionBottom, 0, textureHeight - regionTop);
+        regionLeft = MathHelper.clamp(regionLeft, 0, textureWidth);
+        regionRight = MathHelper.clamp(regionRight, 0, textureWidth - regionLeft);
 
-        var textureManager = Minecraft.getInstance().getTextureManager();
+        var textureManager = MinecraftClient.getInstance().getTextureManager();
         if (useResourcePack) {
-            textureSetup = TextureSetup.singleTexture(textureManager.getTexture(ResourceLocation.parse(texture)).getTextureView());
+            textureSetup = TextureSetup.withoutGlTexture(textureManager.getTexture(Identifier.of(texture)).getGlTextureView());
         } else {
             try {
                 var image = NativeImage.read(Files.newInputStream(accessor.getPath(texture)));
-                textureSetup = TextureSetup.singleTexture(new DynamicTexture(() -> "WTHIT NinePatchTheme", image).getTextureView());
+                textureSetup = TextureSetup.withoutGlTexture(new NativeImageBackedTexture(() -> "WTHIT NinePatchTheme", image).getGlTextureView());
             } catch (Exception e) {
-                textureSetup = TextureSetup.singleTexture(textureManager.getTexture(TextureManager.INTENTIONAL_MISSING_TEXTURE).getTextureView());
+                textureSetup = TextureSetup.withoutGlTexture(textureManager.getTexture(TextureManager.MISSING_IDENTIFIER).getGlTextureView());
             }
         }
 
@@ -100,31 +100,31 @@ public class NinePatchTheme implements ITheme {
     }
 
     @Override
-    public void renderTooltipBackground(GuiGraphics ctx, int x, int y, int width, int height, @Range(from = 0x00, to = 0xFF) int alpha, DeltaTracker delta) {
-        WRenders.state(ctx).submitGuiElement(new RenderState(alpha, new Matrix3x2f(ctx.pose()), new ScreenRectangle(x, y, width, height)));
+    public void renderTooltipBackground(DrawContext ctx, int x, int y, int width, int height, @Range(from = 0x00, to = 0xFF) int alpha, RenderTickCounter delta) {
+        WRenders.state(ctx).addSimpleElement(new RenderState(alpha, new Matrix3x2f(ctx.getMatrices()), new ScreenRect(x, y, width, height)));
     }
 
-    private class RenderState implements GuiElementRenderState {
+    private class RenderState implements SimpleGuiElementRenderState {
 
         final int alpha;
         final Matrix3x2f matrix;
-        final ScreenRectangle bounds;
+        final ScreenRect bounds;
 
-        private RenderState(int alpha, Matrix3x2f matrix, ScreenRectangle bounds) {
+        private RenderState(int alpha, Matrix3x2f matrix, ScreenRect bounds) {
             this.alpha = alpha;
             this.matrix = matrix;
             this.bounds = bounds;
         }
 
         @Override
-        public @Nullable ScreenRectangle bounds() {
+        public @Nullable ScreenRect bounds() {
             return bounds;
         }
 
         @Override
-        public void buildVertices(VertexConsumer buf) {
-            var x = bounds.left();
-            var y = bounds.top();
+        public void setupVertices(VertexConsumer buf) {
+            var x = bounds.getLeft();
+            var y = bounds.getTop();
             var width = bounds.width();
             var height = bounds.height();
 
@@ -211,10 +211,10 @@ public class NinePatchTheme implements ITheme {
                 y1 = y0r;
             }
 
-            buf.addVertexWith2DPose(matrix, x0, y1).setUv(u0, v1).setColor(0xFF, 0xFF, 0xFF, alpha);
-            buf.addVertexWith2DPose(matrix, x1, y1).setUv(u1, v1).setColor(0xFF, 0xFF, 0xFF, alpha);
-            buf.addVertexWith2DPose(matrix, x1, y0).setUv(u1, v0).setColor(0xFF, 0xFF, 0xFF, alpha);
-            buf.addVertexWith2DPose(matrix, x0, y0).setUv(u0, v0).setColor(0xFF, 0xFF, 0xFF, alpha);
+            buf.vertex(matrix, x0, y1).texture(u0, v1).color(0xFF, 0xFF, 0xFF, alpha);
+            buf.vertex(matrix, x1, y1).texture(u1, v1).color(0xFF, 0xFF, 0xFF, alpha);
+            buf.vertex(matrix, x1, y0).texture(u1, v0).color(0xFF, 0xFF, 0xFF, alpha);
+            buf.vertex(matrix, x0, y0).texture(u0, v0).color(0xFF, 0xFF, 0xFF, alpha);
         }
 
         @Override
@@ -228,7 +228,7 @@ public class NinePatchTheme implements ITheme {
         }
 
         @Override
-        public @Nullable ScreenRectangle scissorArea() {
+        public @Nullable ScreenRect scissorArea() {
             return null;
         }
 

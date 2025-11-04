@@ -9,22 +9,22 @@ import mcp.mobius.waila.gui.widget.ConfigListWidget;
 import mcp.mobius.waila.gui.widget.value.BooleanValue;
 import mcp.mobius.waila.plugin.PluginInfo;
 import mcp.mobius.waila.plugin.PluginLoader;
-import net.minecraft.client.gui.screens.ConfirmScreen;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.screen.ConfirmScreen;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.screen.ScreenTexts;
+import net.minecraft.text.Text;
+import net.minecraft.text.MutableText;
+import net.minecraft.util.Identifier;
 
 public class PluginToggleScreen extends TabbedConfigScreen {
 
-    public static final Component TITLE = Component.translatable(Tl.Gui.Plugin.TOGGLE);
+    public static final Text TITLE = Text.translatable(Tl.Gui.Plugin.TOGGLE);
 
-    private final Object2BooleanMap<ResourceLocation> initialValues = new Object2BooleanOpenHashMap<>();
-    private final Object2BooleanMap<ResourceLocation> updatedValues = new Object2BooleanOpenHashMap<>();
+    private final Object2BooleanMap<Identifier> initialValues = new Object2BooleanOpenHashMap<>();
+    private final Object2BooleanMap<Identifier> updatedValues = new Object2BooleanOpenHashMap<>();
 
     public PluginToggleScreen(Screen parent) {
-        super(parent, CommonComponents.EMPTY);
+        super(parent, ScreenTexts.EMPTY);
     }
 
     private void askSave(Runnable then) {
@@ -40,7 +40,7 @@ public class PluginToggleScreen extends TabbedConfigScreen {
             }
 
             updatedValues.forEach((k, v) -> PluginInfo.get(k).setEnabled(v));
-            var integratedServer = minecraft.getSingleplayerServer();
+            var integratedServer = minecraft.getServer();
 
             if (integratedServer != null) {
                 PluginLoader.reloadServerPlugins(integratedServer);
@@ -49,12 +49,12 @@ public class PluginToggleScreen extends TabbedConfigScreen {
             }
 
             then.run();
-        }, Component.translatable(Tl.Gui.Plugin.TOGGLE), Component.translatable(Tl.Gui.Plugin.Toggle.CONFIRM)));
+        }, Text.translatable(Tl.Gui.Plugin.TOGGLE), Text.translatable(Tl.Gui.Plugin.Toggle.CONFIRM)));
     }
 
     @Override
     public ConfigListWidget getOptions() {
-        var options = new ConfigListWidget(this, minecraft, width, height, 24, height - 32, 26, () -> askSave(super::onClose));
+        var options = new ConfigListWidget(this, minecraft, width, height, 24, height - 32, 26, () -> askSave(super::close));
         options.headerSeparator = false;
 
         var sorted = PluginInfo.getAll().stream().sorted((a, b) -> {
@@ -76,12 +76,12 @@ public class PluginToggleScreen extends TabbedConfigScreen {
 
             var toggle = new BooleanValue("", enabled, null, val -> updatedValues.put(id, val.booleanValue())) {
                 @Override
-                public MutableComponent getTitle() {
-                    return Component.literal(plugin.getPluginId().toString());
+                public MutableText getTitle() {
+                    return Text.literal(plugin.getPluginId().toString());
                 }
 
                 @Override
-                public Component getDescription() {
+                public Text getDescription() {
                     return IWailaConfig.get().getFormatter().modName(plugin.getModInfo().getName());
                 }
             };
@@ -103,7 +103,7 @@ public class PluginToggleScreen extends TabbedConfigScreen {
     }
 
     @Override
-    public void onClose() {
+    public void close() {
     }
 
 }

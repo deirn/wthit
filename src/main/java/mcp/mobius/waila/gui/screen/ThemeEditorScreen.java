@@ -21,12 +21,12 @@ import mcp.mobius.waila.gui.widget.value.InputValue;
 import mcp.mobius.waila.gui.widget.value.IntInputValue;
 import mcp.mobius.waila.registry.Registrar;
 import mcp.mobius.waila.util.TypeUtil;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.toasts.SystemToast;
-import net.minecraft.client.gui.screens.ConfirmScreen;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.toast.SystemToast;
+import net.minecraft.client.gui.screen.ConfirmScreen;
+import net.minecraft.screen.ScreenTexts;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
 class ThemeEditorScreen extends ConfigScreen {
 
@@ -50,7 +50,7 @@ class ThemeEditorScreen extends ConfigScreen {
     private final Map<String, ConfigValue<Object, ?>> attrValues = new HashMap<>();
 
     public ThemeEditorScreen(WailaConfigScreen parent, ThemeDefinition<?> template, boolean edit) {
-        super(parent, CommonComponents.EMPTY, () -> {}, () -> {});
+        super(parent, ScreenTexts.EMPTY, () -> {}, () -> {});
 
         this.parent = parent;
         this.template = template;
@@ -90,14 +90,14 @@ class ThemeEditorScreen extends ConfigScreen {
 
         if (typeVal == null) {
             typeVal = new CycleValue(Tl.Config.OverlayThemeEditor.TYPE,
-                Registrar.get().themeTypes.keySet().stream().map(ResourceLocation::toString).sorted(String::compareToIgnoreCase).toArray(String[]::new),
+                Registrar.get().themeTypes.keySet().stream().map(Identifier::toString).sorted(String::compareToIgnoreCase).toArray(String[]::new),
                 type.getId().toString(), val -> {}, false) {
 
                 @Override
                 public void setValue(String value) {
                     if (options.save(true)) {
                         super.setValue(value);
-                        type = Registrar.get().themeTypes.get(ResourceLocation.parse(value));
+                        type = Registrar.get().themeTypes.get(Identifier.of(value));
                         themeAttrCategory.clear(options);
                         options.children.remove(themeAttrCategory);
                         options.values.removeIf(it -> it.category == themeAttrCategory);
@@ -134,7 +134,7 @@ class ThemeEditorScreen extends ConfigScreen {
                         } else {
                             minecraft.setScreen(this);
                         }
-                    }, Component.translatable(Tl.Config.OverlayThemeEditor.DELETE_PROMPT, template.id.toString()), CommonComponents.EMPTY)))));
+                    }, Text.translatable(Tl.Config.OverlayThemeEditor.DELETE_PROMPT, template.id.toString()), ScreenTexts.EMPTY)))));
         }
 
         addTypeProperties(options);
@@ -178,32 +178,32 @@ class ThemeEditorScreen extends ConfigScreen {
     }
 
     @Override
-    protected void renderForeground(GuiGraphics ctx, int rowLeft, int rowWidth, int mouseX, int mouseY, float partialTicks) {
-        TooltipRenderer.render(ctx, minecraft.getDeltaTracker());
+    protected void renderForeground(DrawContext ctx, int rowLeft, int rowWidth, int mouseX, int mouseY, float partialTicks) {
+        TooltipRenderer.render(ctx, minecraft.getRenderTickCounter());
     }
 
     @Override
-    public void onClose() {
+    public void close() {
         if (cancelled) {
             TooltipRenderer.resetState();
-            super.onClose();
+            super.close();
             return;
         }
 
         if (idVal.getValue().isBlank()) {
-            minecraft.getToastManager().addToast(new SystemToast(
-                SystemToast.SystemToastId.PACK_COPY_FAILURE,
-                Component.translatable(Tl.Config.MISSING_INPUT),
-                Component.translatable(Tl.Config.OverlayThemeEditor.ID_EMPTY)));
+            minecraft.getToastManager().add(new SystemToast(
+                SystemToast.Type.PACK_COPY_FAILURE,
+                Text.translatable(Tl.Config.MISSING_INPUT),
+                Text.translatable(Tl.Config.OverlayThemeEditor.ID_EMPTY)));
         } else {
-            var id = ResourceLocation.parse(idVal.getValue());
-            if (id.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE) && !idVal.getValue().startsWith(ResourceLocation.DEFAULT_NAMESPACE + ":")) {
-                id = ResourceLocation.fromNamespaceAndPath("custom", id.getPath());
+            var id = Identifier.of(idVal.getValue());
+            if (id.getNamespace().equals(Identifier.DEFAULT_NAMESPACE) && !idVal.getValue().startsWith(Identifier.DEFAULT_NAMESPACE + ":")) {
+                id = Identifier.of("custom", id.getPath());
             }
 
             parent.addTheme(new ThemeDefinition<>(id, type, false, type2attr.get(type)));
             TooltipRenderer.resetState();
-            super.onClose();
+            super.close();
         }
     }
 

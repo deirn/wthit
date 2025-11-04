@@ -8,8 +8,8 @@ import mcp.mobius.waila.api.ITooltipComponent;
 import mcp.mobius.waila.api.IWailaConfig;
 import mcp.mobius.waila.api.WailaConstants;
 import mcp.mobius.waila.api.component.ItemComponent;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.registry.Registries;
+import net.minecraft.entity.FallingBlockEntity;
 
 public enum FallingBlockProvider implements IEntityComponentProvider {
 
@@ -28,7 +28,7 @@ public enum FallingBlockProvider implements IEntityComponentProvider {
         tooltip.setLine(WailaConstants.OBJECT_NAME_TAG, formatter.entityName(entity.getBlockState().getBlock().getName()));
 
         if (config.getBoolean(WailaConstants.CONFIG_SHOW_REGISTRY)) {
-            tooltip.setLine(WailaConstants.REGISTRY_NAME_TAG, formatter.registryName(BuiltInRegistries.ENTITY_TYPE.getKey(accessor.getEntity().getType())));
+            tooltip.setLine(WailaConstants.REGISTRY_NAME_TAG, formatter.registryName(Registries.ENTITY_TYPE.getId(accessor.getEntity().getType())));
         }
     }
 

@@ -13,18 +13,18 @@ import mcp.mobius.waila.api.component.PositionComponent;
 import mcp.mobius.waila.api.component.SpacingComponent;
 import mcp.mobius.waila.api.component.SpriteComponent;
 import mcp.mobius.waila.plugin.vanilla.config.Options;
-import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.util.Formatting;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import net.minecraft.entity.LivingEntity;
 
 public enum EntityAttributesProvider implements IEntityComponentProvider {
 
     INSTANCE;
 
-    private static final ResourceLocation SPRITE_HEART = ResourceLocation.withDefaultNamespace("hud/heart/full");
-    private static final ResourceLocation SPRITE_ARMOR = ResourceLocation.withDefaultNamespace("hud/armor_full");
+    private static final Identifier SPRITE_HEART = Identifier.ofVanilla("hud/heart/full");
+    private static final Identifier SPRITE_ARMOR = Identifier.ofVanilla("hud/armor_full");
 
     private static final DecimalFormat DECIMAL = new DecimalFormat("0.##");
 
@@ -36,18 +36,18 @@ public enum EntityAttributesProvider implements IEntityComponentProvider {
         return 0;
     }
 
-    private void addHealth(ITooltipLine line, LivingEntity entity, CompoundTag data, boolean showAbsorption) {
-        var component = Component.literal(DECIMAL.format(entity.getHealth()));
+    private void addHealth(ITooltipLine line, LivingEntity entity, NbtCompound data, boolean showAbsorption) {
+        var component = Text.literal(DECIMAL.format(entity.getHealth()));
         if (showAbsorption && data.contains("abs")) {
-            component.append(Component.literal("+" + DECIMAL.format(data.getFloat("abs"))).withStyle(ChatFormatting.GOLD));
+            component.append(Text.literal("+" + DECIMAL.format(data.getFloat("abs"))).formatted(Formatting.GOLD));
         }
         line.with(new SpriteComponent(SPRITE_HEART, 9, 9))
-            .with(component.append("/" + DECIMAL.format(entity.getMaxHealth())).withStyle(ChatFormatting.RED));
+            .with(component.append("/" + DECIMAL.format(entity.getMaxHealth())).formatted(Formatting.RED));
     }
 
     private void addArmor(ITooltipLine line, LivingEntity entity) {
         line.with(new SpriteComponent(SPRITE_ARMOR, 9, 9))
-            .with(Component.literal(String.valueOf(entity.getArmorValue())));
+            .with(Text.literal(String.valueOf(entity.getArmor())));
     }
 
     @Override
@@ -60,7 +60,7 @@ public enum EntityAttributesProvider implements IEntityComponentProvider {
         var compact = config.getBoolean(Options.ENTITY_COMPACT);
         var showHealth = config.getBoolean(Options.ENTITY_HEALTH);
         var showAbsorption = config.getBoolean(Options.ENTITY_ABSORPTION);
-        var showArmor = config.getBoolean(Options.ENTITY_ARMOR) && entity.getArmorValue() > 0;
+        var showArmor = config.getBoolean(Options.ENTITY_ARMOR) && entity.getArmor() > 0;
 
         var data = accessor.getData().raw();
 
@@ -97,10 +97,10 @@ public enum EntityAttributesProvider implements IEntityComponentProvider {
 
             if (showArmor) {
                 var line = tooltip.setLine(Options.ENTITY_ARMOR);
-                if (entity.getArmorValue() > config.getInt(Options.ENTITY_LONG_ARMOR_MAX)) {
+                if (entity.getArmor() > config.getInt(Options.ENTITY_LONG_ARMOR_MAX)) {
                     addArmor(line, entity);
                 } else {
-                    line.with(new ArmorComponent(entity.getArmorValue(), maxPerLine));
+                    line.with(new ArmorComponent(entity.getArmor(), maxPerLine));
                 }
             }
         }
@@ -109,7 +109,7 @@ public enum EntityAttributesProvider implements IEntityComponentProvider {
     @Override
     public void appendBody(ITooltip tooltip, IEntityAccessor accessor, IPluginConfig config) {
         if (config.getBoolean(Options.ENTITY_POSITION)) {
-            tooltip.setLine(Options.ENTITY_POSITION, new PositionComponent(accessor.getEntity().position()));
+            tooltip.setLine(Options.ENTITY_POSITION, new PositionComponent(accessor.getEntity().getEntityPos()));
         }
     }
 

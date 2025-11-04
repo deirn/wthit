@@ -4,13 +4,13 @@ import java.util.ArrayList;
 
 import mcp.mobius.waila.api.IData;
 import mcp.mobius.waila.api.data.ProgressData;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.item.ItemStack;
 
 public class ProgressDataImpl extends ProgressData {
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, ProgressDataImpl> CODEC = StreamCodec.ofMember((d, buf) -> {
+    public static final PacketCodec<RegistryByteBuf, ProgressDataImpl> CODEC = PacketCodec.of((d, buf) -> {
         buf.writeBoolean(d.hasTick);
         if (d.hasTick) {
             buf.writeVarInt(d.currentTick);
@@ -21,12 +21,12 @@ public class ProgressDataImpl extends ProgressData {
 
         buf.writeVarInt(d.input.size());
         for (var stack : d.input) {
-            ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, stack);
+            ItemStack.OPTIONAL_PACKET_CODEC.encode(buf, stack);
         }
 
         buf.writeVarInt(d.output.size());
         for (var stack : d.output) {
-            ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, stack);
+            ItemStack.OPTIONAL_PACKET_CODEC.encode(buf, stack);
         }
     }, buf -> {
         var hasTick = buf.readBoolean();
@@ -37,13 +37,13 @@ public class ProgressDataImpl extends ProgressData {
         var inputSize = buf.readVarInt();
         d.input.ensureCapacity(inputSize);
         for (var i = 0; i < inputSize; i++) {
-            d.input.add(ItemStack.OPTIONAL_STREAM_CODEC.decode(buf));
+            d.input.add(ItemStack.OPTIONAL_PACKET_CODEC.decode(buf));
         }
 
         var outputSize = buf.readVarInt();
         d.output.ensureCapacity(outputSize);
         for (var i = 0; i < outputSize; i++) {
-            d.output.add(ItemStack.OPTIONAL_STREAM_CODEC.decode(buf));
+            d.output.add(ItemStack.OPTIONAL_PACKET_CODEC.decode(buf));
         }
 
         return d;

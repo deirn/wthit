@@ -1,9 +1,9 @@
 package mcp.mobius.waila.api;
 
 import mcp.mobius.waila.api.__internal__.IApiService;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.entity.Entity;
+import net.minecraft.block.Block;
+import net.minecraft.block.entity.BlockEntity;
 
 public interface IBlacklistConfig {
 

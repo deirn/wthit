@@ -15,29 +15,29 @@ import com.google.common.base.Preconditions;
 import com.google.common.base.Stopwatch;
 import mcp.mobius.waila.api.IRegistryFilter;
 import mcp.mobius.waila.util.Log;
-import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.util.Identifier;
+import net.minecraft.registry.tag.TagKey;
 import org.jetbrains.annotations.Nullable;
 
 public class RegistryFilter<T> implements IRegistryFilter<T> {
 
-    public static final ThreadLocal<@Nullable RegistryAccess> REGISTRY = ThreadLocal.withInitial(() -> null);
+    public static final ThreadLocal<@Nullable DynamicRegistryManager> REGISTRY = ThreadLocal.withInitial(() -> null);
     public static final Set<RegistryFilter<?>> INSTANCES = Collections.newSetFromMap(Collections.synchronizedMap(new WeakHashMap<>()));
 
     private static final Log LOG = Log.create();
 
-    private final ResourceKey<? extends Registry<T>> registryKey;
+    private final RegistryKey<? extends Registry<T>> registryKey;
     private final Set<Rule<T>> rules;
 
     private final ThreadLocal<@Nullable Registry<T>> registry = ThreadLocal.withInitial(() -> null);
     private final ThreadLocal<Set<T>> entries = ThreadLocal.withInitial(Set::of);
     private final ThreadLocal<Boolean> loaded = ThreadLocal.withInitial(() -> true);
 
-    private RegistryFilter(ResourceKey<? extends Registry<T>> registry, Set<Rule<T>> rules) {
+    private RegistryFilter(RegistryKey<? extends Registry<T>> registry, Set<Rule<T>> rules) {
         this.registryKey = registry;
         this.rules = rules;
 
@@ -45,14 +45,14 @@ public class RegistryFilter<T> implements IRegistryFilter<T> {
         attach();
     }
 
-    public static void attach(@Nullable RegistryAccess registryAccess) {
+    public static void attach(@Nullable DynamicRegistryManager registryAccess) {
         REGISTRY.set(registryAccess);
         INSTANCES.forEach(RegistryFilter::attach);
     }
 
     public void attach() {
         var access = REGISTRY.get();
-        registry.set(access == null ? null : access.lookupOrThrow(registryKey));
+        registry.set(access == null ? null : access.getOrThrow(registryKey));
         entries.set(Set.of());
         loaded.set(false);
     }
@@ -71,7 +71,7 @@ public class RegistryFilter<T> implements IRegistryFilter<T> {
 
         var entries = new HashSet<T>(this.entries.get().size());
 
-        rules.forEach(rule -> registry.listElements().forEach(holder -> {
+        rules.forEach(rule -> registry.streamEntries().forEach(holder -> {
             if (rule.predicate.test(holder)) {
                 if (rule.negate) {
                     entries.remove(holder.value());
@@ -86,7 +86,7 @@ public class RegistryFilter<T> implements IRegistryFilter<T> {
         if (stopwatch != null) {
             LOG.debug("Finished in {}ms, {} entries matched", stopwatch.elapsed(TimeUnit.MILLISECONDS), entries.size());
             entries.stream()
-                .map(it -> Objects.requireNonNull(registry.getKey(it)).toString())
+                .map(it -> Objects.requireNonNull(registry.getId(it)).toString())
                 .sorted()
                 .forEach(it -> LOG.debug("\t{}", it));
         }
@@ -108,20 +108,20 @@ public class RegistryFilter<T> implements IRegistryFilter<T> {
 
     private record Rule<T>(
         boolean negate,
-        Predicate<Holder.Reference<T>> predicate) {
+        Predicate<RegistryEntry.Reference<T>> predicate) {
 
     }
 
     public static class Builder<T> implements IRegistryFilter.Builder<T> {
 
-        private final ResourceKey<? extends Registry<T>> registryKey;
+        private final RegistryKey<? extends Registry<T>> registryKey;
         private final Set<Rule<T>> rules;
 
         private final @Nullable Stopwatch stopwatch;
 
-        public Builder(ResourceKey<? extends Registry<T>> registryKey) {
+        public Builder(RegistryKey<? extends Registry<T>> registryKey) {
             if (LOG.isDebugEnabled()) {
-                LOG.debug("Start filter for {}", registryKey.location());
+                LOG.debug("Start filter for {}", registryKey.getValue());
                 stopwatch = Stopwatch.createStarted();
             } else {
                 stopwatch = null;
@@ -147,23 +147,23 @@ public class RegistryFilter<T> implements IRegistryFilter<T> {
                 case '@' -> {
                     LOG.debug("\tNegate: {}, Namespace: {}", negate, rule);
                     var namespace = rule.substring(1);
-                    rules.add(new Rule<>(negate, it -> it.key().location().getNamespace().equals(namespace)));
+                    rules.add(new Rule<>(negate, it -> it.registryKey().getValue().getNamespace().equals(namespace)));
                 }
                 case '#' -> {
                     LOG.debug("\tNegate: {}, Tag      : {}", negate, rule);
-                    var tagId = ResourceLocation.parse(rule.substring(1));
-                    var tag = TagKey.create(registryKey, tagId);
-                    rules.add(new Rule<>(negate, it -> it.is(tag)));
+                    var tagId = Identifier.of(rule.substring(1));
+                    var tag = TagKey.of(registryKey, tagId);
+                    rules.add(new Rule<>(negate, it -> it.isIn(tag)));
                 }
                 case '/' -> {
                     LOG.debug("\tNegate: {}, Regex    : {}", negate, rule);
                     Preconditions.checkArgument(rule.endsWith("/"), "Regex filter must also ends with /");
                     var pattern = Pattern.compile(rule.substring(1, rule.length() - 1));
-                    rules.add(new Rule<>(negate, it -> pattern.matcher(it.key().location().toString()).matches()));
+                    rules.add(new Rule<>(negate, it -> pattern.matcher(it.registryKey().getValue().toString()).matches()));
                 }
                 default -> {
                     LOG.debug("\tNegate: {}, ID       : {}", negate, rule);
-                    rules.add(new Rule<>(negate, it -> it.is(ResourceLocation.parse(rule))));
+                    rules.add(new Rule<>(negate, it -> it.matchesId(Identifier.of(rule))));
                 }
             }
         }

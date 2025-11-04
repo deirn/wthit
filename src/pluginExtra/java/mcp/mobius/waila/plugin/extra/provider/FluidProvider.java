@@ -12,10 +12,10 @@ import mcp.mobius.waila.api.component.WrappedComponent;
 import mcp.mobius.waila.api.data.FluidData;
 import mcp.mobius.waila.api.util.WNumbers;
 import mcp.mobius.waila.plugin.extra.data.FluidDataImpl;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.registry.Registries;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import net.minecraft.block.Block;
 
 public class FluidProvider extends DataProvider<FluidData, FluidDataImpl> {
 
@@ -38,7 +38,7 @@ public class FluidProvider extends DataProvider<FluidData, FluidDataImpl> {
     }
 
     @Override
-    protected void appendBody(ITooltip tooltip, FluidDataImpl data, IPluginConfig config, ResourceLocation objectId) {
+    protected void appendBody(ITooltip tooltip, FluidDataImpl data, IPluginConfig config, Identifier objectId) {
         addFluidTooltip(tooltip, data, config);
     }
 
@@ -65,9 +65,9 @@ public class FluidProvider extends DataProvider<FluidData, FluidDataImpl> {
             text += " " + displayUnit.symbol;
 
             var sprite = desc.sprite();
-            tooltip.setLine(FluidData.ID.withSuffix("." + BuiltInRegistries.FLUID.getKey(entry.fluid()).toLanguageKey()), new PairComponent(
+            tooltip.setLine(FluidData.ID.withSuffixedPath("." + Registries.FLUID.getId(entry.fluid()).toTranslationKey()), new PairComponent(
                 new WrappedComponent(desc.name()),
-                new SpriteBarComponent(ratio, sprite, 16, 16, desc.tint(), Component.literal(text))));
+                new SpriteBarComponent(ratio, sprite, 16, 16, desc.tint(), Text.literal(text))));
         }
     }
 

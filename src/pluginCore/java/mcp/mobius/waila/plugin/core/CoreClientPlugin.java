@@ -10,10 +10,10 @@ import mcp.mobius.waila.plugin.core.provider.FluidProvider;
 import mcp.mobius.waila.plugin.core.raycast.CoreRayCastVectorProvider;
 import mcp.mobius.waila.plugin.core.theme.GradientTheme;
 import mcp.mobius.waila.plugin.core.theme.NinePatchTheme;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.block.Block;
+import net.minecraft.block.FluidBlock;
 
 public class CoreClientPlugin implements IWailaClientPlugin {
 
@@ -31,8 +31,8 @@ public class CoreClientPlugin implements IWailaClientPlugin {
 
         registrar.icon(BlockProvider.INSTANCE, Block.class, 1100);
 
-        registrar.icon(FluidProvider.INSTANCE, LiquidBlock.class, PRIORITY);
-        registrar.head(FluidProvider.INSTANCE, LiquidBlock.class, PRIORITY);
+        registrar.icon(FluidProvider.INSTANCE, FluidBlock.class, PRIORITY);
+        registrar.head(FluidProvider.INSTANCE, FluidBlock.class, PRIORITY);
 
         registrar.icon(EntityProvider.INSTANCE, Entity.class, 1100);
         registrar.head(EntityProvider.INSTANCE, Entity.class, PRIORITY);

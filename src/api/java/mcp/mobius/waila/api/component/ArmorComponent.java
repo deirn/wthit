@@ -2,11 +2,11 @@ package mcp.mobius.waila.api.component;
 
 import mcp.mobius.waila.api.ITooltipComponent;
 import mcp.mobius.waila.api.__internal__.ApiSide;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
 
 /**
  * Component that renders an armor bar.
@@ -14,8 +14,8 @@ import net.minecraft.util.Mth;
 @ApiSide.ClientOnly
 public class ArmorComponent implements ITooltipComponent {
 
-    private static final ResourceLocation SPRITE_FULL = ResourceLocation.withDefaultNamespace("hud/armor_full");
-    private static final ResourceLocation SPRITE_HALF = ResourceLocation.withDefaultNamespace("hud/armor_half");
+    private static final Identifier SPRITE_FULL = Identifier.ofVanilla("hud/armor_full");
+    private static final Identifier SPRITE_HALF = Identifier.ofVanilla("hud/armor_half");
 
     /**
      * @param armor      the armor points, 1 full icon represent 2 points
@@ -23,7 +23,7 @@ public class ArmorComponent implements ITooltipComponent {
      */
     public ArmorComponent(int armor, int maxPerLine) {
         this.armor = armor;
-        this.iconCount = Mth.positiveCeilDiv(armor, 2);
+        this.iconCount = MathHelper.ceilDiv(armor, 2);
         this.lineWidth = Math.min(iconCount, maxPerLine);
     }
 
@@ -38,11 +38,11 @@ public class ArmorComponent implements ITooltipComponent {
 
     @Override
     public int getHeight() {
-        return (Mth.positiveCeilDiv(iconCount, lineWidth) * 3) + 6;
+        return (MathHelper.ceilDiv(iconCount, lineWidth) * 3) + 6;
     }
 
     @Override
-    public void render(GuiGraphics ctx, int x, int y, DeltaTracker delta) {
+    public void render(DrawContext ctx, int x, int y, RenderTickCounter delta) {
         var filled = armor / 2 - 1;
         var half = filled + armor % 2;
 
@@ -51,9 +51,9 @@ public class ArmorComponent implements ITooltipComponent {
             var iy = y + ((i / lineWidth) * 3);
 
             if (i <= filled) {
-                ctx.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE_FULL, ix, iy, 9, 9);
+                ctx.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SPRITE_FULL, ix, iy, 9, 9);
             } else if (i == half) {
-                ctx.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE_HALF, ix, iy, 9, 9);
+                ctx.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SPRITE_HALF, ix, iy, 9, 9);
             }
         }
     }

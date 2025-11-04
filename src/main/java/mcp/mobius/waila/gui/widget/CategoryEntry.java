@@ -14,13 +14,13 @@ import mcp.mobius.waila.api.WailaConstants;
 import mcp.mobius.waila.buildconst.Tl;
 import mcp.mobius.waila.gui.widget.value.ConfigValue;
 import mcp.mobius.waila.util.DisplayUtil;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
+import net.minecraft.util.Formatting;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.tooltip.Tooltip;
+import net.minecraft.client.gui.Element;
+import net.minecraft.screen.ScreenTexts;
+import net.minecraft.text.Text;
 import org.apache.commons.lang3.StringUtils;
 
 public class CategoryEntry extends ConfigListWidget.Entry {
@@ -35,11 +35,11 @@ public class CategoryEntry extends ConfigListWidget.Entry {
             """)
         .build();
 
-    public final Component title;
+    public final Text title;
 
     private final String key;
-    private final Button collapseButton;
-    private final Button expandAllButton;
+    private final ButtonWidget collapseButton;
+    private final ButtonWidget expandAllButton;
     private final List<ConfigListWidget.Entry> children = new ArrayList<>();
     private final Set<ConfigValue<?, ?>> hiddenValues = new HashSet<>();
 
@@ -49,16 +49,16 @@ public class CategoryEntry extends ConfigListWidget.Entry {
 
     public CategoryEntry(String title) {
         this.key = title;
-        this.title = Component.translatable(title).withStyle(ChatFormatting.BOLD);
-        this.collapseButton = DisplayUtil.createButton(0, 0, 12, 12, CommonComponents.EMPTY, b -> toggleCollapse());
-        this.expandAllButton = DisplayUtil.createButton(0, 0, 20, 12, Component.literal("++"), b -> {
+        this.title = Text.translatable(title).formatted(Formatting.BOLD);
+        this.collapseButton = DisplayUtil.createButton(0, 0, 12, 12, ScreenTexts.EMPTY, b -> toggleCollapse());
+        this.expandAllButton = DisplayUtil.createButton(0, 0, 20, 12, Text.literal("++"), b -> {
             setCollapse(false, true);
             list.init();
             list.setFocused(this);
             setFocused(b);
         });
 
-        expandAllButton.setTooltip(Tooltip.create(Component.translatable(Tl.Config.EXPAND_ALL)));
+        expandAllButton.setTooltip(Tooltip.of(Text.translatable(Tl.Config.EXPAND_ALL)));
         collapsed = Boolean.TRUE.equals(STATES.get().putIfAbsent(key, false));
         STATES.save();
     }
@@ -92,7 +92,7 @@ public class CategoryEntry extends ConfigListWidget.Entry {
         if (category == null) initValues(list);
 
         var expand = !collapsed || list.filter != null;
-        collapseButton.setMessage(Component.literal(!expand ? "+" : "-"));
+        collapseButton.setMessage(Text.literal(!expand ? "+" : "-"));
 
         var added = 1;
         var matchCategory = StringUtils.containsIgnoreCase(title.getString(), list.filter);
@@ -144,13 +144,13 @@ public class CategoryEntry extends ConfigListWidget.Entry {
     }
 
     @Override
-    protected void gatherChildren(ImmutableList.Builder<GuiEventListener> children) {
+    protected void gatherChildren(ImmutableList.Builder<Element> children) {
         children.add(collapseButton);
         children.add(expandAllButton);
     }
 
     @Override
-    protected void drawEntry(GuiGraphics ctx, int index, int rowTop, int rowLeft, int width, int height, int mouseX, int mouseY, boolean hovered, float deltaTime) {
+    protected void drawEntry(DrawContext ctx, int index, int rowTop, int rowLeft, int width, int height, int mouseX, int mouseY, boolean hovered, float deltaTime) {
         var buttonY = rowTop + (height - collapseButton.getHeight()) / 2;
         var hasFilter = list.filter != null;
 
@@ -158,7 +158,7 @@ public class CategoryEntry extends ConfigListWidget.Entry {
         collapseButton.setX(rowLeft);
         collapseButton.setY(buttonY);
         collapseButton.render(ctx, mouseX, mouseY, deltaTime);
-        ctx.drawString(client.font, title, rowLeft + collapseButton.getWidth() + 4, rowTop + ((height - client.font.lineHeight) / 2) + 1, 0xFFFFFFFF);
+        ctx.drawTextWithShadow(client.textRenderer, title, rowLeft + collapseButton.getWidth() + 4, rowTop + ((height - client.textRenderer.fontHeight) / 2) + 1, 0xFFFFFFFF);
 
         expandAllButton.active = hasNested && !hasFilter;
         if (expandAllButton.active) {

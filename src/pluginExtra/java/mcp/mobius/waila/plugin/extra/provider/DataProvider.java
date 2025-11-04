@@ -21,32 +21,32 @@ import mcp.mobius.waila.api.IServerAccessor;
 import mcp.mobius.waila.api.ITooltip;
 import mcp.mobius.waila.api.WailaConstants;
 import mcp.mobius.waila.plugin.extra.config.ExtraBlacklistConfig;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.registry.Registries;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.util.Identifier;
+import net.minecraft.entity.Entity;
+import net.minecraft.block.entity.BlockEntity;
 
 public abstract class DataProvider<A extends IData, I extends A> implements IBlockComponentProvider, IEntityComponentProvider {
 
     public static final Map<IData.Type<?>, DataProvider<?, ?>> INSTANCES = new HashMap<>();
 
     private final IData.Type<A> type;
-    private final StreamCodec<RegistryFriendlyByteBuf, I> codec;
+    private final PacketCodec<RegistryByteBuf, I> codec;
 
-    protected final ResourceLocation enabledBlockOption;
-    protected final ResourceLocation enabledEntityOption;
+    protected final Identifier enabledBlockOption;
+    protected final Identifier enabledEntityOption;
     protected final IJsonConfig<ExtraBlacklistConfig> blacklistConfig;
 
-    protected DataProvider(IData.Type<A> type, StreamCodec<RegistryFriendlyByteBuf, I> codec) {
+    protected DataProvider(IData.Type<A> type, PacketCodec<RegistryByteBuf, I> codec) {
         this.type = type;
         this.codec = codec;
 
         enabledBlockOption = createConfigKey("enabled_block");
         enabledEntityOption = createConfigKey("enabled_entity");
 
-        var tagId = ResourceLocation.fromNamespaceAndPath(WailaConstants.NAMESPACE, "extra/" + type.id().getPath() + "_blacklist");
+        var tagId = Identifier.of(WailaConstants.NAMESPACE, "extra/" + type.id().getPath() + "_blacklist");
 
         blacklistConfig = IJsonConfig.of(ExtraBlacklistConfig.class)
             .file(WailaConstants.NAMESPACE + "/extra/" + type.id().getPath() + "_blacklist")
@@ -81,8 +81,8 @@ public abstract class DataProvider<A extends IData, I extends A> implements IBlo
         registrar.body((IEntityComponentProvider) this, Entity.class, priority);
     }
 
-    protected final ResourceLocation createConfigKey(String path) {
-        return ResourceLocation.fromNamespaceAndPath(WailaConstants.NAMESPACE + "x", type.id().getPath() + "." + path);
+    protected final Identifier createConfigKey(String path) {
+        return Identifier.of(WailaConstants.NAMESPACE + "x", type.id().getPath() + "." + path);
     }
 
     protected void registerAdditions(ICommonRegistrar registrar, int priority) {
@@ -91,10 +91,10 @@ public abstract class DataProvider<A extends IData, I extends A> implements IBlo
     protected void registerAdditions(IClientRegistrar registrar, int priority) {
     }
 
-    protected abstract void appendBody(ITooltip tooltip, I i, IPluginConfig config, ResourceLocation objectId);
+    protected abstract void appendBody(ITooltip tooltip, I i, IPluginConfig config, Identifier objectId);
 
     @SuppressWarnings("unchecked")
-    protected void appendBody(ITooltip tooltip, IDataReader reader, IPluginConfig config, ResourceLocation objectId) {
+    protected void appendBody(ITooltip tooltip, IDataReader reader, IPluginConfig config, Identifier objectId) {
         var data = (I) reader.get(type);
         if (data == null) return;
 
@@ -108,7 +108,7 @@ public abstract class DataProvider<A extends IData, I extends A> implements IBlo
         var blockEntityType = Objects.<BlockEntity>requireNonNull(accessor.getBlockEntity()).getType();
         if (blacklistConfig.get().getView().blockEntityFilter.matches(blockEntityType)) return;
 
-        var blockEntityId = Objects.requireNonNull(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntityType));
+        var blockEntityId = Objects.requireNonNull(Registries.BLOCK_ENTITY_TYPE.getId(blockEntityType));
         appendBody(tooltip, accessor.getData(), config, blockEntityId);
     }
 
@@ -118,7 +118,7 @@ public abstract class DataProvider<A extends IData, I extends A> implements IBlo
         var entityType = accessor.getEntity().getType();
         if (blacklistConfig.get().getView().entityFilter.matches(entityType)) return;
 
-        appendBody(tooltip, accessor.getData(), config, BuiltInRegistries.ENTITY_TYPE.getKey(entityType));
+        appendBody(tooltip, accessor.getData(), config, Registries.ENTITY_TYPE.getId(entityType));
     }
 
     private class BlockDataProvider implements IDataProvider<BlockEntity> {
@@ -126,7 +126,7 @@ public abstract class DataProvider<A extends IData, I extends A> implements IBlo
         @Override
         public void appendData(IDataWriter data, IServerAccessor<BlockEntity> accessor, IPluginConfig config) {
             var target = accessor.getTarget();
-            var state = target.getBlockState();
+            var state = target.getCachedState();
             var blockEntityType = target.getType();
 
             if (!config.getBoolean(enabledBlockOption)

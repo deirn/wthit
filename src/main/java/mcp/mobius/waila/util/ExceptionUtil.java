@@ -5,8 +5,8 @@ import java.util.Set;
 
 import mcp.mobius.waila.api.ITooltip;
 import mcp.mobius.waila.api.WailaConstants;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
+import net.minecraft.util.Formatting;
+import net.minecraft.text.Text;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,9 +24,9 @@ public final class ExceptionUtil {
         }
 
         if (tooltip != null) {
-            tooltip.setLine(WailaConstants.ERROR_TAG, Component
+            tooltip.setLine(WailaConstants.ERROR_TAG, Text
                 .literal("Error on " + errorName + "\nSee logs for more info")
-                .withStyle(ChatFormatting.RED));
+                .formatted(Formatting.RED));
         }
 
         return log;

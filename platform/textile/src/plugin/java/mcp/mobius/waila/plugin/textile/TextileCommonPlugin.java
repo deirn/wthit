@@ -4,7 +4,7 @@ import mcp.mobius.waila.api.ICommonRegistrar;
 import mcp.mobius.waila.api.IWailaCommonPlugin;
 import mcp.mobius.waila.plugin.textile.provider.FluidStorageProvider;
 import mcp.mobius.waila.plugin.textile.provider.ItemStorageProvider;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntity;
 
 public abstract class TextileCommonPlugin implements IWailaCommonPlugin {
 

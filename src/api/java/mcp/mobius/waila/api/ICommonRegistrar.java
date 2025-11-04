@@ -2,14 +2,14 @@ package mcp.mobius.waila.api;
 
 import java.nio.file.Path;
 
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.util.Identifier;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.block.Block;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityType;
 import org.jetbrains.annotations.ApiStatus;
 
 /**
@@ -36,12 +36,12 @@ public interface ICommonRegistrar {
      * This method allows server to disable the option remotely for all connected clients,
      * the clients can then toggle the option for their own side only if it is enabled on the server.
      *
-     * @param key        the namespaced key to be used with {@link IPluginConfig#getBoolean(ResourceLocation)}
+     * @param key        the namespaced key to be used with {@link IPluginConfig#getBoolean(Identifier)}
      * @param clientOnly whether the feature available on client-only, e.g. not using {@linkplain IDataProvider server data}
      *
      * @see <a href="#config-tl">The configuration translation documentation</a>
      */
-    void featureConfig(ResourceLocation key, boolean clientOnly);
+    void featureConfig(Identifier key, boolean clientOnly);
 
     /**
      * Registers a namespaced config key to be accessed within data providers.
@@ -54,7 +54,7 @@ public interface ICommonRegistrar {
      *
      * @see <a href="#config-tl">The configuration translation documentation</a>
      */
-    void localConfig(ResourceLocation key, boolean defaultValue);
+    void localConfig(Identifier key, boolean defaultValue);
 
     /**
      * Registers a namespaced config key to be accessed within data providers.
@@ -68,7 +68,7 @@ public interface ICommonRegistrar {
      *
      * @see <a href="#config-tl">The configuration translation documentation</a>
      */
-    void localConfig(ResourceLocation key, int defaultValue, IntFormat format);
+    void localConfig(Identifier key, int defaultValue, IntFormat format);
 
     /**
      * Registers a namespaced config key to be accessed within data providers.
@@ -81,7 +81,7 @@ public interface ICommonRegistrar {
      *
      * @see <a href="#config-tl">The configuration translation documentation</a>
      */
-    default void localConfig(ResourceLocation key, int defaultValue) {
+    default void localConfig(Identifier key, int defaultValue) {
         localConfig(key, defaultValue, IntFormat.DECIMAL);
     }
 
@@ -96,7 +96,7 @@ public interface ICommonRegistrar {
      *
      * @see <a href="#config-tl">The configuration translation documentation</a>
      */
-    void localConfig(ResourceLocation key, double defaultValue);
+    void localConfig(Identifier key, double defaultValue);
 
     /**
      * Registers a namespaced config key to be accessed within data providers.
@@ -109,7 +109,7 @@ public interface ICommonRegistrar {
      *
      * @see <a href="#config-tl">The configuration translation documentation</a>
      */
-    void localConfig(ResourceLocation key, String defaultValue);
+    void localConfig(Identifier key, String defaultValue);
 
     /**
      * Registers a namespaced config key to be accessed within data providers.
@@ -120,7 +120,7 @@ public interface ICommonRegistrar {
      * @param key          the namespaced key
      * @param defaultValue the default value
      */
-    <T extends Enum<T>> void localConfig(ResourceLocation key, T defaultValue);
+    <T extends Enum<T>> void localConfig(Identifier key, T defaultValue);
 
     /**
      * Adds an entry to the config screen to open a file with external editor.
@@ -134,7 +134,7 @@ public interface ICommonRegistrar {
      * @see IJsonConfig
      * @see <a href="#config-tl">The configuration translation documentation</a>
      */
-    void externalConfig(ResourceLocation key, Path path);
+    void externalConfig(Identifier key, Path path);
 
     /**
      * Registers a namespaced config key to be accessed within data providers.
@@ -147,7 +147,7 @@ public interface ICommonRegistrar {
      *
      * @see <a href="#config-tl">The configuration translation documentation</a>
      */
-    void syncedConfig(ResourceLocation key, boolean defaultValue, boolean clientOnlyValue);
+    void syncedConfig(Identifier key, boolean defaultValue, boolean clientOnlyValue);
 
     /**
      * Registers a namespaced config key to be accessed within data providers.
@@ -161,7 +161,7 @@ public interface ICommonRegistrar {
      *
      * @see <a href="#config-tl">The configuration translation documentation</a>
      */
-    void syncedConfig(ResourceLocation key, int defaultValue, int clientOnlyValue, IntFormat format);
+    void syncedConfig(Identifier key, int defaultValue, int clientOnlyValue, IntFormat format);
 
     /**
      * Registers a namespaced config key to be accessed within data providers.
@@ -174,7 +174,7 @@ public interface ICommonRegistrar {
      *
      * @see <a href="#config-tl">The configuration translation documentation</a>
      */
-    default void syncedConfig(ResourceLocation key, int defaultValue, int clientOnlyValue) {
+    default void syncedConfig(Identifier key, int defaultValue, int clientOnlyValue) {
         syncedConfig(key, defaultValue, clientOnlyValue, IntFormat.DECIMAL);
     }
 
@@ -189,7 +189,7 @@ public interface ICommonRegistrar {
      *
      * @see <a href="#config-tl">The configuration translation documentation</a>
      */
-    void syncedConfig(ResourceLocation key, double defaultValue, double clientOnlyValue);
+    void syncedConfig(Identifier key, double defaultValue, double clientOnlyValue);
 
     /**
      * Registers a namespaced config key to be accessed within data providers.
@@ -202,7 +202,7 @@ public interface ICommonRegistrar {
      *
      * @see <a href="#config-tl">The configuration translation documentation</a>
      */
-    void syncedConfig(ResourceLocation key, String defaultValue, String clientOnlyValue);
+    void syncedConfig(Identifier key, String defaultValue, String clientOnlyValue);
 
     /**
      * Registers a namespaced config key to be accessed within data providers.
@@ -215,14 +215,14 @@ public interface ICommonRegistrar {
      *
      * @see <a href="#config-tl">The configuration translation documentation</a>
      */
-    <T extends Enum<T>> void syncedConfig(ResourceLocation key, T defaultValue, T clientOnlyValue);
+    <T extends Enum<T>> void syncedConfig(Identifier key, T defaultValue, T clientOnlyValue);
 
     /**
      * Registers config key aliases that will be migrated gracefully to the actual key.
      * <p>
      * Also sync the value using aliased keys, so outdated client can still get the correct value.
      */
-    void configAlias(ResourceLocation actual, ResourceLocation... aliases);
+    void configAlias(Identifier actual, Identifier... aliases);
 
     /**
      * Adds the specified entity types to the default blacklist.
@@ -281,7 +281,7 @@ public interface ICommonRegistrar {
     }
 
     /**
-     * Registers an {@link IDataProvider<BlockEntity>} instance for data syncing purposes. A {@link BlockEntity}
+     * Registers an {@link IDataProvider< BlockEntity >} instance for data syncing purposes. A {@link BlockEntity}
      * is also an acceptable class type.
      *
      * @param provider the data provider instance
@@ -293,7 +293,7 @@ public interface ICommonRegistrar {
     <T, BE extends BlockEntity> void blockData(IDataProvider<BE> provider, Class<T> clazz, int priority);
 
     /**
-     * Registers an {@link IDataProvider<BlockEntity>} instance with
+     * Registers an {@link IDataProvider< BlockEntity >} instance with
      * {@linkplain WailaConstants#DEFAULT_PRIORITY default priority} for data syncing purposes.
      * A {@link BlockEntity} is also an acceptable class type.
      *
@@ -333,7 +333,7 @@ public interface ICommonRegistrar {
     }
 
     /**
-     * Registers an {@link IDataProvider<Entity>} instance for data syncing purposes.
+     * Registers an {@link IDataProvider< Entity >} instance for data syncing purposes.
      *
      * @param provider the data provider instance
      * @param clazz    the highest level class to apply to
@@ -344,7 +344,7 @@ public interface ICommonRegistrar {
     <T, E extends Entity> void entityData(IDataProvider<E> provider, Class<T> clazz, int priority);
 
     /**
-     * Registers an {@link IDataProvider<Entity>} instance with
+     * Registers an {@link IDataProvider< Entity >} instance with
      * {@linkplain WailaConstants#DEFAULT_PRIORITY default priority} for data syncing purposes.
      *
      * @param provider the data provider instance
@@ -360,7 +360,7 @@ public interface ICommonRegistrar {
      * @param type  the data type
      * @param codec the data-to-buffer codec
      */
-    <D extends IData> void dataType(IData.Type<D> type, StreamCodec<? super RegistryFriendlyByteBuf, ? extends D> codec);
+    <D extends IData> void dataType(IData.Type<D> type, PacketCodec<? super RegistryByteBuf, ? extends D> codec);
 
 
 }

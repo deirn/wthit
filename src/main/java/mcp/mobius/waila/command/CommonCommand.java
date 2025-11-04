@@ -12,14 +12,21 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import mcp.mobius.waila.buildconst.Tl;
 import mcp.mobius.waila.plugin.PluginInfo;
-import net.minecraft.ChatFormatting;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Formatting;
+import net.minecraft.command.argument.IdentifierArgumentType;
+import net.minecraft.text.Text;
+import net.minecraft.text.Texts;
+import net.minecraft.text.HoverEvent;
+import net.minecraft.util.Identifier;
 
-import static net.minecraft.commands.SharedSuggestionProvider.suggestResource;
+// TODO(Ravel): ambiguous static import, members with name suggestResource have different new names
+// method suggestResource(Ljava/lang/Iterable;Lcom/mojang/brigadier/suggestion/SuggestionsBuilder;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture; -> suggestIdentifiers
+// method suggestResource(Ljava/util/stream/Stream;Lcom/mojang/brigadier/suggestion/SuggestionsBuilder;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture; -> suggestIdentifiers
+// method suggestResource(Ljava/lang/Iterable;Lcom/mojang/brigadier/suggestion/SuggestionsBuilder;)Ljava/util/concurrent/CompletableFuture; -> suggestIdentifiers
+// method suggestResource(Ljava/lang/Iterable;Lcom/mojang/brigadier/suggestion/SuggestionsBuilder;Ljava/util/function/Function;Ljava/util/function/Function;)Ljava/util/concurrent/CompletableFuture; -> suggestFromIdentifier
+// method suggestResource(Ljava/util/stream/Stream;Lcom/mojang/brigadier/suggestion/SuggestionsBuilder;)Ljava/util/concurrent/CompletableFuture; -> suggestIdentifiers
+// method suggestResource(Ljava/util/stream/Stream;Lcom/mojang/brigadier/suggestion/SuggestionsBuilder;Ljava/util/function/Function;Ljava/util/function/Function;)Ljava/util/concurrent/CompletableFuture; -> suggestFromIdentifier
+import static net.minecraft.command.CommandSource.suggestResource;
 
 public abstract class CommonCommand<S, E extends Executor> {
 
@@ -35,9 +42,9 @@ public abstract class CommonCommand<S, E extends Executor> {
 
     protected abstract <T> RequiredArgumentBuilder<S, T> argument(String name, ArgumentType<T> type);
 
-    protected abstract void success(S source, Supplier<Component> msg);
+    protected abstract void success(S source, Supplier<Text> msg);
 
-    protected abstract void fail(S source, Component msg);
+    protected abstract void fail(S source, Text msg);
 
     protected abstract E getExecutor(S source);
 
@@ -70,13 +77,13 @@ public abstract class CommonCommand<S, E extends Executor> {
             .pop("list")
 
             .then(literal("enable"))
-            .then(argument("name", ResourceLocationArgument.id()))
+            .then(argument("name", IdentifierArgumentType.identifier()))
             .suggests(suggestPlugins(false))
             .executes(context -> modifyPlugin(context, true))
             .pop("name", "enable")
 
             .then(literal("disable"))
-            .then(argument("name", ResourceLocationArgument.id()))
+            .then(argument("name", IdentifierArgumentType.identifier()))
             .suggests(suggestPlugins(true))
             .executes(context -> modifyPlugin(context, false))
             .pop("name", "disable")
@@ -87,7 +94,7 @@ public abstract class CommonCommand<S, E extends Executor> {
                 var executor = getExecutor(source);
 
                 executor.execute(() -> reloadPlugins(executor));
-                success(source, () -> Component.translatable(Tl.Command.Plugin.RELOAD));
+                success(source, () -> Text.translatable(Tl.Command.Plugin.RELOAD));
                 return 1;
             })
             .pop("reload")
@@ -105,21 +112,21 @@ public abstract class CommonCommand<S, E extends Executor> {
     private int listPlugins(S source, boolean enabled) {
         var plugins = getPlugins(enabled).toList();
 
-        if (plugins.isEmpty()) success(source, () -> Component.translatable(
+        if (plugins.isEmpty()) success(source, () -> Text.translatable(
             enabled ? Tl.Command.Plugin.List.Enabled.NONE : Tl.Command.Plugin.List.Available.NONE));
-        else success(source, () -> Component.translatable(
+        else success(source, () -> Text.translatable(
             enabled ? Tl.Command.Plugin.List.Enabled.SUCCESS : Tl.Command.Plugin.List.Available.SUCCESS,
             plugins.size(),
-            ComponentUtils.formatList(plugins, p -> ComponentUtils.wrapInSquareBrackets(Component.literal(p.getPluginId().toString())).withStyle(s -> s
-                .withColor(enabled ? ChatFormatting.GREEN : ChatFormatting.RED)
-                .withHoverEvent(new HoverEvent.ShowText(Component.empty().append(p.getModInfo().getName()))))
+            Texts.join(plugins, p -> Texts.bracketed(Text.literal(p.getPluginId().toString())).styled(s -> s
+                .withColor(enabled ? Formatting.GREEN : Formatting.RED)
+                .withHoverEvent(new HoverEvent.ShowText(Text.empty().append(p.getModInfo().getName()))))
             )));
 
         return plugins.size();
     }
 
     private SuggestionProvider<S> suggestPlugins(boolean enabled) {
-        return (context, builder) -> suggestResource(getPlugins(enabled)
+        return (context, builder) -> suggestIdentifiers(getPlugins(enabled)
             .filter(it -> !it.isLocked() && !isPluginDisabledOnServer(it))
             .map(PluginInfo::getPluginId), builder);
     }
@@ -128,22 +135,22 @@ public abstract class CommonCommand<S, E extends Executor> {
         var source = context.getSource();
         var executor = getExecutor(source);
 
-        var id = context.getArgument("name", ResourceLocation.class);
+        var id = context.getArgument("name", Identifier.class);
         var name = id.toString();
 
         var plugin = PluginInfo.get(id);
         if (plugin == null) {
-            fail(source, Component.translatable(Tl.Command.Plugin.UNKNOWN, name));
+            fail(source, Text.translatable(Tl.Command.Plugin.UNKNOWN, name));
             return 0;
         }
 
         if (plugin.isLocked()) {
-            fail(source, Component.translatable(Tl.Command.Plugin.LOCKED, name));
+            fail(source, Text.translatable(Tl.Command.Plugin.LOCKED, name));
             return 0;
         }
 
         if (isPluginDisabledOnServer(plugin)) {
-            fail(source, Component.translatable(Tl.Command.Plugin.DISABLED_ON_SERVER, name));
+            fail(source, Text.translatable(Tl.Command.Plugin.DISABLED_ON_SERVER, name));
             return 0;
         }
 
@@ -152,7 +159,7 @@ public abstract class CommonCommand<S, E extends Executor> {
             reloadPlugins(executor);
         });
 
-        success(source, () -> Component.translatable(
+        success(source, () -> Text.translatable(
             enable ? Tl.Command.Plugin.Modify.ENABLE : Tl.Command.Plugin.Modify.DISABLE,
             name));
         return 1;

@@ -16,14 +16,14 @@ import mcp.mobius.waila.mixin.PlayerTabOverlayAccess;
 import mcp.mobius.waila.pick.PickerResults;
 import mcp.mobius.waila.registry.Registrar;
 import mcp.mobius.waila.util.ProfilerUtil;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.ChatScreen;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.util.Formatting;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.ChatScreen;
+import net.minecraft.text.Text;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.block.FluidBlock;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 
 import static mcp.mobius.waila.gui.hud.ComponentHandler.gatherBlock;
@@ -38,7 +38,7 @@ public class TooltipHandler {
 
     private static final ConfigTooltipRendererState STATE = new ConfigTooltipRendererState();
     private static final Tooltip TOOLTIP = new Tooltip();
-    private static final Component SNEAK_DETAIL = Component.translatable(Tl.Tooltip.SNEAK_FOR_DETAILS).withStyle(ChatFormatting.ITALIC);
+    private static final Text SNEAK_DETAIL = Text.translatable(Tl.Tooltip.SNEAK_FOR_DETAILS).formatted(Formatting.ITALIC);
 
     private enum ProcessResult {
         CONTINUE, BREAK
@@ -57,15 +57,15 @@ public class TooltipHandler {
     private static boolean _tick(TooltipRenderer.State state, boolean inspect) {
         STATE.render = false;
 
-        var client = Minecraft.getInstance();
+        var client = MinecraftClient.getInstance();
         var config = WailaClient.CONFIG.get();
         var binds = config.getKeyBinds();
         var general = config.getGeneral();
 
-        if (client.level == null) return false;
-        if (client.gameMode == null) return false;
+        if (client.world == null) return false;
+        if (client.interactionManager == null) return false;
 
-        Player player = client.player;
+        PlayerEntity player = client.player;
         if (player == null) return false;
 
         var camera = client.getCameraEntity();
@@ -76,19 +76,19 @@ public class TooltipHandler {
         }
 
         if (!inspect) {
-            if (client.options.hideGui) return false;
-            if (client.screen != null && !(client.screen instanceof ChatScreen)) return false;
+            if (client.options.hudHidden) return false;
+            if (client.currentScreen != null && !(client.currentScreen instanceof ChatScreen)) return false;
             if (!general.isDisplayTooltip()) return false;
             if (general.getDisplayMode() == IWailaConfig.General.DisplayMode.HOLD_KEY && !binds.getShowOverlay().isDown()) return false;
-            if (general.isHideFromPlayerList() && ((PlayerTabOverlayAccess) client.gui.getTabList()).wthit_isVisible()) return false;
-            if (general.isHideFromDebug() && client.debugEntries.isF3Visible()) return false;
+            if (general.isHideFromPlayerList() && ((PlayerTabOverlayAccess) client.inGameHud.getPlayerListHud()).wthit_isVisible()) return false;
+            if (general.isHideFromDebug() && client.debugHudEntryList.isF3Enabled()) return false;
         }
 
-        var frameTime = client.getDeltaTracker().getGameTimeDeltaPartialTick(true);
-        var pickRange = Math.max(player.blockInteractionRange(), player.entityInteractionRange());
+        var frameTime = client.getRenderTickCounter().getTickProgress(true);
+        var pickRange = Math.max(player.getBlockInteractionRange(), player.getEntityInteractionRange());
         var results = PickerResults.get();
-        Vec3 castOrigin = null;
-        Vec3 castDirection = null;
+        Vec3d castOrigin = null;
+        Vec3d castDirection = null;
 
         for (var entry : Registrar.get().raycastVectorProviders.get(Object.class)) {
             var provider = entry.instance();
@@ -96,7 +96,7 @@ public class TooltipHandler {
 
             castOrigin = provider.getOrigin(frameTime);
             castDirection = provider.getDirection(frameTime);
-            RayCaster.cast(client.level, camera, castOrigin, castDirection, pickRange, results);
+            RayCaster.cast(client.world, camera, castOrigin, castDirection, pickRange, results);
             break;
         }
 
@@ -109,7 +109,7 @@ public class TooltipHandler {
         return true;
     }
 
-    private static ProcessResult redirectTarget(TooltipRenderer.State state, HitResult target, TargetRedirector redirector, Minecraft client, Player player, Vec3 castOrigin, Vec3 castDirection, double pickRange, WailaConfig.General config) {
+    private static ProcessResult redirectTarget(TooltipRenderer.State state, HitResult target, TargetRedirector redirector, MinecraftClient client, PlayerEntity player, Vec3d castOrigin, Vec3d castDirection, double pickRange, WailaConfig.General config) {
         if (redirector.nowhere) return ProcessResult.BREAK;
         if (redirector.behind) return ProcessResult.CONTINUE;
 
@@ -119,14 +119,14 @@ public class TooltipHandler {
 
         return processTarget(
             state, redirect, client, player,
-            castOrigin.subtract(target.getLocation().subtract(redirect.getLocation())),
+            castOrigin.subtract(target.getPos().subtract(redirect.getPos())),
             castDirection, pickRange, config);
     }
 
-    private static ProcessResult processTarget(TooltipRenderer.State state, HitResult target, Minecraft client, Player player, Vec3 castOrigin, Vec3 castDirection, double pickRange, WailaConfig.General config) {
+    private static ProcessResult processTarget(TooltipRenderer.State state, HitResult target, MinecraftClient client, PlayerEntity player, Vec3d castOrigin, Vec3d castDirection, double pickRange, WailaConfig.General config) {
         var accessor = ClientAccessor.INSTANCE;
 
-        accessor.set(client.level, player, target, client.getCameraEntity(), castOrigin, castDirection, pickRange, client.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+        accessor.set(client.world, player, target, client.getCameraEntity(), castOrigin, castDirection, pickRange, client.getRenderTickCounter().getTickProgress(true));
 
         TooltipRenderer.beginBuild(state);
 
@@ -159,7 +159,7 @@ public class TooltipHandler {
                 return redirectTarget(state, target, redirector, client, player, castOrigin, castDirection, pickRange, config);
             }
 
-            if (block instanceof LiquidBlock) {
+            if (block instanceof FluidBlock) {
                 if (!PluginConfig.CLIENT.getBoolean(WailaConstants.CONFIG_SHOW_FLUID)) return ProcessResult.CONTINUE;
             } else if (!PluginConfig.CLIENT.getBoolean(WailaConstants.CONFIG_SHOW_BLOCK)) {
                 return ProcessResult.CONTINUE;
@@ -179,7 +179,7 @@ public class TooltipHandler {
             TOOLTIP.clear();
             gatherBlock(accessor, TOOLTIP, BODY);
 
-            if (config.isShiftForDetails() && !TOOLTIP.isEmpty() && !player.isShiftKeyDown()) {
+            if (config.isShiftForDetails() && !TOOLTIP.isEmpty() && !player.isSneaking()) {
                 if (!config.isHideShiftText()) {
                     TooltipRenderer.add(new Line(null).with(SNEAK_DETAIL));
                 }
@@ -223,7 +223,7 @@ public class TooltipHandler {
             TOOLTIP.clear();
             gatherEntity(targetEnt, accessor, TOOLTIP, BODY);
 
-            if (config.isShiftForDetails() && !TOOLTIP.isEmpty() && !player.isShiftKeyDown()) {
+            if (config.isShiftForDetails() && !TOOLTIP.isEmpty() && !player.isSneaking()) {
                 if (!config.isHideShiftText()) {
                     TooltipRenderer.add(new Line(null).with(SNEAK_DETAIL));
                 }

@@ -13,17 +13,17 @@ import mcp.mobius.waila.gui.hud.InspectComponent;
 import mcp.mobius.waila.gui.hud.TooltipHandler;
 import mcp.mobius.waila.gui.hud.TooltipRenderer;
 import mcp.mobius.waila.util.Log;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.Click;
+import net.minecraft.text.Text;
 import org.jetbrains.annotations.NotNull;
 
 public class InspectorScreen extends YesIAmSureTheClientInstanceIsPresentByTheTimeIUseItScreen {
 
     private static final Log LOG = Log.create();
     private static final String API_COMPONENTS = "mcp.mobius.waila.api.component.";
-    private static final Component TITLE = Component.translatable(Tl.Gui.Inspector.TITLE);
+    private static final Text TITLE = Text.translatable(Tl.Gui.Inspector.TITLE);
     private static final State STATE = new State();
 
     private final Renderer renderer = new Renderer();
@@ -46,37 +46,37 @@ public class InspectorScreen extends YesIAmSureTheClientInstanceIsPresentByTheTi
     }
 
     @Override
-    public void onClose() {
-        super.onClose();
+    public void close() {
+        super.close();
         TooltipHandler.tick();
     }
 
     @Override
-    public void render(@NotNull GuiGraphics ctx, int mouseX, int mouseY, float tickDelta) {
+    public void render(@NotNull DrawContext ctx, int mouseX, int mouseY, float tickDelta) {
         super.render(ctx, mouseX, mouseY, tickDelta);
 
         if (!hoveredComponent.isEmpty()) {
-            var h = minecraft.font.lineHeight + 2;
+            var h = minecraft.textRenderer.fontHeight + 2;
 
             var component = hoveredComponent.getFirst();
             if (component instanceof InspectComponent wrapper) component = wrapper.actual;
             var clazz = component.getClass().getName();
             if (clazz.startsWith(API_COMPONENTS)) clazz = clazz.substring(API_COMPONENTS.length());
-            ctx.drawString(minecraft.font, Component.literal(clazz), 5, 5, 0xFFFFFFFF);
+            ctx.drawTextWithShadow(minecraft.textRenderer, Text.literal(clazz), 5, 5, 0xFFFFFFFF);
 
             var y = 1;
             var wrapper = (InspectComponent) hoveredComponent.getLast();
             var tag = wrapper.tag == null ? null : wrapper.tag.toString();
-            if (tag != null) ctx.drawString(minecraft.font, Component.translatable(Tl.Gui.Inspector.TAG, tag), 5, 5 + h * (y++), 0xFFFFFFFF);
+            if (tag != null) ctx.drawTextWithShadow(minecraft.textRenderer, Text.translatable(Tl.Gui.Inspector.TAG, tag), 5, 5 + h * (y++), 0xFFFFFFFF);
 
             var provider = wrapper.origin.instance().getClass().getName();
-            ctx.drawString(minecraft.font, Component.translatable(Tl.Gui.Inspector.PROVIDER, provider), 5, 5 + h * (y++), 0xFFFFFFFF);
+            ctx.drawTextWithShadow(minecraft.textRenderer, Text.translatable(Tl.Gui.Inspector.PROVIDER, provider), 5, 5 + h * (y++), 0xFFFFFFFF);
 
             var pluginId = wrapper.origin.plugin().getPluginId().toString();
-            ctx.drawString(minecraft.font, Component.translatable(Tl.Gui.Inspector.PLUGIN_ID, pluginId), 5, 5 + h * (y++), 0xFFFFFFFF);
+            ctx.drawTextWithShadow(minecraft.textRenderer, Text.translatable(Tl.Gui.Inspector.PLUGIN_ID, pluginId), 5, 5 + h * (y++), 0xFFFFFFFF);
 
             var mod = wrapper.origin.plugin().getModInfo();
-            ctx.drawString(minecraft.font, Component.translatable(Tl.Gui.Inspector.MOD, mod.getName(), mod.getId()), 5, 5 + h * y, 0xFFFFFFFF);
+            ctx.drawTextWithShadow(minecraft.textRenderer, Text.translatable(Tl.Gui.Inspector.MOD, mod.getName(), mod.getId()), 5, 5 + h * y, 0xFFFFFFFF);
         }
 
         if (tickSuccess) {
@@ -85,13 +85,13 @@ public class InspectorScreen extends YesIAmSureTheClientInstanceIsPresentByTheTi
             hoveredComponent.clear();
 
             ComponentRenderer.set(renderer);
-            TooltipRenderer.render(ctx, minecraft.getDeltaTracker());
+            TooltipRenderer.render(ctx, minecraft.getRenderTickCounter());
             ComponentRenderer.set(null);
         }
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
+    public boolean mouseClicked(Click event, boolean doubled) {
         if (!hoveredComponent.isEmpty()) {
             var sb = new StringBuilder();
 
@@ -120,7 +120,7 @@ public class InspectorScreen extends YesIAmSureTheClientInstanceIsPresentByTheTi
         int mouseX, mouseY;
 
         @Override
-        public void render(GuiGraphics ctx, ITooltipComponent component, int x, int y, int cw, int ch, DeltaTracker delta) {
+        public void render(DrawContext ctx, ITooltipComponent component, int x, int y, int cw, int ch, RenderTickCounter delta) {
             component.render(ctx, x, y, delta);
 
             var v = 0.3f;

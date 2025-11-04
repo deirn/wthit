@@ -7,13 +7,13 @@ import mcp.mobius.waila.api.IPluginConfig;
 import mcp.mobius.waila.api.ITooltip;
 import mcp.mobius.waila.api.IWailaConfig;
 import mcp.mobius.waila.api.WailaConstants;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.item.ItemStack;
 
 /**
- * Since Mojang decided to hardcode the boat type using {@link Boat.Type},
- * mods will use one of the enum and override the {@link Boat#getPickResult()}.
+ * Since Mojang decided to hardcode the boat type using {@link BoatEntity.Type},
+ * mods will use one of the enum and override the {@link BoatEntity#getPickResult()}.
  * This causes the core component method unreliable resulting the object name showing as {@code Minecraft}.
  * <p>
  * For that, we'll be using the item name instead.
@@ -26,13 +26,13 @@ public enum BoatProvider implements IEntityComponentProvider {
 
     @Override
     public void appendHead(ITooltip tooltip, IEntityAccessor accessor, IPluginConfig config) {
-        stack = accessor.<Boat>getEntity().getPickResult();
+        stack = accessor.<BoatEntity>getEntity().getPickBlockStack();
 
         var formatter = IWailaConfig.get().getFormatter();
-        tooltip.setLine(WailaConstants.OBJECT_NAME_TAG, formatter.entityName(stack.getHoverName()));
+        tooltip.setLine(WailaConstants.OBJECT_NAME_TAG, formatter.entityName(stack.getName()));
 
         if (config.getBoolean(WailaConstants.CONFIG_SHOW_REGISTRY)) {
-            tooltip.setLine(WailaConstants.REGISTRY_NAME_TAG, (formatter.registryName(BuiltInRegistries.ITEM.getKey(stack.getItem()))));
+            tooltip.setLine(WailaConstants.REGISTRY_NAME_TAG, (formatter.registryName(Registries.ITEM.getId(stack.getItem()))));
         }
     }
 

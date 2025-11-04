@@ -1,18 +1,18 @@
 package mcp.mobius.waila.api;
 
 import mcp.mobius.waila.api.__internal__.ApiSide;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.world.World;
+import net.minecraft.util.hit.HitResult;
 import org.jetbrains.annotations.ApiStatus;
 
 @ApiSide.ServerOnly
 @ApiStatus.NonExtendable
 public interface IServerAccessor<T> {
 
-    Level getWorld();
+    World getWorld();
 
-    ServerPlayer getPlayer();
+    ServerPlayerEntity getPlayer();
 
     <H extends HitResult> H getHitResult();
 

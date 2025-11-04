@@ -5,8 +5,8 @@ import java.util.Map;
 
 import mcp.mobius.waila.api.IData;
 import mcp.mobius.waila.api.IDataReader;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 public enum DataReader implements IDataReader {
@@ -14,10 +14,10 @@ public enum DataReader implements IDataReader {
     SERVER, CLIENT;
 
     public static final IDataReader NOOP = new IDataReader() {
-        private static final CompoundTag TAG = new CompoundTag();
+        private static final NbtCompound TAG = new NbtCompound();
 
         @Override
-        public CompoundTag raw() {
+        public NbtCompound raw() {
             return TAG;
         }
 
@@ -31,25 +31,25 @@ public enum DataReader implements IDataReader {
         }
     };
 
-    private CompoundTag raw;
-    private final Map<ResourceLocation, IData> typed = new HashMap<>();
+    private NbtCompound raw;
+    private final Map<Identifier, IData> typed = new HashMap<>();
     private boolean clean;
 
     DataReader() {
         reset(null);
     }
 
-    public void reset(@Nullable CompoundTag raw) {
+    public void reset(@Nullable NbtCompound raw) {
         if (clean && raw == null) return;
 
-        this.raw = raw == null ? new CompoundTag() : raw;
+        this.raw = raw == null ? new NbtCompound() : raw;
         this.clean = raw == null;
 
         this.typed.clear();
     }
 
     @Override
-    public CompoundTag raw() {
+    public NbtCompound raw() {
         return raw;
     }
 

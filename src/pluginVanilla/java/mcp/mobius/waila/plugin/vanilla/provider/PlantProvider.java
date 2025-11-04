@@ -10,15 +10,15 @@ import mcp.mobius.waila.api.component.ItemComponent;
 import mcp.mobius.waila.api.component.PairComponent;
 import mcp.mobius.waila.buildconst.Tl;
 import mcp.mobius.waila.plugin.vanilla.config.Options;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CropBlock;
-import net.minecraft.world.level.block.MangrovePropaguleBlock;
-import net.minecraft.world.level.block.SaplingBlock;
-import net.minecraft.world.level.block.StemBlock;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import net.minecraft.item.Items;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.CropBlock;
+import net.minecraft.block.PropaguleBlock;
+import net.minecraft.block.SaplingBlock;
+import net.minecraft.block.StemBlock;
+import net.minecraft.state.property.Properties;
 import org.jetbrains.annotations.Nullable;
 
 public enum PlantProvider implements IBlockComponentProvider {
@@ -30,28 +30,28 @@ public enum PlantProvider implements IBlockComponentProvider {
         growthValue *= 100.0F;
         if (growthValue < 100.0F) {
             line.with(new PairComponent(
-                Component.translatable(Tl.Tooltip.CROP_GROWTH), Component.literal(String.format("%.0f%%", growthValue))));
+                Text.translatable(Tl.Tooltip.CROP_GROWTH), Text.literal(String.format("%.0f%%", growthValue))));
         } else {
             line.with(new PairComponent(
-                Component.translatable(Tl.Tooltip.CROP_GROWTH), Component.translatable(Tl.Tooltip.CROP_MATURE)));
+                Text.translatable(Tl.Tooltip.CROP_GROWTH), Text.translatable(Tl.Tooltip.CROP_MATURE)));
         }
     }
 
-    private static void addGrowableTooltip(ITooltip tooltip, ResourceLocation tag, String translationKey, boolean growable) {
-        tooltip.setLine(tag, new PairComponent(Component.translatable(translationKey),
-            growable ? Component.translatable(Tl.Tooltip.TRUE) : Component.translatable(Tl.Tooltip.FALSE)));
+    private static void addGrowableTooltip(ITooltip tooltip, Identifier tag, String translationKey, boolean growable) {
+        tooltip.setLine(tag, new PairComponent(Text.translatable(translationKey),
+            growable ? Text.translatable(Tl.Tooltip.TRUE) : Text.translatable(Tl.Tooltip.FALSE)));
     }
 
     private static void addCropGrowableTooltip(ITooltip tooltip, IBlockAccessor accessor) {
-        var lightLevel = accessor.getWorld().getRawBrightness(accessor.getPosition(), 0);
+        var lightLevel = accessor.getWorld().getBaseLightLevel(accessor.getPosition(), 0);
         addGrowableTooltip(tooltip, Options.PLANT_CROP_GROWABLE, Tl.Tooltip.CROP_GROWABLE, lightLevel >= 9);
     }
 
     private static void addTreeGrowableTooltip(ITooltip tooltip, IBlockAccessor accessor) {
-        var lightLevel = accessor.getWorld().getRawBrightness(accessor.getPosition(), 0);
+        var lightLevel = accessor.getWorld().getBaseLightLevel(accessor.getPosition(), 0);
         var growable = lightLevel >= 9;
-        if (accessor.getBlock() instanceof MangrovePropaguleBlock
-            && accessor.getBlockState().getValue(MangrovePropaguleBlock.HANGING)) {
+        if (accessor.getBlock() instanceof PropaguleBlock
+            && accessor.getBlockState().get(PropaguleBlock.HANGING)) {
             growable = false;
         }
 
@@ -76,13 +76,13 @@ public enum PlantProvider implements IBlockComponentProvider {
             if (accessor.getBlock() instanceof CropBlock crop) {
                 addMaturityTooltip(tooltip, crop.getAge(accessor.getBlockState()) / (float) crop.getMaxAge());
             } else if (accessor.getBlock() == Blocks.MELON_STEM || accessor.getBlock() == Blocks.PUMPKIN_STEM) {
-                addMaturityTooltip(tooltip, accessor.getBlockState().getValue(BlockStateProperties.AGE_7) / 7F);
+                addMaturityTooltip(tooltip, accessor.getBlockState().get(Properties.AGE_7) / 7F);
             } else if (accessor.getBlock() == Blocks.COCOA) {
-                addMaturityTooltip(tooltip, accessor.getBlockState().getValue(BlockStateProperties.AGE_2) / 2.0F);
+                addMaturityTooltip(tooltip, accessor.getBlockState().get(Properties.AGE_2) / 2.0F);
             } else if (accessor.getBlock() == Blocks.SWEET_BERRY_BUSH) {
-                addMaturityTooltip(tooltip, accessor.getBlockState().getValue(BlockStateProperties.AGE_3) / 3.0F);
+                addMaturityTooltip(tooltip, accessor.getBlockState().get(Properties.AGE_3) / 3.0F);
             } else if (accessor.getBlock() == Blocks.NETHER_WART) {
-                addMaturityTooltip(tooltip, accessor.getBlockState().getValue(BlockStateProperties.AGE_3) / 3.0F);
+                addMaturityTooltip(tooltip, accessor.getBlockState().get(Properties.AGE_3) / 3.0F);
             }
         }
 
