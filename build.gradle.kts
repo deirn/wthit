@@ -4,7 +4,7 @@ import java.nio.charset.StandardCharsets
 
 plugins {
     java
-    id("fabric-loom") version "1.13.4"
+    id("net.fabricmc.fabric-loom") version "1.14.10"
     id("maven-publish")
 }
 
@@ -43,17 +43,17 @@ allprojects {
     }
 
     java {
-        toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+        toolchain.languageVersion.set(JavaLanguageVersion.of(25))
 
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        sourceCompatibility = JavaVersion.VERSION_25
+        targetCompatibility = JavaVersion.VERSION_25
 
         withSourcesJar()
     }
 
     tasks.withType<JavaCompile> {
         options.encoding = StandardCharsets.UTF_8.name()
-        options.release.set(21)
+        options.release.set(25)
     }
 
     tasks.withType<ProcessResources> {
@@ -113,7 +113,6 @@ subprojects {
 
 dependencies {
     minecraft("com.mojang:minecraft:${rootProp["minecraft"]}")
-    mappings(loom.officialMojangMappings())
 
     compileOnly("lol.bai:badpackets:mojmap-${rootProp["badpackets"]}")
     compileOnly("org.spongepowered:mixin:0.8.5")
@@ -214,8 +213,8 @@ tasks {
         test.set(true)
     }
 
-    listOf(remapJar, remapSourcesJar, generateRemapClasspath, generateDLIConfig).applyEach {
-        configure { enabled = false }
+    generateDLIConfig {
+        enabled = false
     }
 }
 
