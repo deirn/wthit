@@ -10,15 +10,16 @@ dependencies {
     minecraft("com.mojang:minecraft:${rootProp["minecraft"]}")
     implementation("net.fabricmc:fabric-loader:${rootProp["fabricLoader"]}")
 
-    compileRuntime("net.fabricmc.fabric-api:fabric-api:${rootProp["fabricApi"]}")
+//    compileRuntime("net.fabricmc.fabric-api:fabric-api:${rootProp["fabricApi"]}")
+    compileOnly("lol.bai:fabric-api-stub:ca1d7917d7")
 
-    compileOnly("com.terraformersmc:modmenu:${rootProp["modMenu"]}")
+    compileOnly("com.terraformersmc:modmenu:${rootProp["modMenu"]}") { isTransitive = false }
 
 //    compileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${rootProp["rei"]}")
 //    compileOnly("dev.emi:emi-fabric:${rootProp["emi"]}")
 
     runtimeOnly("lol.bai:badpackets:fabric-${rootProp["badpackets"]}")
-    runtimeOnly("net.fabricmc.fabric-api:fabric-api-deprecated:${rootProp["fabricApi"]}")
+//    runtimeOnly("net.fabricmc.fabric-api:fabric-api-deprecated:${rootProp["fabricApi"]}")
 //    runtimeOnly("dev.architectury:architectury-fabric:${rootProp["architectury"]}")
 //    runtimeOnly("me.shedaniel.cloth:cloth-config-fabric:${rootProp["clothConfig"]}")
 
