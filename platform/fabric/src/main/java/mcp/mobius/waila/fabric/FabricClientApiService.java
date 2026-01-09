@@ -9,7 +9,8 @@ public class FabricClientApiService extends ClientApiService {
 
     @Override
     public @Nullable ScreenRectangle peekScissorStack(GuiGraphics ctx) {
-        return ctx.scissorStack.peek();
+        throw new AssertionError("todo");
+//        return ctx.scissorStack.peek();
     }
 
 }

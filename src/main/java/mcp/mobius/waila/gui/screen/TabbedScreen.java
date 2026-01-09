@@ -55,7 +55,7 @@ public interface TabbedScreen {
             .filter(it -> it.clazz == clazz)
             .findFirst().orElse(null);
 
-        tabs.setWidth(width);
+        tabs.updateWidth(width);
         tabs.arrangeElements();
         addRenderableWidget.accept(tabs);
 
