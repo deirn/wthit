@@ -10,8 +10,8 @@ dependencies {
     minecraft("com.mojang:minecraft:${rootProp["minecraft"]}")
     implementation("net.fabricmc:fabric-loader:${rootProp["fabricLoader"]}")
 
-//    compileRuntime("net.fabricmc.fabric-api:fabric-api:${rootProp["fabricApi"]}")
-    compileOnly("lol.bai:fabric-api-stub:ca1d7917d7")
+    compileRuntime("net.fabricmc.fabric-api:fabric-api:${rootProp["fabricApi"]}")
+//    compileOnly("lol.bai:fabric-api-stub:ca1d7917d7")
 
     compileOnly("com.terraformersmc:modmenu:${rootProp["modMenu"]}") { isTransitive = false }
 
